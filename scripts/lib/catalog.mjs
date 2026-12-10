@@ -53,6 +53,8 @@ export const LOOP_START = /\bwhile\s*(?:\(\s*)?(?:true|\d+)(?:\s*\))?\s*do\b|\br
  * Unified deprecated API definitions. Each entry holds its regex pattern, display name, short
  * replacement for one-line findings, and full explanation metadata for MCP `explain_finding`.
  */
+const S = (className) => serviceReceiverPattern(className);
+
 const BUILTIN_DEPRECATED = [
   {
     pattern: /(?<![.:\w])wait\s*\(/,
@@ -85,9 +87,10 @@ const BUILTIN_DEPRECATED = [
   {
     pattern: /(?<![.:\w])tick\s*\(/,
     name: "tick()",
+    status: "discouraged",
     replacement: "os.clock() or os.time()",
     why:
-      "It returns local UNIX time, which jumps when the machine's clock changes and differs " +
+      "Roblox does not tag it deprecated, but documents its issues. It returns local UNIX time, which jumps when the machine's clock changes and differs " +
       "between server and client. A duration measured across such a jump is wrong, and a " +
       "timestamp compared across the wire is meaningless.",
     instead: "os.clock() for a duration, os.time() for a wall-clock stamp shared with the client.",
@@ -470,6 +473,42 @@ const BUILTIN_DEPRECATED = [
     instead: "BasePart.CollisionGroup set to the registered group name string.",
     read: "instances.md",
   },
+  /** Tagged Deprecated in the engine API dump (0.750), each written the way game code calls it. */
+  ...[
+    [String.raw`${S("PhysicsService")}:CreateCollisionGroup\s*\(`, "PhysicsService:CreateCollisionGroup()", "PhysicsService:RegisterCollisionGroup()"],
+    [String.raw`${S("PhysicsService")}:RemoveCollisionGroup\s*\(`, "PhysicsService:RemoveCollisionGroup()", "PhysicsService:UnregisterCollisionGroup()"],
+    [String.raw`${S("PhysicsService")}:SetPartCollisionGroup\s*\(`, "PhysicsService:SetPartCollisionGroup()", "BasePart.CollisionGroup set to the group name"],
+    [String.raw`${S("PhysicsService")}:GetCollisionGroup(?:Id|Name)\s*\(`, "PhysicsService:GetCollisionGroupId() / GetCollisionGroupName()", "group names, read from BasePart.CollisionGroup"],
+    [String.raw`${S("PhysicsService")}:GetCollisionGroups\s*\(`, "PhysicsService:GetCollisionGroups()", "PhysicsService:GetRegisteredCollisionGroups()"],
+    [String.raw`${S("PhysicsService")}:CollisionGroupContainsPart\s*\(`, "PhysicsService:CollisionGroupContainsPart()", "a comparison with BasePart.CollisionGroup"],
+    [String.raw`${S("MarketplaceService")}:GetProductInfo\s*\(`, "MarketplaceService:GetProductInfo()", "MarketplaceService:GetProductInfoAsync(), wrapped in pcall"],
+    [String.raw`${S("MarketplaceService")}:PlayerOwnsAsset\s*\(`, "MarketplaceService:PlayerOwnsAsset()", "MarketplaceService:PlayerOwnsAssetAsync(), wrapped in pcall"],
+    [String.raw`${S("MarketplaceService")}:PlayerOwnsBundle\s*\(`, "MarketplaceService:PlayerOwnsBundle()", "MarketplaceService:PlayerOwnsBundleAsync(), wrapped in pcall"],
+    [String.raw`:(?:GetHumanoidDescriptionFrom(?:UserId|OutfitId)|CreateHumanoidModelFrom(?:UserId|Description))\s*\(`, "Players:GetHumanoidDescriptionFrom*() / CreateHumanoidModelFrom*()", "the same method with the Async suffix, wrapped in pcall"],
+    [String.raw`${S("Players")}:(?:playerFromCharacter|getPlayers|players)\s*\(`, "Players:playerFromCharacter() / getPlayers() / players()", "Players:GetPlayerFromCharacter() or Players:GetPlayers()"],
+    [String.raw`:LoadCharacterBlocking\s*\(`, "Player:LoadCharacterBlocking()", "Player:LoadCharacterAsync()"],
+    [String.raw`:IsFriendsWith\s*\(`, "Player:IsFriendsWith()", "Player:IsFriendsWithAsync(), wrapped in pcall"],
+    [String.raw`[Hh]umanoid\s*:PlayEmote\s*\(`, "Humanoid:PlayEmote()", "Humanoid:PlayEmoteAsync()"],
+    [String.raw`:GetTranslatorForPlayer\s*\(`, "LocalizationService:GetTranslatorForPlayer()", "LocalizationService:GetTranslatorForPlayerAsync(), wrapped in pcall"],
+    [String.raw`:GetFree(?:Models|Decals)\s*\(`, "InsertService:GetFreeModels() / GetFreeDecals()", "the same method with the Async suffix"],
+    [String.raw`:(?:findFirstChild|isDescendantOf)\s*\(`, "Instance:findFirstChild() / isDescendantOf()", "the PascalCase method: FindFirstChild() or IsDescendantOf()"],
+    [String.raw`${S("Debris")}:addItem\s*\(`, "Debris:addItem()", "Debris:AddItem()"],
+    [String.raw`\bgame:service\s*\(`, "game:service()", "game:GetService()"],
+    [String.raw`:FindPartsInRegion3(?:WithIgnoreList|WithWhiteList)?\s*\(`, "WorldRoot:FindPartsInRegion3*()", "WorldRoot:GetPartBoundsInBox() with OverlapParams"],
+    [String.raw`:GetModel(?:CFrame|Size)\s*\(`, "Model:GetModelCFrame() / GetModelSize()", "Model:GetPivot() or Model:GetBoundingBox() / GetExtentsSize()"],
+    [String.raw`[Cc]amera\s*:Interpolate\s*\(`, "Camera:Interpolate()", "TweenService on Camera.CFrame"],
+    [String.raw`\w*[Dd]ata[Ss]tore\w*:OnUpdate\s*\(`, "GlobalDataStore:OnUpdate()", "MessagingService to announce a change, then a read"],
+    [String.raw`\bFilteringEnabled\b`, "Workspace.FilteringEnabled", "nothing: filtering is always on, so treat every client as untrusted"],
+    [String.raw`\bHitAndTouchDetectionMode\b`, "AvatarCollisionRules.HitAndTouchDetectionMode", "AvatarCollisionRules.TouchAndQueryDetectionMode"],
+    [String.raw`\b(?:PromptPhoneBook|CanSendCallInviteAsync|CallInviteStateChanged|PhoneBookPromptClosed|OnCallInviteInvoked)\b`, "SocialService call invites and phone book", "nothing: Roblox lists no replacement, so remove the flow"],
+  ].map(([source, name, replacement]) => ({
+    pattern: new RegExp(source),
+    name,
+    replacement,
+    why: "The engine API dump tags it Deprecated, so it gets no fixes and may stop working.",
+    instead: `${replacement}.`,
+    read: "api-currency.md",
+  })),
   ...[
     ["FireCustomEvent", "AnalyticsService:LogCustomEvent()"],
     ["FireEvent", "AnalyticsService:LogCustomEvent(), LogEconomyEvent(), or LogProgressionEvent()"],
@@ -588,7 +627,8 @@ export function readOverlay(dir = cacheDir()) {
   }
 }
 
-export const DEPRECATED = BUILTIN_DEPRECATED.map((d) => [d.pattern, d.name, d.replacement]);
+/** Each rule as [pattern, name, replacement, status]; status is "deprecated" unless the entry says otherwise. */
+export const DEPRECATED = BUILTIN_DEPRECATED.map((d) => [d.pattern, d.name, d.replacement, d.status ?? "deprecated"]);
 
 export const HAZARDS = BUILTIN_HAZARDS.map((h) => [h.pattern, h.name, h.why]);
 
@@ -736,7 +776,7 @@ export function applyOverlay(overlay = readOverlay()) {
 
   for (const { name, replacement, className, member } of overlayEntries(overlay)) {
     if (known.has(name)) continue;
-    DEPRECATED.push([new RegExp(`${serviceReceiverPattern(className)}:${member}\\s*\\(`), name, replacement]);
+    DEPRECATED.push([new RegExp(`${serviceReceiverPattern(className)}:${member}\\s*\\(`), name, replacement, "deprecated"]);
     EXPLANATIONS[name] = {
       why: `${name} is marked Deprecated in the Roblox Engine API dump in favor of ${replacement}.`,
       instead: `${replacement}.`,

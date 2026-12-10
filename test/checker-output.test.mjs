@@ -96,6 +96,6 @@ test("SARIF is a 2.1.0 log whose results point at a rule, a file, and a line", (
 
 test("SARIF names a file outside the working directory by a file URI", () => {
   const outside = join(tmpdir(), "elsewhere", "A.luau");
-  const log = JSON.parse(formatSarif([{ path: outside, status: "problems", problems: ["Line 1: tick() is deprecated. Use os.clock()."] }]));
+  const log = JSON.parse(formatSarif([{ path: outside, status: "problems", problems: ["Line 1: tick() is discouraged. Use os.clock()."] }]));
   assert.match(log.runs[0].results[0].locations[0].physicalLocation.artifactLocation.uri, /^file:\/\//);
 });

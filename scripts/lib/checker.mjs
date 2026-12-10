@@ -353,11 +353,11 @@ function findingsIn(source, path, runContext) {
   const lines = code.split("\n");
   const deprecated = [];
 
-  for (const [pattern, name, replacement] of DEPRECATED) {
+  for (const [pattern, name, replacement, status] of DEPRECATED) {
     if (shadowed(code, name)) continue;
     for (let k = 0; k < lines.length; k++) {
       if (pattern.test(lines[k])) {
-        deprecated.push({ line: k + 1, text: `Line ${k + 1}: ${name} is deprecated. Use ${replacement}.` });
+        deprecated.push({ line: k + 1, text: `Line ${k + 1}: ${name} is ${status}. Use ${replacement}.` });
       }
     }
   }

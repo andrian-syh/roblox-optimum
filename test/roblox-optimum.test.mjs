@@ -915,6 +915,54 @@ Players.PlayerAdded:Connect(greet)
     "pre-Async Player and Humanoid calls, FindPartOnRay, and VIPServerId are caught while their replacements pass",
   );
   ok(
+    [
+      ['PhysicsService:CreateCollisionGroup("A")', "RegisterCollisionGroup"],
+      ['PhysicsService:RemoveCollisionGroup("A")', "UnregisterCollisionGroup"],
+      ['PhysicsService:SetPartCollisionGroup(part, "A")', "BasePart.CollisionGroup"],
+      ['local id = PhysicsService:GetCollisionGroupId("A")', "group names"],
+      ["local g = PhysicsService:GetCollisionGroups()", "GetRegisteredCollisionGroups"],
+      ['PhysicsService:CollisionGroupContainsPart("A", part)', "comparison"],
+      ["local info = MarketplaceService:GetProductInfo(1)", "GetProductInfoAsync"],
+      ["local owns = MarketplaceService:PlayerOwnsAsset(player, 1)", "PlayerOwnsAssetAsync"],
+      ["local owns = MarketplaceService:PlayerOwnsBundle(player, 1)", "PlayerOwnsBundleAsync"],
+      ["local d = Players:GetHumanoidDescriptionFromUserId(1)", "Async suffix"],
+      ["local p = Players:playerFromCharacter(char)", "GetPlayerFromCharacter"],
+      ["player:LoadCharacterBlocking()", "LoadCharacterAsync"],
+      ["local f = player:IsFriendsWith(1)", "IsFriendsWithAsync"],
+      ['humanoid:PlayEmote("wave")', "PlayEmoteAsync"],
+      ["local t = LocalizationService:GetTranslatorForPlayer(player)", "GetTranslatorForPlayerAsync"],
+      ["local m = InsertService:GetFreeModels(q, 0)", "Async suffix"],
+      ['local c = model:findFirstChild("A")', "FindFirstChild"],
+      ["Debris:addItem(part, 5)", "AddItem"],
+      ['local s = game:service("Players")', "GetService"],
+      ["local parts = workspace:FindPartsInRegion3(region)", "GetPartBoundsInBox"],
+      ["local cf = model:GetModelCFrame()", "GetPivot"],
+      ["camera:Interpolate(a, b, 1)", "TweenService"],
+      ["dataStore:OnUpdate(key, cb)", "MessagingService"],
+      ["if workspace.FilteringEnabled then end", "always on"],
+      ["rules.HitAndTouchDetectionMode = mode", "TouchAndQueryDetectionMode"],
+      ["SocialService:PromptPhoneBook(player, tag)", "no replacement"],
+    ].every(([line, hint]) => inspect(good.replace("print(player.Name)", line)).some((p) => p.includes(hint))) &&
+      [
+        'PhysicsService:RegisterCollisionGroup("A")',
+        "local info = MarketplaceService:GetProductInfoAsync(1)",
+        "local owns = MarketplaceService:PlayerOwnsAssetAsync(player, 1)",
+        "local f = player:IsFriendsWithAsync(1)",
+        'local c = model:FindFirstChild("A")',
+        "myQueue:Remove()",
+        "local parts = workspace:GetPartBoundsInBox(cf, size)",
+        "function Zone:getPlayers()\nend",
+        "local inside = zone:getPlayers()",
+        'EmoteController:PlayEmote("wave")',
+        "local info = ProductService:GetProductInfo(1)",
+        "CameraController:Interpolate(a, b)",
+        "ShopStore:OnUpdate(cb)",
+        'HumanoidController:PlayEmote("wave")',
+      ].every((line) => inspect(good.replace("print(player.Name)", line)).length === 0) &&
+      inspect(good.replace("print(player.Name)", "local t = tick()")).some((p) => p.includes("tick() is discouraged. Use os.clock() or os.time().")),
+    "dump-deprecated collision group, Async-renamed, lowercase, region, and SocialService members are caught, their replacements pass, and tick() is discouraged",
+  );
+  ok(
     inspect("store:UpdateAsync(key, function(old)\n\ttask.wait()\n\treturn old\nend)").some((p) =>
       p.includes("DataStore:UpdateAsync() callback is unsafe"),
     ) &&
