@@ -31,6 +31,9 @@ const TIERS = [
   ["POST", "/cloud/v2/universes/1/data-stores/d/entries/x:query/y", "W"],
   ["POST", "/datastores/v1/universes/1/standard-datastores/datastore/entries/entry", "W"],
   ["POST", "/cloud/v2/universes/1/memory-stores/sorted-maps/m/items/flush-x", "W"],
+  ["PATCH", "/cloud/v2/universes/1/memory-store/hash-maps/h/items/k", "W"],
+  ["POST", "/cloud/v2/universes/1/memory-store/hash-maps/h/items:batchGet", "R"],
+  ["DELETE", "/cloud/v2/universes/1/memory-store/hash-maps/h/items/k", "X"],
   ["POST", "/cloud/v2/users/5/notifications", "X"],
   ["POST", "/messaging-service/v1/universes/1/topics/t", "X"],
   ["POST", "/cloud/v2/universes/1/places/2/instances/root/operations/x", "W"],
@@ -69,7 +72,9 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
   assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["memory-store.queue:dequeue"] }).tier, "W");
   assert.equal(classify("POST", "/x:search", { scopes: ["universe:write"] }).tier, "X");
   assert.equal(classify("POST", "/cloud/v2/universes/1:publishMessage", { scopes: ["universe:read"] }).tier, "X");
-  assert.match(classify("POST", "/legacy-badges/v1/badges/1").reason, /never grants/);
+  assert.doesNotMatch(classify("POST", "/legacy-badges/v1/badges/1").reason, /never grants/);
+  assert.match(classify("POST", "/analytics-alert-control-plane/v1/alerts").reason, /never grants/);
+  assert.match(classify("POST", "/cloud/v2/universes/1/made-up-thing").reason, /openapi\.json/);
   assert.match(classify("PATCH", "/cloud/v2/universes/1/data-stores/S/entries/k").reason, /execute_luau/);
   assert.equal(universeOf("/CLOUD/V2/UNIVERSES/123/x"), "123");
 });

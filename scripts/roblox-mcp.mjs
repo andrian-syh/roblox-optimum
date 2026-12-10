@@ -40,7 +40,8 @@ const INSTRUCTIONS =
   "connected, read the Studio MCP guide (resource roblox-optimum://references/studio-mcp.md) " +
   "before the first Studio write, and read every write back. Before any open_cloud_invoke " +
   "call that is not a GET, read roblox-optimum://references/open-cloud.md and call " +
-  "classify_open_cloud_call.";
+  "classify_open_cloud_call. Unsure an Open Cloud endpoint or scope exists: look it up in " +
+  "Roblox's docs before saying so or asking the user; ask only for a grant.";
 
 /** The version this package ships, which the client reads back in `serverInfo`. */
 const VERSION = (() => {

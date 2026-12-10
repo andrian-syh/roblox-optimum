@@ -38,7 +38,7 @@ const GET_WRITES = [[/\/queues\/[^/]+\/items:read$/i, "dequeues memory store ite
 
 /** Context added to the reason, never to the tier: Roblox may open these later. */
 const NOTES = [
-  [/^\/legacy-|^\/analytics-alert-control-plane\/|data-stores:snapshot$|data-stores\/[^/]+:undelete$/i, "it needs a scope Studio never grants to MCP clients; use the Creator Dashboard or an API key"],
+  [/^\/analytics-alert-control-plane\/|data-stores:snapshot$|data-stores\/[^/]+:undelete$/i, "it needs a scope Studio never grants to MCP clients; use the Creator Dashboard or an API key"],
   [/data-stores|memory-stores?/i, "Studio routes data stores through execute_luau, so this call is likely refused"],
 ];
 
@@ -54,7 +54,7 @@ const REVERSIBLE = [
   [/\/instances\//i, "edits a place's scripts with no documented undo; GET the instance first as the backup"],
   [/\/configs?\b/i, "edits experience config"],
   [/thumbnails/i, "changes a thumbnail"],
-  [/memory-stores?\/(?:sorted-maps|queues)\//i, "writes a memory store item"],
+  [/memory-stores?\/(?:sorted-maps|queues|hash-maps)\//i, "writes a memory store item"],
 ];
 
 /** POSTs that only read, matched at the end of the path so an entry name cannot fake one. */
@@ -114,7 +114,7 @@ function tierOf(verb, path, uploads) {
   if (uploads) return { tier: "X", reason: "uploads files, which Open Cloud cannot delete" };
 
   const write = match(REVERSIBLE);
-  return write ? { tier: "W", reason: write[1] } : { tier: "X", reason: "is not a known call" };
+  return write ? { tier: "W", reason: write[1] } : { tier: "X", reason: "is not a known call (look the path up in openapi.json before sending it)" };
 }
 
 /** The universe a path names, or undefined when it names none. */

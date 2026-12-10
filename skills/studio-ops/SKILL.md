@@ -32,7 +32,9 @@ ROBLOX STUDIO OPS - INVARIANT CARD
 4  On an MCP connection, run the preflight before ANY write, and name an
    irreversible operation as irreversible before performing it. Classify
    each open_cloud_invoke call R/W/X by method and path; a denied scope
-   is the user's answer, never a thing to route around.
+   is the user's answer, never a thing to route around. Unsure an
+   endpoint exists or which scope it needs: look it up in Roblox's docs
+   yourself first; ask the user only for a grant.
 5  A change is not verified by reading it. Drive the affected flow in a
    running session and observe the result.
 6  Replication, remotes, and StreamingEnabled need multiple clients.
