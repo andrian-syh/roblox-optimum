@@ -33,6 +33,13 @@ const AGENT_TOOLING =
   /(?:claude code|codex|copilot|cursor|opencode|antigravity|kiro|qwen)[^.?!]{0,60}(?:harness(?:es)?|plugins?|hooks?|skills?|sub-?agents?)/i;
 
 /**
+ * Work on this package itself: its name right after a maintenance verb or "plugin", ending the
+ * clause or followed by a word about the package. "fix roblox-optimum findings in my shop" is game work.
+ */
+const PLUGIN_SELF =
+  /\b(?:plugin|(?:update|upgrade|improve|maintain|fix|review|audit|analy[sz]e|(?:mem)?perba(?:ha)?rui|(?:mem)?perbaiki|(?:meng)?analisis|(?:mem)?pelajari|mendalami)(?:\s+(?:and|dan|the|this|isi|semua|plugin|repo))*)\s+roblox(?:[- ]optimum|-best-practices(?:-skill)?)(?=\s*(?:$|[.,!?;:]|(?:ini|itu|agar|supaya|secara|so|to\s+v?\d|plugin|repo|skills?|docs?|hooks?|checker|router|catalog|itself|sendiri)\b))/i;
+
+/**
  * Messages the Luau runtime and the engine print, which are English whatever language the user
  * writes in. A request quoting one reports a failure, so it is a symptom in any language.
  */
@@ -91,7 +98,8 @@ const PROMPT_ROUTES = [
  * unnamed outside a project. This package's own name says nothing about the game.
  */
 export function routePrompt(prompt, inProject) {
-  const own = prompt.replace(/\broblox-(?:optimum|best-practices(?:-skill)?)\b/gi, "");
+  if (PLUGIN_SELF.test(prompt)) return null;
+  const own = prompt.replace(/\broblox(?:[- ]optimum|-best-practices(?:-skill)?)\b/gi, "");
   if (OTHER_STACK.test(own) || REPO_CHORE.test(own) || AGENT_TOOLING.test(own) || (!inProject && !ROBLOX_WORDS.test(own))) return null;
   const hit = PROMPT_ROUTES.find(([pattern]) => pattern.test(own));
   const search = CODE_SEARCH.test(own);

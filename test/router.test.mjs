@@ -34,6 +34,11 @@ const REPO_CHORES = [
   "pull the latest roblox-optimum and refresh your memory notes",
   "rancang workflow roblox development untuk Claude Code harness: skill, hooks, dan subagent",
   "set up the Cursor hooks so the skills load in every session",
+  "memperbaharui dan memperbaiki isi roblox optimum agar open cloud dan Luau terbaru tercakup",
+  "pelajari dan mendalami plugin roblox-optimum secara best practices",
+  "update roblox optimum so the agent checks Open Cloud endpoints first",
+  "audit roblox-optimum",
+  "update the plugin roblox-optimum to 1.22",
 ];
 
 /** Game requests that name a Rojo file or a symptom, which must still route. */
@@ -46,6 +51,11 @@ const GAME_REQUESTS = [
   ["fix my DataStore save, players lose coins", "diagnose"],
   ["the game lags after a few minutes with 20 players", "diagnose"],
   ["use roblox-optimum to write a shop RemoteEvent handler", "best-practices"],
+  ["use roblox optimum to write a shop RemoteEvent handler", "best-practices"],
+  ["fix my shop RemoteEvent with roblox-optimum", "best-practices"],
+  ["fix roblox-optimum findings in my shop script", "best-practices"],
+  ["review roblox-optimum output for my combat module", "code-review"],
+  ["pelajari roblox-optimum lalu buat sistem toko", "best-practices"],
   ["ショップの RemoteEvent ハンドラーを review して", "code-review"],
   ["Ads Manager のキャンペーン予算はどう決めればいい?", "publishing"],
   ["¿por qué bajaron mis impressions en Recommended for You?", "publishing"],
