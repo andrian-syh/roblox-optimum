@@ -6,6 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-10
+
+The references now match engine 750 and Luau 0.749. When an agent is unsure an Open Cloud endpoint exists, it now checks Roblox's docs before it tells you so or asks you anything.
+
+### Added
+
+- Added an endpoint lookup to `open-cloud.md`. An agent that is unsure of an endpoint or its scope reads the feature page with `http_get`, then `openapi.json` (`x-roblox-scopes`, `x-roblox-stability`, `firstPartyOAuthOnly`), and asks the user only for a grant. The studio-ops card, the MCP server instructions, and the classifier's message for an unknown path all point to it.
+- Added 26 checker rules for members that engine API dump 750 tags Deprecated. They cover the old `PhysicsService` collision group functions; pre-Async names such as `GetProductInfo`, `PlayerOwnsAsset`, `IsFriendsWith`, `PlayEmote`, and `LoadCharacterBlocking`; `FindPartsInRegion3*`, `GetModelCFrame`, `GetModelSize`, `Camera:Interpolate`, `GlobalDataStore:OnUpdate`, `Workspace.FilteringEnabled`, and `HitAndTouchDetectionMode`; the `SocialService` call-invite members; and lowercase `findFirstChild`, `isDescendantOf`, `Debris:addItem`, and `game:service`. Rules whose method name a game module could reuse fire only on the Roblox receiver, so `Zone:getPlayers()` and `CameraController:Interpolate()` pass.
+- Added pass free trials. Code checks `UserOwnsGamePassAsync` each time access matters, never caches or saves the answer, and grants anything permanent only when `GetPassOwnershipAsync(...).Owned` is true.
+- Added the Avatar Joint Upgrade. Upgraded R15 rigs use `AnimationConstraint` joints, so procedural offsets set `AnimationConstraint.Transform` in `BindToSimulation`, and code finds joints by class instead of assuming `Motor6D`.
+- Added the Studio MCP place tools (`list_place`, `open_place`, `save_place`, and `close_place`, which can change `studio_id`), `get_best_practices`, and the plugin window tools.
+- Added the `PolicyService` fields the table lacked, and `CanViewBrandProjectAsync`.
+- Added the Transaction Refunded webhook, which is how a refund or chargeback reaches the creator, so a durable grant can be revoked.
+- Added Open Cloud memory store hash maps, and the `GameServerThrottled` and `ExperienceThrottled` data store errors.
+- Added the Playtest and Public publish states with early testers, the one-question path to 16+, IARC ratings for Kids and Select games in Australia, cross-game ban lists, and the Roblox Plus limit of one free private server per game.
+
+### Changed
+
+- Changed `tick()` from deprecated to discouraged. Roblox documents its problems but does not tag it, so the checker reports "`tick() is discouraged`", and `allow(tick)` still suppresses it.
+- Changed `if local` and `while local` to generally available, and `export` values with cyclic requires to the Luau Modularity Studio Beta.
+- Changed the evaluation threshold for under-16 audiences to 100 plays and the expedited review fee to 50,000 Robux.
+- Changed the date the advertising integrations revenue share takes effect to 1 March 2027, when the Viewability Tracking API also becomes required.
+- Changed the Open Cloud gate to treat `/legacy-*` APIs as grantable, as Roblox now allows, and to classify memory store hash map calls.
+- Changed the native codegen guidance. Roblox has disabled native code generation until it fixes known issues, so keep `@native` and `--!native` in code but claim no speedup.
+
+### Fixed
+
+- Fixed prompt routing that sent requests about this plugin to studio-ops whenever they mentioned Open Cloud. A request such as "update roblox optimum" or "audit roblox-optimum" now loads no skill, while "fix roblox-optimum findings in my shop" still loads best-practices.
+- Fixed the Open Cloud preflight, which read the universe from a dead endpoint. It now takes `universeId` from `list_roblox_studios`.
+- Fixed the OpenAPI link in `open-cloud.md`, which now points to `https://create.roblox.com/docs/cloud/openapi.json`.
+- Fixed the Studio MCP guide contradicting itself on what MCP Permissions gate.
+- Fixed the shared `self` type guidance: RFC #193 rejected it, so per-method annotations are permanent.
+- Fixed Device Trust guidance: it is live on Android, and web browsers report `None`.
+
 ## [1.21.0] - 2026-11-23
 
 Agents get a design system and a proof loop for UI, and a reference for the parts, meshes, and lights a game is built from.
@@ -763,7 +797,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.19.1...v1.20.0
 [1.19.1]: https://github.com/andrian-syh/roblox-optimum/compare/v1.19.0...v1.19.1

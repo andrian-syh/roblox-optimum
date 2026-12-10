@@ -17,8 +17,8 @@ Security fixes are released for the current minor version only.
 
 | Version | Supported |
 |---|---|
-| `1.21.x` | Yes |
-| `< 1.21.0` | No. Upgrade to the latest release first. |
+| `1.22.x` | Yes |
+| `< 1.22.0` | No. Upgrade to the latest release first. |
 
 ## Report a vulnerability
 
@@ -92,7 +92,7 @@ Roblox Studio's `open_cloud_invoke` tool calls Roblox Open Cloud with a Studio-m
 |---|---|
 | Where it runs | A `PreToolUse` hook in Claude Code and Antigravity, and the Antigravity Studio proxy. Other hosts get the offline `classify_open_cloud_call` tool, which advises but cannot block. |
 | How it decides | From the call's method, its endpoint path after normalisation (dot segments, `%`-escapes, query, fragment, and trailing slashes resolved), whether it carries `files`, and its declared `scopes`, which can only raise the tier. It sends no request and reads no response. |
-| Decisions | Reads pass, including `POST` calls that only read. Reversible writes ask the user to record a rollback point first; a `GET` that dequeues memory store items counts as a write. Deletes, asset uploads, any call with `files`, messaging publishes, player bans, Luau execution, place version publishes, product and price changes, player notifications, live-server restarts and shutdowns, config publishes, and experiment changes ask as irreversible. Flushing memory stores, changing secrets or asset permissions, changing group memberships or join requests, ad campaign writes, and service-efficiency payments are denied; most of these scopes are grantable, so the deny is roblox-optimum policy. A full URL, another host, an endpoint it does not recognise, or a call with no readable method and endpoint asks as irreversible. |
+| Decisions | Reads pass, including `POST` calls that only read. Reversible writes ask the user to record a rollback point first; a `GET` that dequeues memory store items counts as a write. Deletes, asset uploads, any call with `files`, messaging publishes, player bans, Luau execution, place version publishes, product and price changes, player notifications, live-server restarts and shutdowns, config publishes, and experiment changes ask as irreversible. Flushing memory stores, changing secrets or asset permissions, changing group memberships or join requests, ad campaign writes, and service-efficiency payments are denied; most of these scopes are grantable, so the deny is roblox-optimum policy. A full URL, another host, an endpoint it does not recognise, or a call with no readable method and endpoint asks as irreversible; for an unknown endpoint the prompt tells the agent to look the path up in Roblox's `openapi.json` first. |
 | Files read | `.roblox-optimum.json` at the project root, for `openCloud.devUniverses`. The prompt names the universe in the path and calls one not listed there production. A missing or invalid file lists no dev universes. |
 | Opt out | `ROBLOX_OPTIMUM=off` disables the gate along with every other check. |
 

@@ -3,7 +3,7 @@
 **roblox-optimum** has two parts that you can install together or separately:
 
 * **The standards**: rules, five skills (`best-practices`, `code-review`, `diagnose`, `studio-ops`, `publishing`), the `roblox-auditor` review subagent, and the `roblox-scout` search subagent, which hold an AI agent to secure, server-authoritative, leak-free Luau.
-* **The checker**: a zero-dependency Node.js CLI and MCP server (`2026-07-28` and `2025-11-25`) that checks Luau for deprecated APIs, out-of-order sections, loops that freeze their thread, and members used on the wrong side.
+* **The checker**: a zero-dependency Node.js CLI and MCP server (`2026-07-28` and `2025-11-25`) that checks Luau for deprecated and discouraged APIs, out-of-order sections, loops that freeze their thread, and members used on the wrong side.
 
 | Component | What it installs | Scope |
 |---|---|---|
@@ -812,7 +812,7 @@ The MCP server lets an agent check Luau scripts that live inside Roblox Studio a
 | Tool | `check_luau` | Checks Luau source (with optional `path` or `runContext`: `"server"`, `"client"`, `"shared"`) and returns one finding per rule it breaks, plus `structuredContent`. |
 | Tool | `explain_finding` | Explains the rule behind a finding and points to its reference page. |
 | Tool | `get_standards` | Returns the invariant standards card. |
-| Tool | `classify_open_cloud_call` | Classifies a planned `open_cloud_invoke` call as read, reversible write, irreversible, or denied, offline from its method and endpoint. |
+| Tool | `classify_open_cloud_call` | Classifies a planned `open_cloud_invoke` call as read, reversible write, irreversible, or denied, offline from its method and endpoint. A path it does not know comes back irreversible, with a pointer to Roblox's `openapi.json`. |
 | Resources | `roblox-optimum://references/*` | Serves the 45 Markdown reference pages under `skills/best-practices/references/` plus `live-currency.md`. |
 
 ### Use with Roblox Studio
@@ -828,6 +828,7 @@ Studio's `open_cloud_invoke` tool calls Roblox Open Cloud with the scopes grante
 
 * **Claude Code and Antigravity:** a `PreToolUse` hook lets reads through, asks before writes, and denies calls an agent must never make, such as flushing memory stores or changing secrets.
 * **Other hosts:** the agent calls `classify_open_cloud_call` before any call that is not a `GET`.
+* **Every host:** when the agent is unsure an endpoint exists or which scope it needs, the skills tell it to read Roblox's Open Cloud docs first and to ask you only for a grant.
 
 To mark experiences as safe for writes, list their universe IDs in `.roblox-optimum.json` at the project root. Any universe not listed is named as production in the prompt:
 

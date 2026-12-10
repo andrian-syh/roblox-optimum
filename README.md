@@ -119,7 +119,7 @@ Roblox standards check failed for src/CoinService.luau:
 
 Pass one or more files or directories to `--check` (directories are walked recursively). The checker reports:
 
-- Deprecated APIs and hazards (`RemoteFunction:InvokeClient`), along with their modern replacements.
+- Deprecated APIs, each confirmed against the engine API dump, discouraged calls such as `tick()`, and hazards such as `RemoteFunction:InvokeClient`, with the replacement for each.
 - Yielding `DataStore:UpdateAsync()` callbacks: transform callbacks that call `task.wait()`, `wait()`, or `*Async()` methods, which Roblox aborts at runtime.
 - Duplicate `MarketplaceService.ProcessReceipt` assignments across the files in a single `--check` run, since only the last callback assigned runs.
 - Out-of-order section headers (`VARIABLES`, `FUNCTIONS`, `INITIALIZATION`) in files that use them.
@@ -175,7 +175,7 @@ The MCP server (`2026-07-28` and `2025-11-25`) checks Luau scripts inside Roblox
 | Tool | `check_luau` | Checks Luau source (with optional `path` or `runContext`: `"server"`, `"client"`, `"shared"`) and returns line-by-line findings plus `structuredContent`. |
 | Tool | `explain_finding` | Explains the rule behind a finding and links to its reference page. |
 | Tool | `get_standards` | Returns the Roblox Luau invariant standards card. |
-| Tool | `classify_open_cloud_call` | Classifies a planned `open_cloud_invoke` call as read, reversible write, irreversible, or denied, offline from its method and endpoint, plus optional `files` and `scopes`, which can only raise the tier. |
+| Tool | `classify_open_cloud_call` | Classifies a planned `open_cloud_invoke` call as read, reversible write, irreversible, or denied, offline from its method and endpoint, plus optional `files` and `scopes`, which can only raise the tier. A path it does not know comes back irreversible, with a pointer to Roblox's `openapi.json`. |
 | Resources | `roblox-optimum://references/*` | Serves the 45 Markdown reference pages under `skills/best-practices/references/` plus `live-currency.md`. |
 
 See [Connect to Roblox Studio through MCP](INSTALL.md#connect-to-roblox-studio-through-mcp) for setup instructions.
