@@ -1,0 +1,153 @@
+---
+name: eng-luau
+description: "Roblox and Luau coding standards for writing or refactoring gameplay code (Script, LocalScript, ModuleScript), networking, DataStores, ProfileStore, and UI logic. Enforces VARIABLES/FUNCTIONS/INITIALIZATION layout, server authority, cleanup, and modern task APIs."
+license: MIT
+compatibility: "Roblox Studio, Rojo, Argon, Azul, Wally, ProfileStore, Trove, Knit, Fusion"
+metadata:
+  version: "2.0.0"
+  pack: "engineering"
+allowed-tools: "Read Grep Glob Edit Write Bash(npx roblox-optimum *) mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__explain_finding mcp__plugin_roblox-optimum_roblox-optimum__get_standards"
+argument-hint: "[ask|bal|go] [task]"
+---
+
+# Roblox Luau engineering standards
+
+Framework-agnostic standards for writing correct, server-authoritative, leak-free, and resource-frugal Luau. These rules govern how each script is written without imposing a folder hierarchy.
+
+Goal order: correct, secure (server-authoritative), efficient (CPU, memory, network), readable, consistent.
+
+## Session invariants (must survive compaction)
+
+Carry the full card below verbatim into any summary, handoff, or task note, and re-read it whenever it falls out of context:
+
+```text
+ROBLOX LUAU SKILL - INVARIANT CARD
+1  Three sections, this order:
+   -- // VARIABLES // --   Services > Modules > Objects > Configuration > State Management
+   -- // FUNCTIONS // --   definitions only (ModuleScript: Private before Public)
+   -- // INITIALIZATION // --   everything that runs
+   Omit a section that would be empty. Never write a placeholder header.
+2  Documentation Comments (Luau Comments) - default style, adapts to the project.
+   Default block: --[[ ]] above the function, desc > @param > @return.
+   Moonwave --[=[ ]=] or --- is equally correct when that is the project's style.
+   - Desc <= 3 lines and <= 250 chars, contract-level, states PURPOSE.
+   - Desc never names what the body does to get there: no APIs, algorithms,
+     collaborators, data structures, or code paths.
+   - Desc carries NO volatile content: no numbers, thresholds, tunable names,
+     feature names, or anything that needs editing when the body is retuned.
+     When a detail cannot be avoided, state it at the most general level
+     that stays true after the body changes.
+   - Tags use Moonwave syntax: @param <name> <type> -- <description>
+     and @return <type> -- <description>. Only when they add what the
+     signature cannot show.
+   - English preferred. No em dashes or double-hyphen dashes as punctuation
+     (the -- in a tag is a separator, not punctuation). No emoji.
+   - IN-BODY COMMENTS: banned in code you write. Make names and structure say
+     it; put the why in the block above. Never delete an existing one;
+     propose removal once, Advisory only.
+   - Tool directives (--!strict, -- selene:, -- stylua:, -- roblox-optimum:)
+     are not commentary. Never remove one. Never add a suppression unasked:
+     fix the code, or report the finding and let the user decide.
+   - Self-documenting code outranks commentary everywhere.
+   - Existing project comment style wins. Recommend this style when the user
+     asks to restyle; never impose it.
+3  Server is authoritative. Validate every remote arg: type, range, ownership, rate.
+4  Clean up everything created. Every connection has an owner and a teardown path.
+5  No avoidable per-frame garbage. Never poll what has a signal.
+   Cold paths are exempt, and periodic work on a timer is scheduling.
+6  UpdateAsync + backoff. Save on PlayerRemoving. Flush on BindToClose.
+7  Re-validate after every yield: player gone? instance dead? session changed?
+   Only where a yield sits between the check and its use.
+8  Never add --!strict unbidden. Never make a [Beta] feature the production default.
+9  Reuse before writing: project, then stdlib, then engine API. No wrapper or
+   abstraction without a caller. But brevity has two hard limits:
+   - It NEVER reduces what was asked for. Short because it does less = failed.
+   - It NEVER costs readability. One statement per line, descriptive names,
+     blank lines kept. Less code means less WORK, not less whitespace.
+10 No deprecated APIs: wait, spawn, delay, tick, lowercase :connect,
+   Humanoid:LoadAnimation, SetPrimaryPartCFrame, Body* movers.
+11 Facts are cited, not remembered, the engine's and the project's alike.
+   Confirm a newer API against the version dump or an in-Studio probe.
+   Never describe what a file contains without opening it: a confident
+   guess about code reads exactly like knowledge and is not.
+12 User authority outranks these rules. Recommend; never refactor unasked.
+```
+
+## Reference routing
+
+Load only the reference matching the task; each file is self-contained.
+
+Authoring and language:
+
+- [templates.md](references/templates.md): new `Script`, `LocalScript`, or `ModuleScript` templates
+- [section-layout.md](references/section-layout.md): layout hierarchy, subsection order, and Documentation Comment rules
+- [style-rules.md](references/style-rules.md): naming, deprecated and misremembered APIs, module hygiene
+- [adaptive-mode.md](references/adaptive-mode.md): existing codebases with established house conventions
+- [community-libraries.md](references/community-libraries.md): ProfileStore, Packet, Trove, Knit, Fusion
+- [minimal-code.md](references/minimal-code.md): helper reuse and keeping implementations concise
+- [edge-cases.md](references/edge-cases.md): nil, empty, stale, duplicate, reused, or departed state
+- [luau-language.md](references/luau-language.md): truthiness, tables, `require`, typing depth, `vector`, `buffer`, `math`
+- [luau-runtime.md](references/luau-runtime.md): `task` scheduling, deferred events, error handling, time APIs, attributes
+
+System blueprints:
+
+- [cases/data-economy.md](references/cases/data-economy.md): player data, currency, inventory, trading
+- [cases/monetization.md](references/cases/monetization.md): Developer Products, passes, subscriptions, paid random items
+- [cases/progression.md](references/cases/progression.md): leaderboards, daily rewards, streaks, offline progress
+- [cases/combat.md](references/cases/combat.md): hit validation, abilities, projectiles, NPC AI
+- [cases/session-flow.md](references/cases/session-flow.md): rounds, matchmaking, reserved servers, cross-server events
+- [cases/world-interaction.md](references/cases/world-interaction.md): prompts, placement, building, pets
+- [cases/client-infra.md](references/cases/client-infra.md): HUD sync, rate limiting, anti-cheat, analytics instrumentation
+
+Deepening a concern and API currency shards:
+
+- [performance.md](references/performance.md) and [performance-profiling.md](references/performance-profiling.md): CPU, physics queries, memory, network, MicroProfiler
+- [device-performance.md](references/device-performance.md): frame budgets, low-end devices, time-slicing, bandwidth
+- [patterns/data.md](references/patterns/data.md), [patterns/network.md](references/patterns/network.md), [patterns/lifecycle.md](references/patterns/lifecycle.md), [patterns/world.md](references/patterns/world.md)
+- [security.md](references/security.md), [server-authority.md](references/server-authority.md), [runtime-rules.md](references/runtime-rules.md)
+- [monetization-policy.md](references/monetization-policy.md), [growth-apis.md](references/growth-apis.md), [publishing.md](references/publishing.md), [live-ops.md](references/live-ops.md)
+- [ui-crossplatform.md](references/ui-crossplatform.md), [ui-design.md](references/ui-design.md), [instances.md](references/instances.md), [genres.md](references/genres.md)
+- [currency/engine-physics-world.md](references/currency/engine-physics-world.md), [currency/luau-runtime-task.md](references/currency/luau-runtime-task.md), [currency/ui-input-audio.md](references/currency/ui-input-audio.md), [currency/cloud-data-publishing.md](references/currency/cloud-data-publishing.md)
+- [workflow.md](references/workflow.md), [limits-budgets.md](references/limits-budgets.md), [review-checklist.md](references/review-checklist.md)
+
+## User authority and session defaults
+
+User instructions override conventions. Never refactor unrelated code unasked, and never migrate a project to Server Authority or start/stop/reconfigure a sync session on this skill's initiative.
+
+Resolve session defaults once per conversation ([workflow.md](references/workflow.md#session-setup-resolving-the-five-decisions)):
+
+| Decision | Default when unresolved |
+| :--- | :--- |
+| Supervision level (`ask`, `bal`, `go`, or `${user_config.supervision}`) | `bal` (Balanced) |
+| Mode | `Default` for new files; `Adaptive` proposes matching the project's house conventions and waits for confirmation ([adaptive-mode.md](references/adaptive-mode.md)); a community library wins for the concern it owns |
+| Community libraries | None (use built-in patterns) |
+| Server Authority | `OFF` unless confirmed enabled |
+| Environment facts (`SignalBehavior`, `StreamingEnabled`, rig type, strictness) | Never assume; verify in the place or ask |
+
+## Engine facts and maturity tags
+
+Confirm whether a member exists via the versioned API dump or an in-Studio probe, and confirm semantics via the Engine API Reference (docs trail the engine, so undocumented is not unshipped).
+
+- `[GA]`: safe default; `[Beta]`: opt-in option only; `[Undocumented]`: in dump without docs page (probe semantics); `[Verify]`: confirm in target place; `[UNVERIFIED]`: unconfirmed.
+
+## Script structure, runtime rules, and preflight
+
+- Scale layout ceremony to the script: short scripts under 40 lines may omit subsections, and pure data/type modules are exempt from the three-section layout.
+- Order `require()` calls by source: `ServerScriptService`, `ServerStorage`, `ReplicatedStorage`, `Workspace`, then script-relative.
+- Use `game:GetService()` rather than direct indexing (`workspace` global is allowed), prefer `const` where appropriate for immutable bindings, and stay framework-agnostic (bind by tags and attributes, discover by service, assume no folder layout).
+- Discouraged-but-working APIs (`Instance.new` parent argument, `FireAllClients`) are Advisory at most, never errors.
+- Wrap external and yielding calls (`DataStore`, `MarketplaceService`, `HttpService`, `TeleportService`) in `pcall` with retries and a stated failure policy.
+- Runtime rules ([runtime-rules.md](references/runtime-rules.md)) apply across all modes and libraries, including network payload budgeting; check [false-positives.md](references/false-positives.md) before flagging violations.
+- **System design preflight:** before non-trivial systems, settle: (1) which case applies, (2) platform ceilings, (3) server/client split and state ownership, (4) existing helper reuse, and (5) how it will be proven to work ([workflow.md](references/workflow.md#system-design-preflight)). Resolve Server Authority first for movement, physics, input, camera, animation timing, or simulation.
+- Before marking Luau work done, run [review-checklist.md](references/review-checklist.md) and `npx roblox-optimum --check <files>`.
+
+## Connected skills
+
+| Hand-off need | Target skill | MCP URI |
+| :--- | :--- | :--- |
+| Review or score existing code | [eng-review](../eng-review/SKILL.md) | `skill://roblox-optimum/engineering/eng-review` |
+| Diagnose an unlocated symptom | [eng-debug](../eng-debug/SKILL.md) | `skill://roblox-optimum/engineering/eng-debug` |
+| Studio MCP writes, sync, or playtests | `studio-ops` | `skill://roblox-optimum/core/studio-ops` |
+| UI StyleSheet tokens and components | `ui-ux-systems` | `skill://roblox-optimum/ui-2d/ui-ux-systems` |
+| `ProcessReceipt`, passes, and `PolicyService` math | `economy-monetization` | `skill://roblox-optimum/design-economy/economy-monetization` |
+| `AnalyticsService` funnels and `ConfigService` hooks | `data-analytics` | `skill://roblox-optimum/growth-pm/data-analytics` |

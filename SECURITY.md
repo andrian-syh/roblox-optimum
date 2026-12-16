@@ -1,148 +1,89 @@
-# Security policy
+# Security and privacy
 
-## Contents
-
-- [Supported versions](#supported-versions)
-- [Report a vulnerability](#report-a-vulnerability)
-- [Scope](#scope)
-- [Security model](#security-model)
-  - [Open Cloud gate](#open-cloud-gate)
-- [Official distribution channels](#official-distribution-channels)
-- [Verify package provenance](#verify-package-provenance)
-- [Report impersonation or malicious copies](#report-impersonation-or-malicious-copies)
+This document describes current repository behavior. Published npm or marketplace releases can lag `main`; verify the tag or version you install when policy depends on an exact build.
 
 ## Supported versions
 
-Security fixes are released for the current minor version only.
+| Component | Supported line | Security fixes |
+| :--- | :--- | :--- |
+| `roblox-optimum` CLI, `roblox-mcp`, `roblox-studio-mcp-antigravity` | `2.0.x` | Yes |
+| Role packs and harness adapters (`core` through `growth-pm`) | `2.0.x` | Yes |
+| `1.x` releases and loose-file installer builds | `< 2.0.0` | No. Upgrade to `2.0.x`. |
 
-| Version | Supported |
-|---|---|
-| `1.22.x` | Yes |
-| `< 1.22.0` | No. Upgrade to the latest release first. |
+Target response policy for private security reports:
+
+- Acknowledgment within 3 business days.
+- Triage update within 7 days.
+- Fix or mitigation for a confirmed critical issue targeted within 30 days, followed by a published GitHub security advisory once released.
+
+These timelines are targets for a small maintainer team rather than a contractual SLA.
 
 ## Report a vulnerability
 
-Do not open a public GitHub issue for a security vulnerability.
+Do not open a public GitHub issue for suspected command injection, path escape, Open Cloud gate bypasses, prompt injection in shipped skills, or proxy isolation bugs.
 
-1. Open the repository's [Security tab](https://github.com/andrian-syh/roblox-optimum/security).
-2. Select **Report a vulnerability** to open a private advisory.
-3. Include:
-   - The `roblox-optimum` version.
-   - Your agent host and operating system.
-   - The smallest input or steps that reproduce the issue, and its impact.
+1. Open [GitHub private vulnerability reporting](https://github.com/andrian-syh/roblox-optimum/security/advisories/new).
+2. Include the `roblox-optimum` version or commit SHA, your AI host and OS, and minimal reproduction steps.
 
-Only you and the maintainer see the advisory.
+### In scope
 
-What happens next:
+- Static validators (`luau`, `open-cloud`, `ugc-assets`, `ui-a11y`), CLI argument handling, and hook dispatchers.
+- Dual-Era MCP server (`roblox-mcp`) and Antigravity Studio MCP proxy (`roblox-studio-mcp-antigravity`).
+- Currency sync network fetch, path containment, `prose-audit` rules, and subagent privilege boundaries.
 
-- You receive an acknowledgment within 72 hours and a triage update within 7 days.
-- The report stays private until a fix is released.
-- The fix is announced in [CHANGELOG.md](CHANGELOG.md) and in a GitHub security advisory. You are credited in the advisory unless you ask not to be.
+### Out of scope
 
-## Scope
+- Missing lint rules or validator false positives without code-execution or bypass risk (open a regular [GitHub issue](https://github.com/andrian-syh/roblox-optimum/issues)).
+- Vulnerabilities inside Node.js, Roblox Studio, Claude Code, Google Antigravity, or external MCP connectors.
+- Unofficial forks or repackaged copies outside official distribution channels.
 
-In scope:
+## Data-flow summary
 
-- The CLI (`roblox-optimum`), the MCP server (`roblox-mcp`), and the Studio MCP proxy (`roblox-studio-mcp-antigravity`).
-- The agent hooks, the installer, and the currency sync.
-- The skills, rules, and subagent, where their text could make an agent act against the user.
+`roblox-optimum` operates locally with zero telemetry and operates no backend servers or user accounts.
 
-Out of scope:
+| Surface | Account required | Network calls | Where content goes |
+| :--- | :--- | :--- | :--- |
+| Static CLI (`--check`) and validators (`luau`, `ugc-assets`, `ui-a11y`) | No | None | Plain-text source and JSON specs stay in local process memory; returns findings only. |
+| `roblox-mcp` (`2026-07-28` and `2025-11-25`) | No | None | Communicates over stdio with the local host client; reads shipped pack/reference files inside the package root only. |
+| `PreToolUse` Open Cloud gate | No | None | Evaluates method, path, and `.roblox-optimum.json` `openCloud.devUniverses` offline; outputs allow, ask, or deny decisions to the host. |
+| `PostToolUse`, `PreInvocation`, and `Stop` hooks | No | None (background sync optional) | Validates edited files or Studio `multi_edit`/`execute_luau` inputs locally; passes findings back to the local host session. |
+| `roblox-studio-mcp-antigravity` proxy | No | None | Forwards stdio JSON-RPC between Antigravity and local Roblox `StudioMCP.exe`, answering `server/discover` locally and blocking `deny`-tier Open Cloud calls. |
+| Currency sync (`--session` background or `sync`) | No | HTTPS `GET` | Fetches release metadata and `API-Dump.json` from `MaximumADHD/Roblox-Client-Tracker` and `luau-lang/luau` when enabled. |
+| Skills (`14`) and read-only subagents (`scout`, `auditor`) | No | None | Local Markdown instructions loaded into the host context window. |
 
-- A checker finding that is wrong or missing. Report it as a normal [issue](https://github.com/andrian-syh/roblox-optimum/issues).
-- Vulnerabilities in an agent host, Roblox Studio, or Node.js itself. Report them to their vendor.
-- A copy of this project that was not published from an [official channel](#official-distribution-channels).
+Your AI model provider, Anthropic or Google plugins service, and external MCP servers (such as Roblox Studio MCP or Blender MCP) remain separate data processors under your own host configuration.
 
-## Security model
+## Local storage and lifecycle
 
-### Code analysis
+- **Currency cache:** Stored under `~/.cache/roblox-optimum` (overridable via `ROBLOX_OPTIMUM_CACHE_DIR`). Writes stage to a temporary file and rename atomically after strict regex and schema validation.
+- **Session hook queue:** Antigravity `PostToolUse` findings persist per conversation ID under `${PLUGIN_DATA}/sessions/<id>.json` (or an OS temp directory fallback scoped per session) with automatic 24-hour expiration pruning and SHA-256 deduplication.
+- **Hook bounds:** Sync post-write checks skip vendored folders (`Packages/`, `DevPackages/`, `_Index/`, `node_modules/`, `dist/`) and files larger than `1 MiB` (`1,048,576` bytes).
+- **Uninstall note:** Uninstalling the plugin via `claude plugin uninstall` or `agy plugin uninstall` removes plugin registration and installed bundle files, while cache files under `~/.cache/roblox-optimum` remain on disk until removed manually.
 
-- `roblox-optimum --check` and `roblox-mcp` read Luau as plain text. They never execute it.
-- The MCP servers communicate over stdio only. Neither opens a network port.
+## Open Cloud gate and least privilege
 
-### Dependencies
+- **Tier enforcement:** `open-cloud.mjs` normalizes dot segments, percent-escapes, queries, fragments, and trailing slashes before classifying `open_cloud_invoke` calls into `R` (read, silent allow), `W` (reversible write, ask), `X` (irreversible or outward write, ask with non-dev warning), and `deny` (memory-store flushes, universe secrets, permissions, group admin, ads, payments). Designate development universe IDs under `openCloud.devUniverses` in `.roblox-optimum.json`.
+- **Disable switch:** Setting `ROBLOX_OPTIMUM=off` disables static hook checks and Open Cloud hook prompts without uninstalling.
+- **Subagent boundaries:** Both shipped subagents (`scout` and `auditor`) are strictly read-only. Compiled Antigravity agents enforce `commandExecutionPolicy: off` and explicit read-only tool allowlists (`read_file`, `view_file`, `list_dir`, `find_by_name`, `grep_search`); Claude Code agents restrict tools to `Read`, `Grep`, and `Glob`.
+- **Prose hygiene gate:** `scripts/lib/prose/prose-audit.mjs` runs across all shipped Markdown and eval specs during `npm test` to catch unexpected formatting patterns and non-conforming prose before release.
 
-- The package uses only Node.js built-in modules (Node.js 22 or later).
-- It has no npm dependencies and defines no `preinstall` or `postinstall` script.
+## Install, update, and supply-chain verification
 
-### File writes
-
-| Command | Writes to |
-|---|---|
-| `install --global`, `uninstall --global` | The skills, agent, MCP, and hook configuration directories of the agents you target. |
-| `install`, `uninstall` in a project | The project's rule files and its Git `pre-commit` hook. |
-| `sync` and the background refresh | The local cache only. See [Currency sync](#currency-sync). |
-| The Antigravity hooks | Small text files in the system temp directory, one set per conversation: findings waiting to be injected, the Luau files written, and the files a `Stop` hook has already held. |
-
-`install` and `uninstall` never overwrite or remove a file this tool did not write. A file is recognized as its own by the `roblox-optimum` stamp or digest inside it.
-
-### Processes
-
-| Started by | Process | Why |
-|---|---|---|
-| `install` | `git rev-parse` | To find the project's hooks directory. Arguments are passed as a list, never through a shell. |
-| Session start hook | `roblox-optimum sync --quiet`, detached | To refresh a stale cache without delaying the session. |
-| `roblox-studio-mcp-antigravity` | The newest `StudioMCP.exe` under `%LOCALAPPDATA%\Roblox\Versions` | To proxy Roblox Studio's own MCP server, refusing break-glass `open_cloud_invoke` calls on the way. |
-
-### Open Cloud gate
-
-Roblox Studio's `open_cloud_invoke` tool calls Roblox Open Cloud with a Studio-managed token that holds only the scopes the user enables under **Assistant** > **Settings** > **MCP Permissions**. Grants are saved per game and per person, and apply to external MCP clients only ([Use Open Cloud with the Studio MCP server](https://create.roblox.com/docs/studio/mcp-open-cloud)). Those scopes are the security boundary. roblox-optimum adds a confirmation step in front of them, not a replacement for them. Studio routes data stores and memory stores through `execute_luau`, which this gate does not inspect.
-
-| Property | Behavior |
-|---|---|
-| Where it runs | A `PreToolUse` hook in Claude Code and Antigravity, and the Antigravity Studio proxy. Other hosts get the offline `classify_open_cloud_call` tool, which advises but cannot block. |
-| How it decides | From the call's method, its endpoint path after normalisation (dot segments, `%`-escapes, query, fragment, and trailing slashes resolved), whether it carries `files`, and its declared `scopes`, which can only raise the tier. It sends no request and reads no response. |
-| Decisions | Reads pass, including `POST` calls that only read. Reversible writes ask the user to record a rollback point first; a `GET` that dequeues memory store items counts as a write. Deletes, asset uploads, any call with `files`, messaging publishes, player bans, Luau execution, place version publishes, product and price changes, player notifications, live-server restarts and shutdowns, config publishes, and experiment changes ask as irreversible. Flushing memory stores, changing secrets or asset permissions, changing group memberships or join requests, ad campaign writes, and service-efficiency payments are denied; most of these scopes are grantable, so the deny is roblox-optimum policy. A full URL, another host, an endpoint it does not recognise, or a call with no readable method and endpoint asks as irreversible; for an unknown endpoint the prompt tells the agent to look the path up in Roblox's `openapi.json` first. |
-| Files read | `.roblox-optimum.json` at the project root, for `openCloud.devUniverses`. The prompt names the universe in the path and calls one not listed there production. A missing or invalid file lists no dev universes. |
-| Opt out | `ROBLOX_OPTIMUM=off` disables the gate along with every other check. |
-
-The gate matches patterns, so a new or renamed Open Cloud endpoint can be classified wrongly. Grant only the scopes a task needs, and treat the gate as a second check.
-
-### Currency sync
-
-`npx roblox-optimum sync`, and the background refresh when a session starts, read the current engine version, API dump, and Luau release.
-
-| Property | Behavior |
-|---|---|
-| Requests | Read-only HTTPS `GET` to `raw.githubusercontent.com/MaximumADHD/Roblox-Client-Tracker` and `api.github.com/repos/luau-lang/luau/releases/latest`. |
-| Limits | 15-second timeout. Responses over 50 MB are refused. |
-| Frequency | The background refresh runs when the cache is older than 24 hours, and starts at most once an hour if a sync fails. |
-| Cache location | `~/.cache/roblox-optimum/` on every platform (`%USERPROFILE%\.cache\roblox-optimum\` on Windows), or the folder named by `ROBLOX_OPTIMUM_CACHE_DIR`. |
-| Writes | Each cache file is replaced in one step, so a second sync never leaves a half-written file. |
-| Opt out | Set `ROBLOX_OPTIMUM_OFFLINE=1` to disable every network request. |
-
-The feeds are third-party data, so they are validated before use:
-
-- A version is kept only when it is digits and dots. Anything else is recorded as `unknown`.
-- A class or member name is kept only when it is an identifier, so feed text never reaches a regular expression.
-- The cache is validated again on every read. Only method and replacement names are taken from it, and patterns, explanations, and the `live-currency.md` page are rebuilt from those names.
-
-## Official distribution channels
-
-`roblox-optimum` is published only through these channels:
-
-- GitHub: [`github.com/andrian-syh/roblox-optimum`](https://github.com/andrian-syh/roblox-optimum)
-- npm: [`roblox-optimum`](https://www.npmjs.com/package/roblox-optimum)
-
-Package names to watch:
-
-- Never download a ZIP archive, executable, or browser extension that claims to be `roblox-optimum`.
-- The MCP server binary, `roblox-mcp`, ships inside the `roblox-optimum` package. Start it with `npx -y -p roblox-optimum@latest roblox-mcp`. The separate `roblox-mcp` package on npm is not part of this project.
-
-## Verify package provenance
-
-Every npm release is built by [`.github/workflows/publish.yml`](.github/workflows/publish.yml) on GitHub Actions and published with an npm provenance attestation. To verify the packages you installed, run:
+- **Zero dependencies:** `package.json` declares zero runtime dependencies, zero `preinstall`/`postinstall` scripts, and no top-level `bin/` directory.
+- **Offline mode:** Set `ROBLOX_OPTIMUM_OFFLINE=1` to block all outbound HTTPS currency-sync requests (5-second `AbortSignal` timeout and 50 MB cap apply when enabled).
+- **npm bin naming collision:** An unrelated npm package owns the bare name `roblox-mcp`. Always launch the MCP server from the installed plugin path or via `npx -p roblox-optimum roblox-mcp` so npm executes this package rather than the unrelated package.
+- **Official channels and provenance:** Releases ship only through [andrian-syh/roblox-optimum](https://github.com/andrian-syh/roblox-optimum) on GitHub and [roblox-optimum](https://www.npmjs.com/package/roblox-optimum) on npm via [`.github/workflows/publish.yml`](.github/workflows/publish.yml) with human two-factor release approval and npm provenance attestation. Verify npm installs locally:
 
 ```bash
 npm audit signatures
 ```
 
-## Report impersonation or malicious copies
+For inspection-first installation, clone a tagged release and audit the repository before enabling plugins or hooks.
 
-The MIT License allows forks and redistribution. Distributing malware or impersonating this project violates the GitHub and npm terms of service.
+## Scanner warnings
 
-If you find a malicious copy:
+Automated security or skill scanners can raise informational alerts on three legitimate mechanisms:
 
-1. Do not install or run it.
-2. Report it to GitHub with **Report repository**, or at [support.github.com/contact/report-abuse](https://support.github.com/contact/report-abuse). For an npm package, use **Report malware** on its npmjs.com page.
-3. Tell the maintainer through a private [vulnerability report](#report-a-vulnerability), with the copy's URL.
+- **Local executable discovery (`scripts/studio-mcp-antigravity.mjs`):** Searches local Roblox Studio installation folders on Windows and spawns `StudioMCP.exe` over stdio when explicitly configured as the Antigravity Studio bridge. Inspect the source directly before enabling that MCP entry.
+- **Outbound GitHub reads (`scripts/lib/core/currency-sync.mjs`):** Performs read-only HTTPS `GET` requests for API dump currency unless `ROBLOX_OPTIMUM_OFFLINE=1` is set; never executes downloaded payloads.
+- **Security reference vocabulary (`packs/engineering/`, `packs/core/`):** Security review guides (`eng-review`, `auditor`, `open-cloud.md`) name patterns such as `:InvokeClient`, `loadstring`, and `memory-store:flush` so agents flag and block them during audits.

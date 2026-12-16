@@ -1,0 +1,20 @@
+[
+  { "query": "model sinks and faucets and expected value for a simulator economy", "should_trigger": true },
+  { "query": "implement PolicyService ArePaidRandomItemsRestricted and 100% odds disclosure UI", "should_trigger": true },
+  { "query": "how do I handle game pass free trials with GetPassOwnershipAsync so players don't keep permanent items", "should_trigger": true },
+  { "query": "protect item trading against regional pricing arbitrage using GetUsersPriceLevelsAsync", "should_trigger": true },
+  { "query": "set up Transaction Refunded webhook handling for durable Developer Product grants", "should_trigger": true },
+  { "query": "can we include paid gacha eggs or luck boost passes in a Roblox Kids game", "should_trigger": true },
+  { "query": "what are the Creator Rewards and DevEx US 18+ eligibility rules for R15 vs R6", "should_trigger": true },
+  { "query": "check if countdown timers and rewarded video ads break Roblox Advertising Standards", "should_trigger": true },
+  { "query": "bagaimana cara mencegah inflasi koin dengan resource sink dan event currency terpisah", "should_trigger": true },
+
+  { "query": "design a 3-part core loop and 5-minute FTUE session goal", "should_trigger": false },
+  { "query": "write TPL-DES-01 vision doc and TPL-DES-02 feature design spec", "should_trigger": false },
+  { "query": "refactor ProcessReceipt Luau syntax into VARIABLES FUNCTIONS INITIALIZATION sections", "should_trigger": false },
+  { "query": "check WCAG 4.5:1 contrast and 48x48 mobile touch target size on shop buttons", "should_trigger": false },
+  { "query": "analyze why our Recommended for You impressions dropped this month", "should_trigger": false },
+  { "query": "run G0 to G3 production stage gates for our launch", "should_trigger": false },
+  { "query": "configure StreamingEnabled and SLIM LODs for an open world map", "should_trigger": false },
+  { "query": "fix black borders on PNG icons uploaded to Roblox Studio", "should_trigger": false }
+]

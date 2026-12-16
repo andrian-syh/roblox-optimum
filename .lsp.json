@@ -1,0 +1,14 @@
+{
+  "luau": {
+    "command": "luau-lsp",
+    "args": [
+      "lsp"
+    ],
+    "extensionToLanguage": {
+      ".luau": "luau",
+      ".lua": "luau"
+    },
+    "restartOnCrash": false,
+    "maxRestarts": 0
+  }
+}

@@ -1,0 +1,20 @@
+[
+  { "query": "query the Open Cloud Analytics Query API for DAU and retention breakdowns", "should_trigger": true },
+  { "query": "our CTR is high on thumbnails but QPTR and 60-second retention tanked, what should we fix", "should_trigger": true },
+  { "query": "check our AnalyticsService LogEconomyEvent and funnel cardinality limits", "should_trigger": true },
+  { "query": "how do I read Sample Ratio Mismatch and early harm thresholds in Roblox Experiments", "should_trigger": true },
+  { "query": "why are recent D7 retention cohorts blank and why did D1 dip after our ad spike", "should_trigger": true },
+  { "query": "use Place Version performance metrics to see if the latest update increased OOM exits", "should_trigger": true },
+  { "query": "when should we call ConfigService:GetConfigForPlayerAsync():GetValue() during an experiment", "should_trigger": true },
+  { "query": "triage whether low ARPDAU comes from conversion rate, pricing, or onboarding drop-off", "should_trigger": true },
+  { "query": "kenapa event custom kita berubah menjadi 'Other' di dashboard analitik Roblox?", "should_trigger": true },
+
+  { "query": "write the Maturity & Compliance Questionnaire answers for Roblox Kids", "should_trigger": false },
+  { "query": "create a 16:9 thumbnail brief and title without money-bait words", "should_trigger": false },
+  { "query": "run G1 Server Authority assessment and G3 launch sign-off checklist", "should_trigger": false },
+  { "query": "model sink and faucet expected value for a pet game economy", "should_trigger": false },
+  { "query": "design a 30-second tactile hook and TPL-DES-01 vision document", "should_trigger": false },
+  { "query": "fix the Luau script causing Players.PlayerRemoving data loss", "should_trigger": false },
+  { "query": "check if my layered clothing jacket passes 4,000 triangle cap", "should_trigger": false },
+  { "query": "configure StyleSheet theme tokens and StyleQuery breakpoints", "should_trigger": false }
+]

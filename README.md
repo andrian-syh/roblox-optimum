@@ -1,213 +1,174 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="" width="88" height="88">
+<img src="assets/logo.svg" alt="Roblox Optimum logo" width="88" height="88">
 
 # roblox-optimum
 
-Roblox and Luau standards for AI agents, paired with a deterministic static checker.
+Roblox and Luau standards for AI agents, paired with deterministic multi-domain validators.
 
 [![npm](https://img.shields.io/npm/v/roblox-optimum?color=CB3837&label=npm)](https://www.npmjs.com/package/roblox-optimum)
-[![skills.sh](https://skills.sh/b/andrian-syh/roblox-optimum)](https://skills.sh/andrian-syh/roblox-optimum)
 [![CI](https://github.com/andrian-syh/roblox-optimum/actions/workflows/ci.yml/badge.svg)](https://github.com/andrian-syh/roblox-optimum/actions/workflows/ci.yml)
-[![dependencies](https://img.shields.io/badge/dependencies-0-success)](package.json)
-[![node](https://img.shields.io/badge/node-%3E%3D22-informational)](package.json)
 [![license](https://img.shields.io/github/license/andrian-syh/roblox-optimum?color=blue)](LICENSE)
+
+<table>
+<tr>
+<td align="center" width="25%"><h3>Zero runtime deps</h3>Node.js 22+ built-ins only<br><sub>Clean supply chain; zero install scripts</sub></td>
+<td align="center" width="25%"><h3>6 role packs</h3>14 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 read-only subagents (<code>scout</code>, <code>auditor</code>)</sub></td>
+<td align="center" width="25%"><h3>3 static validators</h3>Luau, 3D/UGC, and UI/WCAG<br><sub>Paired with Open Cloud Tier R/W/X/deny gate</sub></td>
+<td align="center" width="25%"><h3>Tier-1 parity</h3>Claude Code &amp; Antigravity<br><sub>Plus portable <code>agent-plugins.org</code> &amp; <code>AGENTS.md</code></sub></td>
+</tr>
+</table>
+
+**[Before and after](#before-and-after) &middot; [Install](#install) &middot; [Six role packs](#six-role-packs-one-install) &middot; [Validators and MCP](#deterministic-validators-and-mcp) &middot; [Commands](#commands) &middot; [Privacy and security](#privacy-and-security)**
 
 </div>
 
-roblox-optimum holds AI coding agents to production Roblox Luau standards and checks the code they write. It has two parts:
+## Before and after
 
-- The standards: rules, five skills (`best-practices`, `code-review`, `diagnose`, `studio-ops`, `publishing`), the `roblox-auditor` review subagent, and the `roblox-scout` search subagent, covering server authority, memory leaks, lifecycle safety, data persistence, and file layout. It works with Claude Code, Antigravity, Cursor, Codex, GitHub Copilot, Kiro, OpenCode, Qwen Code, Cline, Windsurf, Qoder, and any agent that reads `AGENTS.md`.
-- The checker: a zero-dependency Node.js CLI and Dual-Era MCP server (`2026-07-28` and `2025-11-25`) that runs as an agent hook, a Git pre-commit hook, or a CI step.
+Without deterministic hooks and role skills, agents fall back to deprecated Roblox globals, leave client-trusted remotes unvalidated, or leak connections across sessions.
 
-## Contents
+<table>
+<tr>
+<th width="50%">Without roblox-optimum</th>
+<th width="50%">With roblox-optimum</th>
+</tr>
+<tr>
+<td valign="top">
 
-- [Install](#install)
-- [How the agent uses it](#how-the-agent-uses-it)
-- [Check Luau with the checker](#check-luau-with-the-checker)
-- [Check Luau in Roblox Studio](#check-luau-in-roblox-studio)
-- [What the standards cover](#what-the-standards-cover)
-- [Documentation](#documentation)
-- [Get help and contribute](#get-help-and-contribute)
-- [Security and official sources](#security-and-official-sources)
-- [License](#license)
+```lua
+-- Deprecated globals, client trusts price, leaked signal
+local Rep = game.ReplicatedStorage
+Rep.BuyItem.OnServerEvent:connect(function(plr, item, price)
+    plr.leaderstats.Cash.Value -= price
+    wait(1)
+    grantItem(plr, item)
+end)
+```
+
+</td>
+<td valign="top">
+
+```lua
+-- // VARIABLES // --
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local ShopCleanup = require(ReplicatedStorage.Shared.Trove).new()
+local BuyItemRemote = ReplicatedStorage.Remotes.BuyItem
+
+
+-- // FUNCTIONS // --
+--[[ Validates a client purchase request on the server before granting an item. ]]
+local function handleBuyRequest(player: Player, itemId: unknown)
+	if typeof(itemId) ~= "string" then
+		return
+	end
+	local item = Catalog.get(itemId)
+	if not item then
+		return
+	end
+	InventoryService.purchase(player, item.id, item.price)
+end
+
+
+-- // INITIALIZATION // --
+ShopCleanup:Add(BuyItemRemote.OnServerEvent:Connect(handleBuyRequest))
+```
+
+</td>
+</tr>
+</table>
+
+Clean edits produce zero hook token overhead (`0` tokens on pass). Violations return exact `line:col` findings after local disk edits and Studio MCP (`multi_edit` / `execute_luau`) calls.
 
 ## Install
 
-Prerequisite: Node.js 22 or later.
+Prerequisite: Node.js 22 or later (`node --version`). Choose your Tier-1 harness or run the CLI directly:
 
 ```bash
-# 1. In your Roblox project root: install rules and the Git pre-commit hook
-npx roblox-optimum install
+# Claude Code (CLI, Desktop, VS Code, JetBrains)
+claude plugin marketplace add andrian-syh/roblox-optimum
+claude plugin install roblox-optimum@roblox-optimum
 
-# 2. Install skills, subagent, hooks, and MCP server for every detected agent on your machine
-npx roblox-optimum install --global
+# Google Antigravity (App 2.0, agy CLI, Extensions, IDE)
+agy plugin install https://github.com/andrian-syh/roblox-optimum
 
-# 3. Verify what was installed
-npx roblox-optimum doctor
+# Direct CLI check in any Roblox repository
+npx roblox-optimum --check src/
 ```
 
-<details>
-<summary>Install from an agent marketplace (Claude Code, Codex, Copilot, Qwen, Cursor, Kiro)</summary>
-
-```bash
-# Claude Code
-/plugin marketplace add andrian-syh/roblox-optimum
-/plugin install roblox-optimum@andrian-syh
-
-# GitHub Copilot CLI
-copilot plugin marketplace add andrian-syh/roblox-optimum
-copilot plugin install roblox-optimum@andrian-syh
-
-# Codex (then run /plugins inside codex to install roblox-optimum)
-codex plugin marketplace add andrian-syh/roblox-optimum
-
-# Qwen Code
-qwen extensions install https://github.com/andrian-syh/roblox-optimum
-```
-
-- Cursor: search for `https://github.com/andrian-syh/roblox-optimum` under Settings > Plugins.
-- Kiro: import `https://github.com/andrian-syh/roblox-optimum` as a Custom Power.
-
-</details>
-
-For per-agent install, verify, update, and uninstall steps and host-specific limitations, see [Set up each agent in INSTALL.md](INSTALL.md#set-up-each-agent).
-
-## How the agent uses it
-
-The standards reach your agent in three ways:
-
-- Rules: `AGENTS.md` and each agent's native rule file load the invariant standards card into your project.
-- Skills: your agent loads the matching skill automatically based on your prompt, even when you do not name `roblox-optimum`.
-- Hooks: in Claude Code and Codex, the plugin points each session at the skills in a Roblox project, routes each prompt to a skill, restates the standards before a Luau file is written, and checks the file afterward. Claude Code also restates them before a Studio `multi_edit` and asks before any Open Cloud write. In Antigravity, the plugin points each session at the skills on startup, routes each prompt, injects post-write findings before the next model call, asks before Open Cloud writes, and keeps the agent working once when a file it wrote still has findings. In Cursor, Copilot CLI, Cline, and the Kiro IDE (and in Qwen Code and Qoder, with a hook added by hand), the hook checks each Luau file after it is written or saved and returns any findings to the agent.
-
-| Skill | Use it to |
-|---|---|
-| `best-practices` | Write, refactor, and structure Luau code. |
-| `code-review` | Review files, diffs, or pull requests, and score a system's health. |
-| `diagnose` | Trace a reported symptom to its root cause before changing code. |
-| `studio-ops` | Work with Studio MCP, sync tools (Script Sync, Rojo, Argon, Azul), and playtests. |
-| `publishing` | Plan the launch, store listing, discovery, ads, and live ops, and check what Roblox policy allows. |
-
-`roblox-auditor` is a read-only subagent (installed for hosts that support Markdown subagents) that audits an entire repository in an isolated context window and returns a 1 to 5 scorecard across security, lifecycle safety, performance, networking, data safety, and structure. It can also give a finished change that touches money, saved data, or remotes an independent second read. In Claude Code it runs on the Sonnet model.
-
-`roblox-scout` is a read-only subagent that locates code (remote handlers, data store calls, entry points, callers) and returns paths and lines in place of file contents. In Claude Code it runs on the Haiku model, so a wide search costs little and stays out of the main conversation.
-
-The hooks suggest these subagents when a request fits them, but the host decides whether the agent follows the suggestion. Some hosts tell their agent to start a subagent only when the user asks. To be sure a subagent runs, name it in the request, for example "use roblox-scout to find every remote handler".
-
-### Supervision level
-
-The supervision level controls how often the agent pauses to confirm design decisions:
-
-| Level | Behavior |
-|---|---|
-| `ask` | Confirms every decision before writing code. |
-| `bal` | Asks only when a decision has significant architectural impact (default). |
-| `go` | Executes end-to-end and states its assumptions afterward. |
-
-Pass the level when invoking a skill (for example, `/roblox-optimum:best-practices go`), or set it persistently in Claude Code via `/plugin` > Installed > roblox-optimum > Configure options.
-
-## Check Luau with the checker
+Expected CLI output when findings exist (exits `0` when clean, exits `1` when findings exist):
 
 ```text
-$ npx roblox-optimum --check src/
 Roblox standards check failed for src/CoinService.luau:
   - Line 5: :connect() is deprecated. Use :Connect(). [connect]
   - Line 6: wait() is deprecated. Use task.wait(). [wait]
-  - Line 8: Humanoid:LoadAnimation() is deprecated. Use Animator:LoadAnimation(). [humanoid-loadanimation]
+
+Standards: https://github.com/andrian-syh/roblox-optimum
 ```
 
-Pass one or more files or directories to `--check` (directories are walked recursively). The checker reports:
+<details>
+<summary><strong>Other ways in</strong>: single role packs, Tier-2 portable hosts, Studio MCP bridge, update, and uninstall</summary>
 
-- Deprecated APIs, each confirmed against the engine API dump, discouraged calls such as `tick()`, and hazards such as `RemoteFunction:InvokeClient`, with the replacement for each.
-- Yielding `DataStore:UpdateAsync()` callbacks: transform callbacks that call `task.wait()`, `wait()`, or `*Async()` methods, which Roblox aborts at runtime.
-- Duplicate `MarketplaceService.ProcessReceipt` assignments across the files in a single `--check` run, since only the last callback assigned runs.
-- Out-of-order section headers (`VARIABLES`, `FUNCTIONS`, `INITIALIZATION`) in files that use them.
-- Thread-freezing loops: `while true do` or `repeat ... until false` loops that neither yield nor exit.
-- Wrong-side members: `LocalPlayer` and `UserInputService` in `.server.luau` files, and `DataStoreService`, `MemoryStoreService`, `MessagingService`, `ServerStorage`, and `ServerScriptService` in `.client.luau` files.
+- Install the unified `roblox-optimum` bundle for all 14 skills, 2 read-only subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
+- Portable Tier-2 hosts (Codex, OpenCode, Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.
+- Antigravity Studio MCP setup, `.lsp.json` (`luau-lsp`), `userConfig` (`supervision`, `lintMode`, `offlineMode`), upgrades, and uninstall commands are in [INSTALL.md](INSTALL.md).
 
-String literals and comments are ignored so prose never triggers false positives. Vendored directories (`Packages/`, `node_modules/`, and similar) are skipped, and `.lua` files are checked only when they call Roblox APIs. Set `ROBLOX_OPTIMUM=off` to pause all checks temporarily.
+</details>
 
-### Report to CI and code scanning
+## Six role packs, one install
 
-`--format json` prints every file, finding, line, and rule on stdout for a script to read. `--format sarif` prints a SARIF 2.1.0 log, which GitHub code scanning shows as an annotation on the line of a pull request:
+Every pack groups 1 to 3 focused skills under the unified `roblox-optimum:` namespace, each ending with a connected-skills table for cross-discipline hand-offs.
 
-```yaml
-- run: npx roblox-optimum --check src --format sarif > roblox-optimum.sarif || true
-- uses: github/codeql-action/upload-sarif@v4
-  with:
-    sarif_file: roblox-optimum.sarif
-```
+| Pack | Skills and subagents | Covered disciplines | Primary workflows |
+| :--- | :--- | :--- | :--- |
+| `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud Tiers, multi-client playtests |
+| `engineering` | `eng-luau`, `eng-review`, `eng-debug`, subagent `auditor` | Programming, QA, Tech Architecture | Luau architecture, 4 currency shards (`< 15 KB` each), exploit review scorecard, state debugging |
+| `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Studio and Blender (`blender-mcp` or `bpy`), 4,000-tri accessories, clothing cages, `check_asset_spec` |
+| `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | Responsive HUDs, WCAG contrast, `StyleSheet` tokens, 9-slice sprites, CTR thumbnails, `check_ui_spec` |
+| `design-economy` | `design-systems`, `economy-monetization` | Game Design, Economy, Compliance | Core loops, retention arcs, sink and faucet math, pass free trials, `PolicyService` compliance |
+| `growth-pm` | `growth-publishing`, `data-analytics`, `pm-production` | Publishing, Marketing, Analytics, PM | Discovery metrics (QPTR/CTR), Ads ROI, Open Cloud funnel diagnosis, G0 to G3 stage gates |
 
-Both formats keep the exit code: 1 when there are findings.
+Read [Role packs](docs/packs.md) for boundaries, trigger scopes, and cross-role routing.
 
-### Allow a finding you have judged intentional
+## Deterministic validators and MCP
 
-The name in brackets after a finding is its rule. To allow it, name the rule in a comment on the line, or on the line above:
+`scripts/roblox-mcp.mjs` (`roblox-mcp`) implements Dual-Era stdio MCP (`2026-07-28` `server/discover` and `2025-11-25` `initialize`), deterministic `tools/list`, `_meta["anthropic/alwaysLoad"]: true` and Antigravity `eager: true` on `check_luau`, SEP-2640 `io.modelcontextprotocol/skills` (`skills/list` with SHA-256 digests and `skills/get`), and SEP-1865 `ui://roblox-optimum/inspector.html` (`aux_pane` and `global` sidebar entrypoints on `get_standards`).
 
-```lua
--- roblox-optimum: allow(wait)
-wait(1)
+| Tool or feature | Input | Purpose |
+| :--- | :--- | :--- |
+| `check_luau` | Luau source + file path | Deprecated APIs, runtime hazards, side-context leaks, section layout |
+| `check_asset_spec` | Asset JSON / Blender metadata / `.project.json` | 4,000-tri UGC limits, `1 unit = 1 stud` scale, inner/outer cages, `<= 1024x1024` PBR maps |
+| `check_ui_spec` | UI instance/StyleSheet JSON spec | `UITextSizeConstraint`, `48x48dp` touch targets, WCAG contrast, `AutoLocalize`, gamepad focus |
+| `classify_open_cloud_call` | HTTP method + endpoint | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |
+| `explain_finding` | Finding rule slug | Concise remediation guidance and non-deprecated replacement |
+| `get_standards` | Optional topic | Session invariant summary plus structured App 2.0 `aux_pane` and `global` inspector UI |
 
-local started = tick() -- roblox-optimum: allow(tick)
-```
+**Honest limits:** Static validators check syntax, API currency, asset budgets, UI accessibility metrics, and Open Cloud paths offline with zero runtime dependencies. They cannot substitute for a live Roblox Studio multi-client playtest or verify dynamic server gameplay logic at runtime.
 
-To allow a rule for a whole file, put `-- roblox-optimum: allow-file(rule)` in the file's header, before the first line of code. A directive must name a rule: `allow()` and `allow(*)` are reported, and so is an unknown rule name and a directive that allows nothing, so a stale one does not linger. The checker states how many findings directives allowed. Agents following these standards never add a directive on their own. They fix the code or report the finding to you.
+## Commands
 
-### Keep the checker current between releases (`sync`)
-
-Roblox ships a new engine build and API dump every week. The checker refreshes its live API currency overlay in the background when a session starts (at most once every 24 hours), or on demand:
+Terminal CLI (`npx roblox-optimum` or `node scripts/roblox-optimum.mjs`):
 
 ```bash
-npx roblox-optimum sync
+npx roblox-optimum --check <path...>            # Static Luau check (text, --format json, --format sarif)
+npx roblox-optimum sync                         # Refresh local Roblox API dump and Luau currency cache
+node scripts/build-packs.mjs                    # Compile packs and manifests into dist/
 ```
 
-`sync` fetches the live engine version, unambiguous service-level deprecations from the Roblox API dump, and the latest Luau release tag into a local cache, `~/.cache/roblox-optimum/currency-overlay.json` on every platform, or the folder named by `ROBLOX_OPTIMUM_CACHE_DIR`. Set `ROBLOX_OPTIMUM_OFFLINE=1` to disable network refresh in air-gapped or CI environments.
+In-session slash skills: `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review`, `/roblox-optimum:eng-debug`, `/roblox-optimum:studio-ops`, `/roblox-optimum:ugc-3d`, `/roblox-optimum:art-world`, `/roblox-optimum:ui-ux-design`, `/roblox-optimum:ui-ux-systems`, `/roblox-optimum:art-2d`, `/roblox-optimum:design-systems`, `/roblox-optimum:economy-monetization`, `/roblox-optimum:growth-publishing`, `/roblox-optimum:data-analytics`, `/roblox-optimum:pm-production`, plus read-only subagents `roblox-optimum:scout` and `roblox-optimum:auditor`.
 
-> Scope of the static checker: `--check` matches deterministic syntax and API patterns in source text. For architectural, security, and logic review, run the `code-review` skill or the `roblox-auditor` subagent.
+## Privacy and security
 
-## Check Luau in Roblox Studio
+- **Local-first and zero telemetry:** `roblox-optimum` sends zero analytics or prompt telemetry and runs no remote backend servers.
+- **Optional currency sync:** `sync` and `SessionStart` read public GitHub API dump and Luau release feeds with a 5-second timeout; set `ROBLOX_OPTIMUM_OFFLINE=1` to block all network calls.
+- **Open Cloud firewall:** `PreToolUse` hooks and `roblox-studio-mcp-antigravity` block `deny`-tier Open Cloud endpoints and require confirmation before writes.
+- **Zero dependencies:** Ships Node.js 22+ built-ins only with npm provenance attestation on release. Read [SECURITY.md](SECURITY.md) for data-flow details and vulnerability reporting.
 
-The MCP server (`2026-07-28` and `2025-11-25`) checks Luau scripts inside Roblox Studio that have never been written to disk, working alongside Roblox's Studio MCP server:
+## Documentation and contributing
 
-| Capability | Name | Purpose |
-|---|---|---|
-| Tool | `check_luau` | Checks Luau source (with optional `path` or `runContext`: `"server"`, `"client"`, `"shared"`) and returns line-by-line findings plus `structuredContent`. |
-| Tool | `explain_finding` | Explains the rule behind a finding and links to its reference page. |
-| Tool | `get_standards` | Returns the Roblox Luau invariant standards card. |
-| Tool | `classify_open_cloud_call` | Classifies a planned `open_cloud_invoke` call as read, reversible write, irreversible, or denied, offline from its method and endpoint, plus optional `files` and `scopes`, which can only raise the tier. A path it does not know comes back irreversible, with a pointer to Roblox's `openapi.json`. |
-| Resources | `roblox-optimum://references/*` | Serves the 45 Markdown reference pages under `skills/best-practices/references/` plus `live-currency.md`. |
-
-See [Connect to Roblox Studio through MCP](INSTALL.md#connect-to-roblox-studio-through-mcp) for setup instructions.
-
-## What the standards cover
-
-- Consistent layout: `VARIABLES`, `FUNCTIONS`, and `INITIALIZATION` in that order, with brief doc blocks above functions and no inline body comments.
-- Server authority: every `RemoteEvent` and `RemoteFunction` handler validates `typeof()`, `NaN`, `math.huge`, ranges, rate limits, ownership, and state on the server.
-- Lifecycle and cleanup: every connection, task, tween, and instance has an owner (`Trove`, `Maid`, `Janitor`, or cleanup table) and a teardown path.
-- Data safety: `pcall` around every yielding service call, `UpdateAsync` with backoff, saves on `PlayerRemoving`, and a flush on `game:BindToClose`.
-- Current engine APIs: `task.*`, `os.clock`, `:Connect`, constraints (`LinearVelocity`, `AlignPosition`, `AlignOrientation`, `VectorForce`), `Animator:LoadAnimation`, `Model:PivotTo`, `workspace:Raycast`, and `TeleportService:TeleportAsync`.
-
-Read the full invariant card in [AGENTS.md](AGENTS.md).
-
-## Documentation
-
-| Document | Contents |
-|---|---|
-| [INSTALL.md](INSTALL.md) | Collapsible per-agent installation guides, Studio MCP setup, CI/CLI usage, and troubleshooting. |
-| [AGENTS.md](AGENTS.md) | The invariant standards card that every rule file is generated from. |
-| [CHANGELOG.md](CHANGELOG.md) | Release history and notable changes. |
-| [MAINTAINING.md](MAINTAINING.md) | Maintainer procedures for API currency updates and releases. |
-| [SECURITY.md](SECURITY.md) | Vulnerability reporting and npm provenance verification. |
-
-## Get help and contribute
-
-Open an issue in the [issue tracker](https://github.com/andrian-syh/roblox-optimum/issues) to report a bug or request a feature. Before opening a pull request, run `npm test` to execute the version check, structural audit, and self-test suites.
-
-## Security and official sources
-
-`roblox-optimum` is published exclusively in the GitHub repository [`andrian-syh/roblox-optimum`](https://github.com/andrian-syh/roblox-optimum) and as the npm package [`roblox-optimum`](https://www.npmjs.com/package/roblox-optimum) with npm provenance attestation. It never requires downloading an external ZIP or executable. See [the security policy](SECURITY.md) to verify release provenance or report a security issue. Do not report vulnerabilities in public issues.
+[Install guide](INSTALL.md) &middot; [Architecture](docs/architecture.md) &middot; [Governance](docs/governance.md) &middot; [Role packs](docs/packs.md) &middot; [Contributing](CONTRIBUTING.md) &middot; [Security](SECURITY.md) &middot; [Changelog](CHANGELOG.md)
 
 ## License
 
-MIT (SPDX: `MIT`), copyright 2026 Muhammad Andriansyah. See [LICENSE](LICENSE).
+[MIT](LICENSE)

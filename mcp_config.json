@@ -1,15 +1,16 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "roblox-optimum": {
-      "type": "stdio",
-      "command": "npx",
+    "ro": {
+      "command": "node",
       "args": [
-        "-y",
-        "-p",
-        "roblox-optimum@latest",
-        "roblox-mcp"
-      ]
+        "${PLUGIN_ROOT}/scripts/roblox-mcp.mjs"
+      ],
+      "timeoutSeconds": 30,
+      "tools": {
+        "check_luau": {
+          "eager": true
+        }
+      }
     }
   }
 }

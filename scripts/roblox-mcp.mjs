@@ -1,35 +1,36 @@
 #!/usr/bin/env node
 /**
- * An MCP server exposing the standards checks over stdio, for scripts that live only in Studio.
- * A separate file from the checker, because the protocol owns stdout.
+ * Dual-Era MCP server (2026-07-28 and 2025-11-25) exposing deterministic Roblox validators,
+ * reference resources, SEP-2640 skills-over-MCP, and the SEP-1865 UI inspector resource.
  */
 
 import { createInterface } from "node:readline";
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { inspect, DEPRECATED, HAZARDS, CONTEXT_ERRORS, ranAsScript } from "./roblox-optimum.mjs";
-import { EXPLANATIONS, keyFor } from "./lib/catalog.mjs";
-import { readLiveCurrencyResource } from "./lib/currency-sync.mjs";
-import { classify, decide } from "./lib/open-cloud.mjs";
-import { HOME_PAGE, REFERENCE_BASE } from "./lib/package.mjs";
+import { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS, keyFor } from "./lib/core/catalog.mjs";
+import { readLiveCurrencyResource } from "./lib/core/currency-sync.mjs";
+import { loadPacks } from "./lib/core/pack-loader.mjs";
+import { HOME_PAGE, PACKAGE_ROOT, ranAsScript, REFERENCE_BASE, VERSION } from "./lib/core/project.mjs";
+import {
+  GET_STANDARDS_UI_META,
+  INSPECTOR_MIME_TYPE,
+  INSPECTOR_RESOURCE_META,
+  INSPECTOR_UI_URI,
+  renderInspectorHtml,
+} from "./lib/mcp/inspector-app.mjs";
+import { getSkill, listSkillResources, listSkills, readSkillResource } from "./lib/mcp/skills-extension.mjs";
+import { inspect } from "./lib/validators/luau.mjs";
+import { classify, decide } from "./lib/validators/open-cloud.mjs";
+import { checkAssetSpec } from "./lib/validators/ugc-assets.mjs";
+import { checkUiSpec } from "./lib/validators/ui-a11y.mjs";
 
-export { keyFor };
+export { EXPLANATIONS, keyFor, PACKAGE_ROOT };
 
-export { EXPLANATIONS };
-
-export const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-
-/** The stateless MCP revision this server speaks alongside the handshake era. */
 export const MODERN_PROTOCOL = "2026-07-28";
-
-/** The newest revision that still opens with an `initialize` handshake. */
 export const PROTOCOL = "2025-11-25";
-
-/** Earlier revisions whose shapes this server still answers correctly. */
 const ALSO_SPOKEN = ["2025-06-18", "2025-03-26", "2024-11-05"];
-
 const SUPPORTED_VERSIONS = [MODERN_PROTOCOL, PROTOCOL, ...ALSO_SPOKEN];
 
 const INSTRUCTIONS =
@@ -41,31 +42,26 @@ const INSTRUCTIONS =
   "before the first Studio write, and read every write back. Before any open_cloud_invoke " +
   "call that is not a GET, read roblox-optimum://references/open-cloud.md and call " +
   "classify_open_cloud_call. Unsure an Open Cloud endpoint or scope exists: look it up in " +
-  "Roblox's docs before saying so or asking the user; ask only for a grant.";
-
-/** The version this package ships, which the client reads back in `serverInfo`. */
-const VERSION = (() => {
-  try {
-    return JSON.parse(readFileSync(join(PACKAGE_ROOT, "package.json"), "utf8")).version;
-  } catch {
-    return "0.0.0";
-  }
-})();
-
+  "Roblox docs before saying so or asking the user; ask only for a grant.";
 
 /**
- * The invariant card, read from the rules file this package ships, and empty when that file
- * did not ship with it. A Studio-native caller has no skills and no rules file, so without
- * this the server judges against standards it never states.
+ * Extracts the invariant card block from root AGENTS.md.
  */
-export function invariantCard() {
+export function invariantCard(root = PACKAGE_ROOT) {
   try {
-    const text = readFileSync(join(PACKAGE_ROOT, "AGENTS.md"), "utf8");
+    const text = readFileSync(join(root, "AGENTS.md"), "utf8");
     return /```text\r?\n([\s\S]*?)```/.exec(text)?.[1]?.trim() ?? "";
   } catch {
     return "";
   }
 }
+
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 
 export const TOOLS = [
   {
@@ -75,12 +71,11 @@ export const TOOLS = [
       "Check Roblox Luau source for deprecated APIs and out-of-order section headers. Use it " +
       "after writing or editing any Roblox script, before handing the code back. Returns one " +
       "finding per rule that matched, each naming its line and the replacement to use. Takes the " +
-      "source as text, so it reaches a script read out of Studio that was never written to disk. " +
-      "The check is deterministic and asks no model anything, so the same source always returns " +
-      "the same findings. It reads comments and string literals as prose, not code, so a rule " +
-      "named in a comment is never reported. It does not judge server authority, connection " +
-      "cleanup, or anything else needing semantics: a clean result means no pattern matched, not " +
-      "that the source meets the standards. Call get_standards for the rules it cannot check.",
+      "source as text, so it reaches a script read out of Studio that was never written to disk.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    _meta: {
+      "anthropic/alwaysLoad": true,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -88,17 +83,12 @@ export const TOOLS = [
         path: {
           type: "string",
           description:
-            "Optional name to label the findings with, such as the script's path in the data model. " +
-            "A name ending in .server.luau or .client.luau, or starting with a Studio service such as " +
-            "ServerScriptService. or StarterPlayer.StarterPlayerScripts., turns on the checks for " +
-            "members that fail on that side.",
+            "Optional name to label the findings with, such as a file path or Studio DataModel path.",
         },
         runContext: {
           type: "string",
           enum: ["server", "client", "shared"],
-          description:
-            "Optional explicit run context ('server', 'client', or 'shared') when checking source " +
-            "whose path does not already indicate its execution side.",
+          description: "Optional explicit execution side ('server', 'client', or 'shared').",
         },
       },
       required: ["source"],
@@ -117,13 +107,8 @@ export const TOOLS = [
     name: "explain_finding",
     title: "Explain a finding and how to fix it",
     description:
-      "Given a finding from check_luau, or the bare name of the API it reported, return why the " +
-      "rule exists, what to use instead, and where the full pattern is written. Use it when a " +
-      "finding needs justifying to someone, or when the replacement alone is not enough to make " +
-      "the fix. It returns a pointer to the reference page, not the page itself: a filename " +
-      "inside this package and the URL of the same file, either of which you fetch yourself. " +
-      "Only the APIs check_luau reports have an explanation; anything else returns an error " +
-      "listing the names that are known.",
+      "Given a finding from check_luau or an API name, returns why the rule exists, what to use instead, and the reference page path.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -139,50 +124,136 @@ export const TOOLS = [
     name: "get_standards",
     title: "The standards this server checks against",
     description:
-      "Return the Roblox Luau invariant card: the section layout, comment rules, server " +
-      "authority, cleanup, data safety, and the rest of the standards every script is held to. Takes no arguments " +
-      "and always returns the same text. Read it before writing or editing Luau in a place that " +
-      "carries no skills of its own, and again after a summary, since these rules do not survive " +
-      "one. It returns the rules themselves, not a judgement of any code, and not the reference " +
-      "pages behind them: check_luau judges source, and explain_finding points at the pages.",
+      "Return the Roblox Luau invariant card and active pack catalog. Accepts empty arguments and populates the inspector UI pane when supported.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    _meta: GET_STANDARDS_UI_META,
     inputSchema: { type: "object", properties: {} },
+    outputSchema: {
+      type: "object",
+      properties: {
+        version: { type: "string" },
+        card: { type: "string" },
+        packs: { type: "array", items: { type: "object" } },
+      },
+      required: ["version", "card", "packs"],
+    },
   },
   {
     name: "classify_open_cloud_call",
     title: "Classify an Open Cloud call before sending it",
     description:
-      "Given the method and endpoint of a planned open_cloud_invoke call, return its tier: R " +
-      "reads, W writes with a way back, X is outward or cannot be undone, deny is never sent by " +
-      "an agent. Also names what the call does and whether the universe it targets is listed as " +
-      "dev in the project's .roblox-optimum.json. Call it before any open_cloud_invoke that is not " +
-      "a GET. It works offline from the method and path alone, sends nothing, and an endpoint it " +
-      "does not recognise comes back X.",
+      "Given the method and endpoint of a planned open_cloud_invoke call, returns its tier (R, W, X, or deny) and dev-universe status.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
-        method: { type: "string", description: "The HTTP method: GET, POST, PUT, PATCH, or DELETE." },
-        endpoint: { type: "string", description: "The path under https://apis.roblox.com, as passed to open_cloud_invoke." },
-        files: { type: "array", description: "The files array of open_cloud_invoke, if any. A call with files uploads, so it is at least X." },
-        scopes: { type: "array", items: { type: "string" }, description: "The scopes array of open_cloud_invoke, if any. Write or high-impact scopes raise the tier; they never lower it." },
+        method: { type: "string", description: "HTTP method: GET, POST, PUT, PATCH, or DELETE." },
+        endpoint: { type: "string", description: "Path under https://apis.roblox.com." },
+        files: { type: "array", description: "Optional files array for uploads." },
+        scopes: { type: "array", items: { type: "string" }, description: "Optional Open Cloud scopes." },
       },
       required: ["method", "endpoint"],
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        tier: { type: "string" },
+        reason: { type: "string" },
+        decision: { type: "string" },
+      },
+      required: ["tier", "reason", "decision"],
+    },
+  },
+  {
+    name: "check_asset_spec",
+    title: "Validate 3D and UGC asset specification",
+    description:
+      "Checks a 3D or UGC asset metadata object for triangle budgets (4,000 cap for accessories), 1 unit = 1 stud scale, PBR map limits (<= 1024px), layered clothing cages, collision fidelity, and asset URIs.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        kind: { type: "string", description: "Asset kind: accessory, clothing, prop, or environment." },
+        triangles: { type: "number", description: "Mesh triangle count." },
+        scaleUnit: { type: "string", description: "Expected 'stud'." },
+        scale: { type: "number", description: "Applied export scale (expected 1)." },
+        textureSize: { type: "number", description: "Largest PBR texture width/height in pixels." },
+        innerCage: { type: "boolean", description: "Whether layered clothing includes InnerCage." },
+        outerCage: { type: "boolean", description: "Whether layered clothing includes OuterCage." },
+        collisionFidelity: { type: "string", description: "CollisionFidelity enum name." },
+        dynamic: { type: "boolean", description: "Whether the part moves dynamically." },
+        assetIds: { type: "array", items: { type: "string" }, description: "Referenced rbxassetid URIs." },
+      },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        clean: { type: "boolean" },
+        count: { type: "integer" },
+        findings: { type: "array", items: { type: "object" } },
+      },
+      required: ["clean", "count", "findings"],
+    },
+  },
+  {
+    name: "check_ui_spec",
+    title: "Validate 2D UI and WCAG accessibility specification",
+    description:
+      "Checks a Roblox UI specification for TextScaled bounds, 48x48 mobile touch targets, WCAG contrast ratio (4.5:1 normal, 3:1 large), AutoLocalize, console focus order, and ScreenInsets.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        platform: { type: "string", description: "Target platform: all, mobile, console, or pc." },
+        textScaled: { type: "boolean" },
+        hasTextSizeConstraint: { type: "boolean" },
+        maxTextSize: { type: "number" },
+        width: { type: "number" },
+        height: { type: "number" },
+        foreground: { type: "string", description: "Foreground hex color (#RRGGBB)." },
+        background: { type: "string", description: "Background hex color (#RRGGBB)." },
+        contrastRatio: { type: "number" },
+        largeText: { type: "boolean" },
+        autoLocalize: { type: "boolean" },
+        localizationExempt: { type: "boolean" },
+        selectable: { type: "boolean" },
+        hasFocusOrder: { type: "boolean" },
+        ignoreGuiInset: { type: "boolean" },
+        fullscreenBackdrop: { type: "boolean" },
+      },
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        clean: { type: "boolean" },
+        count: { type: "integer" },
+        findings: { type: "array", items: { type: "object" } },
+      },
+      required: ["clean", "count", "findings"],
     },
   },
 ];
 
-const REFERENCES_ROOT = join(PACKAGE_ROOT, "skills", "best-practices", "references");
 const RESOURCE_PREFIX = "roblox-optimum://references/";
 const LIVE_CURRENCY_URI = `${RESOURCE_PREFIX}live-currency.md`;
 
-/** Lists every markdown reference page under `skills/best-practices/references/` plus `live-currency.md`. */
-function listResources(dir = REFERENCES_ROOT, prefix = "") {
-  if (!existsSync(dir)) return [];
-  const out = [];
+function referenceRoots(root = PACKAGE_ROOT) {
+  const roots = [
+    join(root, "packs", "engineering", "skills", "eng-luau", "references"),
+    join(root, "packs", "core", "skills", "studio-ops", "references"),
+    join(root, "skills", "eng-luau", "references"),
+    join(root, "skills", "studio-ops", "references"),
+  ];
+  return roots.filter((dir) => existsSync(dir));
+}
+
+function collectRefs(dir, prefix, seen, out) {
   for (const name of readdirSync(dir).sort()) {
     const full = join(dir, name);
     const rel = prefix ? `${prefix}/${name}` : name;
-    if (statSync(full).isDirectory()) out.push(...listResources(full, rel));
-    else if (name.endsWith(".md")) {
+    if (statSync(full).isDirectory()) collectRefs(full, rel, seen, out);
+    else if (name.endsWith(".md") && !seen.has(rel)) {
+      seen.add(rel);
       out.push({
         uri: `${RESOURCE_PREFIX}${rel}`,
         name: rel,
@@ -191,34 +262,62 @@ function listResources(dir = REFERENCES_ROOT, prefix = "") {
       });
     }
   }
-  if (prefix === "") {
-    out.push({
-      uri: LIVE_CURRENCY_URI,
-      name: "live-currency.md",
-      title: "Roblox Optimum reference: live-currency.md",
-      mimeType: "text/markdown",
-    });
-  }
+}
+
+function listResources(root = PACKAGE_ROOT) {
+  const out = [
+    {
+      uri: INSPECTOR_UI_URI,
+      name: "inspector.html",
+      title: "Roblox Optimum Inspector",
+      mimeType: INSPECTOR_MIME_TYPE,
+      _meta: INSPECTOR_RESOURCE_META,
+    },
+  ];
+  const seen = new Set();
+  for (const dir of referenceRoots(root)) collectRefs(dir, "", seen, out);
+
+  out.push({
+    uri: LIVE_CURRENCY_URI,
+    name: "live-currency.md",
+    title: "Roblox Optimum reference: live-currency.md",
+    mimeType: "text/markdown",
+  });
+
+  out.push(...listSkillResources(root));
   return out;
 }
 
-/** Reads one reference resource by URI, or returns null when the URI is unknown or out of bounds. */
-function readResource(uri) {
+function readResource(uri, root = PACKAGE_ROOT) {
+  if (uri === INSPECTOR_UI_URI) {
+    return {
+      uri,
+      mimeType: INSPECTOR_MIME_TYPE,
+      text: renderInspectorHtml(VERSION),
+      _meta: INSPECTOR_RESOURCE_META,
+    };
+  }
   if (uri === LIVE_CURRENCY_URI) {
     return { uri, mimeType: "text/markdown", text: readLiveCurrencyResource() };
+  }
+  if (typeof uri === "string" && uri.startsWith("skill://roblox-optimum/")) {
+    return readSkillResource(root, uri);
   }
   if (typeof uri !== "string" || !uri.startsWith(RESOURCE_PREFIX)) return null;
   const rel = uri.slice(RESOURCE_PREFIX.length);
   if (!rel || rel.includes("..") || rel.startsWith("/") || rel.startsWith("\\")) return null;
-  const full = resolve(REFERENCES_ROOT, rel);
-  if (!full.startsWith(REFERENCES_ROOT) || !existsSync(full) || statSync(full).isDirectory()) return null;
-  return { uri, mimeType: "text/markdown", text: readFileSync(full, "utf8") };
+
+  for (const base of referenceRoots(root)) {
+    const full = resolve(base, rel);
+    if (full.startsWith(base) && existsSync(full) && !statSync(full).isDirectory()) {
+      return { uri, mimeType: "text/markdown", text: readFileSync(full, "utf8") };
+    }
+  }
+  return null;
 }
 
-
 /**
- * The reported names that no explanation covers. Without this a rule could be added to the
- * checker and reported for months with nothing behind it.
+ * Returns any rule names in catalog validators that lack an entry in EXPLANATIONS.
  */
 export function uncovered() {
   const sides = CONTEXT_ERRORS.flatMap(({ members }) => members.map(([, name]) => name));
@@ -234,6 +333,17 @@ export function uncovered() {
   return missing;
 }
 
+function text(body) {
+  return { content: [{ type: "text", text: body }], isError: false };
+}
+
+function fail(body) {
+  return { content: [{ type: "text", text: body }], isError: true };
+}
+
+/**
+ * Executes one MCP tool call and returns `{ content, structuredContent?, isError }`.
+ */
 export function runTool(name, args) {
   const given = args ?? {};
 
@@ -269,15 +379,13 @@ export function runTool(name, args) {
 
     const key = keyFor(given.finding);
     if (key === null) {
-      return fail(
-        `No rule matches that. Known findings: ${Object.keys(EXPLANATIONS).join(", ")}.`,
-      );
+      return fail(`No rule matches that. Known findings: ${Object.keys(EXPLANATIONS).join(", ")}.`);
     }
 
     const { why, instead, read } = EXPLANATIONS[key];
     return text(
       `${key}\n\nWhy: ${why}\n\nUse instead: ${instead}\n\n` +
-        `Full pattern: ${read}, in this package under skills/best-practices/references/, or at ${REFERENCE_BASE}/${read}`,
+        `Full pattern: ${read}, in references/, or at ${REFERENCE_BASE}/${read}`,
     );
   }
 
@@ -289,7 +397,10 @@ export function runTool(name, args) {
     const { tier, reason } = classify(given.method, given.endpoint, given);
     const verdict = decide(given, process.cwd());
     const structuredContent = { tier, reason, decision: verdict?.decision ?? "allow" };
-    return { ...text(verdict?.reason ?? `${given.method.toUpperCase()} ${given.endpoint} ${reason}: tier R, send it.`), structuredContent };
+    return {
+      ...text(verdict?.reason ?? `${given.method.toUpperCase()} ${given.endpoint} ${reason}: tier R, send it.`),
+      structuredContent,
+    };
   }
 
   if (name === "get_standards") {
@@ -297,28 +408,65 @@ export function runTool(name, args) {
     if (card === "") {
       return fail(`The rules file did not ship with this server. Read them at ${HOME_PAGE}.`);
     }
+    const { packs } = loadPacks(PACKAGE_ROOT);
+    const structuredContent = {
+      version: VERSION,
+      card,
+      packs: packs.map((p) => ({ name: p.name, skills: p.skills.map((s) => s.name) })),
+    };
 
-    return text(
-      `${card}\n\nThese are the rules check_luau judges against. It catches only the ones a ` +
-        `pattern can settle, so the rest are yours to hold.`,
-    );
+    return {
+      ...text(
+        `${card}\n\nThese are the rules check_luau judges against. It catches only the ones a ` +
+          `pattern can settle, so the rest are yours to hold.`,
+      ),
+      structuredContent,
+    };
+  }
+
+  if (name === "check_asset_spec") {
+    const result = checkAssetSpec(given);
+    const summary = result.clean
+      ? "Asset specification passed all 3D/UGC checks."
+      : `Asset specification has ${result.count} finding(s):\n` +
+        result.findings.map((f) => `  - [${f.severity}] ${f.field}: ${f.message} Fix: ${f.fix}`).join("\n");
+    return { ...text(summary), structuredContent: result };
+  }
+
+  if (name === "check_ui_spec") {
+    const result = checkUiSpec(given);
+    const summary = result.clean
+      ? "UI specification passed all accessibility and layout checks."
+      : `UI specification has ${result.count} finding(s):\n` +
+        result.findings.map((f) => `  - [${f.severity}] ${f.field}: ${f.message} Fix: ${f.fix}`).join("\n");
+    return { ...text(summary), structuredContent: result };
   }
 
   return null;
 }
 
-function text(body) {
-  return { content: [{ type: "text", text: body }], isError: false };
+function reply(id, result) {
+  return {
+    jsonrpc: "2.0",
+    id,
+    result: {
+      resultType: "complete",
+      _meta: { "io.modelcontextprotocol/serverInfo": { name: "roblox-optimum", version: VERSION } },
+      ...result,
+    },
+  };
 }
 
-/** A tool result reporting a failure the caller can correct rather than retry blindly. */
-function fail(body) {
-  return { content: [{ type: "text", text: body }], isError: true };
+function error(id, code, message, data) {
+  return {
+    jsonrpc: "2.0",
+    id: id ?? null,
+    error: data === undefined ? { code, message } : { code, message, data },
+  };
 }
 
 /**
- * Answers one JSON-RPC message across both the stateless `2026-07-28` and handshake `2025-11-25`
- * MCP eras. A notification carries no id and returns null.
+ * Handles one JSON-RPC message across 2026-07-28, 2025-11-25, SEP-2640, and SEP-1865.
  */
 export function handle(message) {
   if (message === null || typeof message !== "object" || Array.isArray(message)) {
@@ -342,10 +490,18 @@ export function handle(message) {
     });
   }
 
+  const capabilities = {
+    tools: {},
+    resources: {},
+    experimental: {
+      "io.modelcontextprotocol/skills": { list: true, get: true },
+    },
+  };
+
   if (method === "server/discover") {
     return reply(id, {
       supportedVersions: [MODERN_PROTOCOL, PROTOCOL],
-      capabilities: { tools: {}, resources: {} },
+      capabilities,
       instructions: INSTRUCTIONS,
       ttlMs: 3600000,
       cacheScope: "public",
@@ -358,7 +514,7 @@ export function handle(message) {
 
     return reply(id, {
       protocolVersion: speaks ? asked : PROTOCOL,
-      capabilities: { tools: {}, resources: {} },
+      capabilities,
       serverInfo: { name: "roblox-optimum", title: "Roblox Optimum standards", version: VERSION },
       instructions: INSTRUCTIONS,
     });
@@ -386,36 +542,24 @@ export function handle(message) {
       : reply(id, { contents: [found], ttlMs: 3600000, cacheScope: "public" });
   }
 
+  if (method === "skills/list") {
+    return reply(id, listSkills(PACKAGE_ROOT, params));
+  }
+
+  if (method === "skills/get") {
+    const found = getSkill(PACKAGE_ROOT, params);
+    return found === null
+      ? error(id, -32602, `Unknown skill: ${params?.uri ?? params?.name}`)
+      : reply(id, found);
+  }
+
   if (method === "ping") return reply(id, {});
 
   return error(id, -32601, `Unknown method: ${method}`);
 }
 
-function reply(id, result) {
-  return {
-    jsonrpc: "2.0",
-    id,
-    result: {
-      resultType: "complete",
-      _meta: { "io.modelcontextprotocol/serverInfo": { name: "roblox-optimum", version: VERSION } },
-      ...result,
-    },
-  };
-}
-
-/** A JSON-RPC error envelope, addressed to nobody when the request carried no id. */
-function error(id, code, message, data) {
-  return {
-    jsonrpc: "2.0",
-    id: id ?? null,
-    error: data === undefined ? { code, message } : { code, message, data },
-  };
-}
-
 /**
- * The answer one parsed line is owed, which is an array of them when the line held a batch.
- * Revisions this server still speaks allow a batch, and one dropped in silence leaves the
- * client waiting on a reply that never comes.
+ * Processes a single message or a JSON-RPC batch array, filtering out notifications.
  */
 export function answer(message) {
   if (!Array.isArray(message)) return handle(message);
@@ -425,11 +569,14 @@ export function answer(message) {
   return answers.length === 0 ? null : answers;
 }
 
-/**
- * Reads messages from stdin and writes answers to stdout, one JSON object per line.
- * Nothing else may reach stdout: the protocol reads every line there as a message.
- */
+function send(message) {
+  process.stdout.write(`${JSON.stringify(message)}\n`);
+}
+
 function serve() {
+  process.stdout.on("error", (err) => {
+    if (err?.code === "EPIPE") process.exit(0);
+  });
   const lines = createInterface({ input: process.stdin });
 
   lines.on("line", (line) => {
@@ -452,11 +599,6 @@ function serve() {
 
     if (written !== null) send(written);
   });
-}
-
-/** Writes one message, which must be a single line carrying no newline of its own. */
-function send(message) {
-  process.stdout.write(`${JSON.stringify(message)}\n`);
 }
 
 if (ranAsScript(import.meta.url)) {

@@ -1,0 +1,102 @@
+{
+  "pack": "art-3d-ugc",
+  "skills": ["art-world", "ugc-3d"],
+  "agents": [],
+  "connectedSkillChecks": [
+    {
+      "from": "ugc-3d",
+      "mustLink": [
+        "skill://roblox-optimum/art-3d-ugc/art-world",
+        "skill://roblox-optimum/core/studio-ops",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/ui-2d/art-2d"
+      ]
+    },
+    {
+      "from": "art-world",
+      "mustLink": [
+        "skill://roblox-optimum/art-3d-ugc/ugc-3d",
+        "skill://roblox-optimum/core/studio-ops",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-debug"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "ugc-compliant-accessory-passes",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "accessory",
+        "triangles": 3600,
+        "scaleUnit": "stud",
+        "scale": 1,
+        "textureSize": 1024,
+        "collisionFidelity": "Box",
+        "assetIds": ["rbxassetid://123456789"]
+      },
+      "expect": {
+        "isError": false,
+        "clean": true,
+        "count": 0
+      }
+    },
+    {
+      "id": "ugc-overbudget-accessory-flags",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "accessory",
+        "triangles": 5200,
+        "scaleUnit": "meter",
+        "textureSize": 2048,
+        "collisionFidelity": "Scalable"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 4,
+        "findingCodes": [
+          "triangle-budget-exceeded",
+          "unit-scale-mismatch",
+          "pbr-texture-too-large",
+          "removed-collision-fidelity"
+        ]
+      }
+    },
+    {
+      "id": "layered-clothing-requires-both-cages",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "layered-clothing",
+        "triangles": 3400,
+        "innerCage": true,
+        "outerCage": false
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": ["missing-clothing-cage"]
+      }
+    },
+    {
+      "id": "world-dynamic-precise-collision-advisory",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "prop",
+        "triangles": 6000,
+        "textureSize": 512,
+        "collisionFidelity": "PreciseConvexDecomposition",
+        "dynamic": true
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": ["expensive-collision-fidelity"]
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "art-world": { "minPositive": 8, "minNegative": 8 },
+    "ugc-3d": { "minPositive": 8, "minNegative": 8 }
+  }
+}

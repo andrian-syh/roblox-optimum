@@ -2,8 +2,8 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
-  "version": "1.22.0",
-  "description": "Professional Roblox and Luau standards for AI agents: server-authoritative, leak-free, framework-agnostic, and laid out the same way in every file.",
+  "version": "2.0.0",
+  "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
   "author": {
     "name": "andrian-syh",
     "url": "https://github.com/andrian-syh"
@@ -11,16 +11,11 @@
   "homepage": "https://github.com/andrian-syh/roblox-optimum",
   "repository": "https://github.com/andrian-syh/roblox-optimum",
   "license": "MIT",
-  "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "Review my Roblox script for exploits, memory leaks, and deprecated APIs",
-    "Audit this Roblox project and score its systems",
-    "Diagnose why leaderstats reset or remotes fire twice"
-  ],
   "keywords": [
     "roblox",
     "luau",
     "game-development",
-    "code-review"
+    "code-review",
+    "mcp"
   ]
 }

@@ -1,6 +1,6 @@
 /**
- * The hooks around Studio MCP tools: how an Open Cloud call is tiered, which universe counts as
- * dev, what the PreToolUse hook prints, and the context a Studio script edit receives.
+ * Open Cloud validator tests: endpoint tiering (including Analytics Query, Experience Events,
+ * and Creator Store), devUniverse scoping, and Claude Code / Antigravity hook outputs.
  */
 
 import assert from "node:assert/strict";
@@ -10,15 +10,22 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { classify, decide, universeOf } from "../scripts/lib/open-cloud.mjs";
-import { CLI_SCRIPT } from "../scripts/lib/package.mjs";
+import { CLI_SCRIPT } from "../scripts/lib/core/project.mjs";
+import { classify, decide, universeOf } from "../scripts/lib/validators/open-cloud.mjs";
 
 const TIERS = [
   ["GET", "/cloud/v2/universes/1/data-stores", "R"],
   ["POST", "/analytics-query-api/v1/universes/1/metrics", "R"],
   ["POST", "/analytics-query-api/v1/universes/1/dimension-values", "R"],
+  ["POST", "/cloud/v2/universes/1/analytics-metrics:query", "R"],
   ["POST", "/analytics-benchmark/v1/universes/1/benchmarks", "R"],
   ["POST", "/creator-configs-public-api/v1/experimentation/universes/1/experiments:calculateMde", "R"],
+  ["GET", "/cloud/v2/universes/1/experience-events", "R"],
+  ["POST", "/cloud/v2/universes/1/experience-events", "W"],
+  ["PATCH", "/cloud/v2/universes/1/experience-events/ev-1", "W"],
+  ["POST", "/cloud/v2/universes/1/experience-events/ev-1:publish", "X"],
+  ["GET", "/creator-store-products/v1/assets/123", "R"],
+  ["PATCH", "/creator-store-products/v1/assets/123", "X"],
   ["POST", "/server-management/v1/universes/1/restarts", "X"],
   ["POST", "/matchmaking-api/v1/game-instances/shutdown-all", "X"],
   ["POST", "/creator-configs-public-api/v1/configs/universes/1/repositories/r/publish", "X"],
@@ -95,25 +102,25 @@ test("a universe counts as dev only when the project lists it", () => {
 });
 
 test("the hook asks before a write, denies break-glass, and stays silent on a read", () => {
-  const run = (tool_input) =>
-    spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud"], {
+  const runClaude = (tool_input) =>
+    spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud", "--hook", "claude-code"], {
       input: JSON.stringify({ cwd: tmpdir(), tool_input }),
       encoding: "utf8",
     });
 
-  const read = run({ method: "GET", endpoint: "/cloud/v2/universes/1" });
+  const read = runClaude({ method: "GET", endpoint: "/cloud/v2/universes/1" });
   assert.equal(read.status, 0);
   assert.equal(read.stdout, "");
 
-  const ask = JSON.parse(run({ method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).stdout);
+  const ask = JSON.parse(runClaude({ method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).stdout);
   assert.equal(ask.hookSpecificOutput.permissionDecision, "ask");
 
-  const deny = JSON.parse(run({ method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }).stdout);
+  const deny = JSON.parse(runClaude({ method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }).stdout);
   assert.equal(deny.hookSpecificOutput.permissionDecision, "deny");
 
   const runAg = (ToolName, Arguments) =>
     JSON.parse(
-      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud"], {
+      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud", "--hook", "antigravity"], {
         input: JSON.stringify({ workspacePaths: [tmpdir()], toolCall: { name: "call_mcp_tool", args: { ToolName, Arguments } } }),
         encoding: "utf8",
       }).stdout,
@@ -121,21 +128,23 @@ test("the hook asks before a write, denies break-glass, and stays silent on a re
 
   assert.equal(runAg("check_luau", {}).decision, "allow");
   assert.equal(runAg("open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, "allow");
-  assert.equal(runAg("open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "ask");
+  assert.equal(runAg("open_cloud_invoke", { method: "PATCH", endpoint: "/cloud/v2/universes/1/data-stores/S/entries/k" }).decision, "ask");
+  assert.equal(runAg("open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "force_ask");
   assert.equal(runAg("open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }).decision, "deny");
+
   const runAgEager = (name, args) =>
     JSON.parse(
-      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud"], {
+      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud", "--hook", "antigravity"], {
         input: JSON.stringify({ workspacePaths: [tmpdir()], toolCall: { name, args } }),
         encoding: "utf8",
       }).stdout,
     );
-  assert.equal(runAgEager("mcp_Roblox_Studio_open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "ask");
+  assert.equal(runAgEager("mcp_Roblox_Studio_open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "force_ask");
   assert.equal(runAgEager("mcp_Roblox_Studio_open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, "allow");
   assert.equal(runAgEager("mcp_x_other_tool", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "allow");
   assert.equal(
     JSON.parse(
-      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud"], {
+      spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud", "--hook", "antigravity"], {
         input: JSON.stringify({ workspacePaths: [tmpdir()], toolCall: { name: "call_mcp_tool", args: { ToolName: "open_cloud_invoke", Arguments: { method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" } } } }),
         env: { ...process.env, ROBLOX_OPTIMUM: "off" },
         encoding: "utf8",
@@ -152,15 +161,4 @@ test("the MCP tool returns the same tier offline, and refuses missing arguments"
   assert.equal(x.structuredContent.decision, "ask");
   assert.equal(runTool("classify_open_cloud_call", { method: "GET", endpoint: "/cloud/v2/universes/1" }).structuredContent.decision, "allow");
   assert.equal(runTool("classify_open_cloud_call", {}).isError, true);
-});
-
-test("a Studio multi_edit gets the standards and the read-back reminder before it runs", () => {
-  const run = (tool_name, file_path) =>
-    spawnSync(process.execPath, [CLI_SCRIPT, "--pre-write"], {
-      input: JSON.stringify({ cwd: tmpdir(), tool_name, tool_input: { file_path } }),
-      encoding: "utf8",
-    }).stdout;
-
-  assert.match(run("mcp__Roblox_Studio__multi_edit", "game.ServerScriptService.Shop"), /check_luau/);
-  assert.equal(run("Write", "notes.txt"), "");
 });

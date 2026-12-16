@@ -1,0 +1,72 @@
+{
+  "pack": "design-economy",
+  "skills": ["design-systems", "economy-monetization"],
+  "agents": [],
+  "connectedSkillChecks": [
+    {
+      "from": "design-systems",
+      "mustLink": [
+        "skill://roblox-optimum/design-economy/economy-monetization",
+        "skill://roblox-optimum/ui-2d/ui-ux-design",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/growth-pm/data-analytics"
+      ]
+    },
+    {
+      "from": "economy-monetization",
+      "mustLink": [
+        "skill://roblox-optimum/design-economy/design-systems",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/growth-pm/data-analytics",
+        "skill://roblox-optimum/growth-pm/growth-publishing"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "economy-clean-receipt-luau-passes",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/server/Receipt.server.luau",
+        "source": "-- // VARIABLES // --\nlocal MarketplaceService = game:GetService(\"MarketplaceService\")\n\n-- // FUNCTIONS // --\nlocal function processReceipt(info)\n\treturn Enum.ProductPurchaseDecision.PurchaseGranted\nend\n\n-- // INITIALIZATION // --\nMarketplaceService.ProcessReceipt = processReceipt\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": true,
+        "count": 0
+      }
+    },
+    {
+      "id": "economy-deprecated-product-info-caught",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/server/Catalog.server.luau",
+        "source": "-- // INITIALIZATION // --\nlocal info = MarketplaceService:GetProductInfo(123)\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 1,
+        "textIncludes": ["GetProductInfoAsync"]
+      }
+    },
+    {
+      "id": "economy-open-cloud-game-pass-is-irreversible",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "PATCH",
+        "endpoint": "/game-passes/v1/universes/1/game-passes/42"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "X",
+        "decision": "ask"
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "design-systems": { "minPositive": 8, "minNegative": 8 },
+    "economy-monetization": { "minPositive": 8, "minNegative": 8 }
+  }
+}

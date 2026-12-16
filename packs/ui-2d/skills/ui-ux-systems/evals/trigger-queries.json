@@ -1,0 +1,20 @@
+[
+  { "query": "build a StyleSheet with StyleDerive light and dark theme tokens", "should_trigger": true },
+  { "query": "write StyleRule selectors for :Hover, :Press, and ::UICorner modifiers", "should_trigger": true },
+  { "query": "set up StyleQuery conditions for @ViewportDisplaySizeSmall and @ReducedMotionEnabledTrue", "should_trigger": true },
+  { "query": "why does my UIListLayout ignore child Size and Position properties", "should_trigger": true },
+  { "query": "refactor this Fusion shop screen so Scope cleans up all observers cleanly", "should_trigger": true },
+  { "query": "implement a React-Lua inventory grid with clean useEffect listener teardown", "should_trigger": true },
+  { "query": "animate a typewriter dialogue box using MaxVisibleGraphemes and ReducedMotionEnabled", "should_trigger": true },
+  { "query": "run check_ui_spec and a Device Simulator read-back script on StarterGui", "should_trigger": true },
+  { "query": "kenapa StyleQuery saya tidak aktif dan CanvasGroup bikin teks buram di mobile?", "should_trigger": true },
+
+  { "query": "check if 48x48 touch targets and 4.5:1 contrast pass WCAG on my mockup", "should_trigger": false },
+  { "query": "how do I fix black outlines on transparent PNG icons in Roblox", "should_trigger": false },
+  { "query": "configure SliceCenter and SliceScale for a 9-slice panel border", "should_trigger": false },
+  { "query": "create a 1920x1080 thumbnail for Personalization A/B testing", "should_trigger": false },
+  { "query": "export a rigged character mesh from Blender with glTF", "should_trigger": false },
+  { "query": "wire AudioEmitter and AudioListener for 3d spatial sound", "should_trigger": false },
+  { "query": "write server-authoritative DataStore UpdateAsync persistence", "should_trigger": false },
+  { "query": "diagnose why leaderstats reset when players rejoin", "should_trigger": false }
+]

@@ -1,0 +1,20 @@
+[
+  { "query": "export my hat model from blender to roblox with the right scale and axes", "should_trigger": true },
+  { "query": "check if my ugc layered jacket has valid inner and outer cages and triangle count", "should_trigger": true },
+  { "query": "write a bpy script to export selected meshes as glb for roblox studio", "should_trigger": true },
+  { "query": "my blender accessory imported 100x too big in studio and rotated sideways", "should_trigger": true },
+  { "query": "what PBR texture sizes and normal map format does SurfaceAppearance expect", "should_trigger": true },
+  { "query": "my layered clothing fails 3d importer with vertex bone limit exceeded", "should_trigger": true },
+  { "query": "which CollisionFidelity should I pick for a moving vehicle mesh", "should_trigger": true },
+  { "query": "validate this accessory metadata with check_asset_spec before uploading to marketplace", "should_trigger": true },
+  { "query": "kenapa tekstur normal map dari substance tampak terbalik pencahayaannya di roblox?", "should_trigger": true },
+
+  { "query": "how do I set up StreamingEnabled and SLIM LODs for a huge open world map", "should_trigger": false },
+  { "query": "wire AudioEmitter and AudioListener for 3d spatial footsteps", "should_trigger": false },
+  { "query": "adjust ParticleEmitter rate and Highlight cap for mobile performance", "should_trigger": false },
+  { "query": "set up StyleSheet tokens and hover transitions for my inventory screen", "should_trigger": false },
+  { "query": "write a server-authoritative DataStore module in Luau", "should_trigger": false },
+  { "query": "how do I create a 9-slice button frame from a PNG icon", "should_trigger": false },
+  { "query": "why do my edits in VS Code get overwritten by Rojo", "should_trigger": false },
+  { "query": "calculate expected value and resource sinks for my simulator currency", "should_trigger": false }
+]

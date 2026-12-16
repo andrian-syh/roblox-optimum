@@ -1,8 +1,8 @@
 {
   "name": "roblox-optimum",
-  "displayName": "Roblox Dev",
-  "version": "1.22.0",
-  "description": "Skills that hold an AI agent to professional Roblox/Luau standards: framework-agnostic coding conventions, server-authoritative design, and the review gates that keep the work honest.",
+  "displayName": "Roblox Optimum",
+  "version": "2.0.0",
+  "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
   "author": {
     "name": "andrian-syh",
     "url": "https://github.com/andrian-syh"
@@ -15,20 +15,47 @@
     "luau",
     "best-practices",
     "code-review",
-    "game-development"
+    "game-development",
+    "mcp"
   ],
-  "mcpServers": {
-    "roblox-optimum": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-mcp.mjs"]
-    }
+  "agents": [
+    "./packs/core/agents/scout.md",
+    "./packs/engineering/agents/auditor.md"
+  ],
+  "network": {
+    "hosts": [
+      "raw.githubusercontent.com",
+      "api.github.com"
+    ]
   },
   "userConfig": {
     "supervision": {
       "type": "string",
       "title": "Supervision level",
-      "description": "How much to confirm before acting. ask stops at every decision, bal asks only when a choice is consequential, go runs autonomously and reports its assumptions. Leave as bal if unsure.",
+      "description": "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+      "options": [
+        "ask",
+        "bal",
+        "go"
+      ],
       "default": "bal"
+    },
+    "lintMode": {
+      "type": "string",
+      "title": "Post-write Luau lint mode",
+      "description": "Controls automatic Luau checks after edits: standard (layout and hazards), hazards-only (deprecations and security only), or off (pause lint while keeping Open Cloud protection active).",
+      "options": [
+        "standard",
+        "hazards-only",
+        "off"
+      ],
+      "default": "standard"
+    },
+    "offlineMode": {
+      "type": "boolean",
+      "title": "Offline mode",
+      "description": "Disable background GitHub fetches for Roblox API deprecation updates.",
+      "default": false
     }
   }
 }

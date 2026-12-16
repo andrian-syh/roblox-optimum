@@ -11,8 +11,8 @@ import { readdirSync, statSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { decide } from "./lib/open-cloud.mjs";
-import { ranAsScript } from "./roblox-optimum.mjs";
+import { ranAsScript } from "./lib/core/project.mjs";
+import { decide } from "./lib/validators/open-cloud.mjs";
 
 /** The method Antigravity probes with, which no MCP server implements. */
 const PROBE = "server/discover";
@@ -32,6 +32,10 @@ export function versionsRoot() {
  * hardcoded path goes stale on the next update.
  */
 export function findStudioMcp(root = versionsRoot()) {
+  if (process.platform === "darwin" && root === versionsRoot()) {
+    const macBinary = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP";
+    if (existsSync(macBinary)) return macBinary;
+  }
   if (!existsSync(root)) return null;
 
   const found = readdirSync(root)
@@ -88,6 +92,9 @@ export function interception(line) {
  * set, not forced: forcing it drops what stdout still holds.
  */
 function run() {
+  process.stdout.on("error", (err) => {
+    if (err?.code === "EPIPE") process.exit(0);
+  });
   const exe = findStudioMcp();
   if (exe === null) {
     process.stderr.write(

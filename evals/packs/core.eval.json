@@ -1,0 +1,89 @@
+{
+  "pack": "core",
+  "skills": ["studio-ops"],
+  "agents": ["scout"],
+  "connectedSkillChecks": [
+    {
+      "from": "studio-ops",
+      "mustLink": [
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/engineering/eng-debug",
+        "skill://roblox-optimum/art-3d-ugc/ugc-3d",
+        "skill://roblox-optimum/ui-2d/ui-ux-systems",
+        "skill://roblox-optimum/growth-pm/growth-publishing",
+        "skill://roblox-optimum/growth-pm/pm-production"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "get-standards-catalog",
+      "tool": "get_standards",
+      "arguments": {},
+      "expect": {
+        "isError": false,
+        "textIncludes": ["ROBLOX LUAU SKILL - INVARIANT CARD"],
+        "packsInclude": ["core", "engineering", "art-3d-ugc", "ui-2d", "design-economy", "growth-pm"]
+      }
+    },
+    {
+      "id": "open-cloud-read-allows",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "GET",
+        "endpoint": "/cloud/v2/universes/1/data-stores"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "R",
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "open-cloud-write-asks",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "PATCH",
+        "endpoint": "/cloud/v2/universes/1/data-stores/Players/entries/u1"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "W",
+        "decision": "ask"
+      }
+    },
+    {
+      "id": "open-cloud-publish-asks-irreversible",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/cloud/v2/universes/1:publishMessage"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "X",
+        "decision": "ask"
+      }
+    },
+    {
+      "id": "open-cloud-flush-denies",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/cloud/v2/universes/1/memory-store:flush"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "deny",
+        "decision": "deny"
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "studio-ops": {
+      "minPositive": 8,
+      "minNegative": 8
+    }
+  }
+}

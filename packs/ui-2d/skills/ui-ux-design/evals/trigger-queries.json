@@ -1,0 +1,20 @@
+[
+  { "query": "check if my mobile shop buttons clear thumb zones and meet 48x48 touch targets", "should_trigger": true },
+  { "query": "how should I configure ScreenGui.ScreenInsets for notches and ultrawide PC monitors", "should_trigger": true },
+  { "query": "verify WCAG 4.5:1 contrast ratio and PreferredTextSize support on my HUD", "should_trigger": true },
+  { "query": "gamepad focus gets trapped in my inventory grid on Xbox console", "should_trigger": true },
+  { "query": "German and Indonesian translations overflow my fixed-width buttons", "should_trigger": true },
+  { "query": "validate this HUD accessibility spec using check_ui_spec", "should_trigger": true },
+  { "query": "why does TextScaled ignore the player text size setting in Roblox", "should_trigger": true },
+  { "query": "design a minimal HUD hierarchy that works on portrait phone and 10-foot TV", "should_trigger": true },
+  { "query": "atur navigasi gamepad dan area aman notch untuk antarmuka game mobile", "should_trigger": true },
+
+  { "query": "write a StyleSheet with StyleRule selectors and StyleDerive theme switching", "should_trigger": false },
+  { "query": "refactor my Fusion UI component cleanup with Scope", "should_trigger": false },
+  { "query": "export 9-slice buttons from Figma and fix black edges on scaled PNG icons", "should_trigger": false },
+  { "query": "design a 16:9 thumbnail that beats our current QPTR in Personalization", "should_trigger": false },
+  { "query": "export a 3D hat from Blender under 4000 triangles", "should_trigger": false },
+  { "query": "implement server-side ProcessReceipt for Developer Products", "should_trigger": false },
+  { "query": "set up StreamingEnabled Persistent models for landmarks", "should_trigger": false },
+  { "query": "debug why DataStore UpdateAsync loses player coins", "should_trigger": false }
+]

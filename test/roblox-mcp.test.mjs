@@ -1,5 +1,6 @@
 /**
- * The MCP server's assertions: both protocol eras, every tool, and the resources.
+ * MCP server assertions across Dual-Era protocols, deterministic tool listings,
+ * Luau checks, explanations, reference resources, and zero-prompts guarantee.
  */
 
 import assert from "node:assert/strict";
@@ -7,8 +8,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { inspect } from "../scripts/roblox-optimum.mjs";
-import { EXPLANATIONS } from "../scripts/lib/catalog.mjs";
+import { EXPLANATIONS } from "../scripts/lib/core/catalog.mjs";
+import { inspect } from "../scripts/lib/validators/luau.mjs";
 import { MODERN_PROTOCOL, PACKAGE_ROOT, PROTOCOL, TOOLS, answer, handle, invariantCard, keyFor, uncovered } from "../scripts/roblox-mcp.mjs";
 
 test("roblox-mcp", async (t) => {
@@ -50,10 +51,26 @@ test("roblox-mcp", async (t) => {
   ok(answer({ jsonrpc: "2.0", id: {}, method: "ping" }).id === null, "an id that is not a string or number is refused");
 
   const list = handle({ jsonrpc: "2.0", id: 2, method: "tools/list" }).result.tools;
-  ok(list.length === TOOLS.length && list.length === 4, "every tool this server carries is listed");
+  ok(list.length === TOOLS.length && list.length === 6, "every tool this server carries is listed deterministically");
   ok(
     list.every((t) => t.name && t.description && t.inputSchema?.type === "object"),
     "every tool carries a name, a description, and an object schema",
+  );
+  ok(
+    list.every(
+      (t) =>
+        t.annotations?.readOnlyHint === true &&
+        t.annotations?.destructiveHint === false &&
+        t.annotations?.idempotentHint === true &&
+        t.annotations?.openWorldHint === false,
+    ),
+    "every tool declares read-only, non-destructive MCP annotations",
+  );
+  ok(
+    ["check_luau", "get_standards", "classify_open_cloud_call", "check_asset_spec", "check_ui_spec"].every(
+      (name) => list.find((t) => t.name === name)?.outputSchema?.type === "object",
+    ),
+    "every tool returning structuredContent declares an outputSchema",
   );
   ok(
     list.every((t) => (t.inputSchema.required ?? []).every((r) => r in t.inputSchema.properties)),
@@ -68,14 +85,16 @@ test("roblox-mcp", async (t) => {
   ok(bad.error.code === -32602, "an unknown tool is a protocol error, not a result");
   ok(handle({ jsonrpc: "2.0", id: 4, method: "no_such_method" }).error.code === -32601, "an unknown method is refused");
 
-  const clean = handle({ jsonrpc: "2.0",
+  const clean = handle({
+    jsonrpc: "2.0",
     id: 5,
     method: "tools/call",
     params: { name: "check_luau", arguments: { source: "local a = 1\nreturn a" } },
   }).result;
   ok(clean.isError === false && clean.content[0].text.includes("No findings"), "clean source reports nothing");
 
-  const dirty = handle({ jsonrpc: "2.0",
+  const dirty = handle({
+    jsonrpc: "2.0",
     id: 6,
     method: "tools/call",
     params: { name: "check_luau", arguments: { source: "local function f()\n\twait(1)\nend\nf()", path: "Workspace.A" } },
@@ -84,7 +103,8 @@ test("roblox-mcp", async (t) => {
   ok(dirty.content[0].text.includes("Workspace.A"), "the given path labels the findings");
   ok(dirty.isError === false, "a finding is a result, not a tool failure");
 
-  const sided = handle({ jsonrpc: "2.0",
+  const sided = handle({
+    jsonrpc: "2.0",
     id: 13,
     method: "tools/call",
     params: {
@@ -94,7 +114,8 @@ test("roblox-mcp", async (t) => {
   }).result;
   ok(sided.content[0].text.includes("DataStoreService"), "a path naming a side turns on that side's checks");
   ok(
-    handle({ jsonrpc: "2.0",
+    handle({
+      jsonrpc: "2.0",
       id: 15,
       method: "tools/call",
       params: {
@@ -105,7 +126,8 @@ test("roblox-mcp", async (t) => {
     "a Studio ServerScriptService path turns on server-side checks",
   );
   ok(
-    handle({ jsonrpc: "2.0",
+    handle({
+      jsonrpc: "2.0",
       id: 16,
       method: "tools/call",
       params: {
@@ -116,7 +138,8 @@ test("roblox-mcp", async (t) => {
     "an explicit runContext turns on side checks even without a path suffix",
   );
   ok(
-    handle({ jsonrpc: "2.0",
+    handle({
+      jsonrpc: "2.0",
       id: 14,
       method: "tools/call",
       params: {
@@ -137,7 +160,8 @@ test("roblox-mcp", async (t) => {
     "a source that is not a string is refused rather than coerced",
   );
 
-  const why = handle({ jsonrpc: "2.0",
+  const why = handle({
+    jsonrpc: "2.0",
     id: 9,
     method: "tools/call",
     params: { name: "explain_finding", arguments: { finding: "Line 2: wait() is deprecated. Use task.wait()." } },
@@ -173,9 +197,13 @@ test("roblox-mcp", async (t) => {
     "every explanation says why, what instead, and where to read more",
   );
 
+  const refRoots = [
+    join(PACKAGE_ROOT, "packs", "engineering", "skills", "eng-luau", "references"),
+    join(PACKAGE_ROOT, "packs", "core", "skills", "studio-ops", "references"),
+  ];
   const missing = Object.values(EXPLANATIONS)
     .map((e) => e.read)
-    .filter((r) => !existsSync(join(PACKAGE_ROOT, "skills", "best-practices", "references", r)));
+    .filter((r) => !refRoots.some((root) => existsSync(join(root, r))));
   ok(missing.length === 0, `every cited reference page exists, missing: ${missing.join(", ")}`);
 
   const card = invariantCard();
@@ -188,7 +216,8 @@ test("roblox-mcp", async (t) => {
     "the card runs to its last rule, so the fence was read whole",
   );
 
-  const served = handle({ jsonrpc: "2.0",
+  const served = handle({
+    jsonrpc: "2.0",
     id: 20,
     method: "tools/call",
     params: { name: "get_standards", arguments: {} },
@@ -198,7 +227,8 @@ test("roblox-mcp", async (t) => {
     "get_standards hands back a rule check_luau cannot enforce on its own",
   );
 
-  const multiline = handle({ jsonrpc: "2.0",
+  const multiline = handle({
+    jsonrpc: "2.0",
     id: 12,
     method: "tools/call",
     params: { name: "check_luau", arguments: { source: "local function f()\n\ttick()\nend\nf()" } },
@@ -244,17 +274,19 @@ test("roblox-mcp", async (t) => {
 
   const resList = handle({ jsonrpc: "2.0", id: 43, method: "resources/list" }).result.resources;
   ok(
-    resList.length > 10 && resList.some((r) => r.uri === "roblox-optimum://references/api-currency.md"),
-    "resources/list exposes the markdown reference pool",
+    resList.length > 10 &&
+      resList.some((r) => r.uri === "roblox-optimum://references/currency/engine-physics-world.md") &&
+      resList.some((r) => r.uri === "ui://roblox-optimum/inspector.html"),
+    "resources/list exposes the markdown reference pool and MCP App UI resource",
   );
   ok(
     handle({
       jsonrpc: "2.0",
       id: 44,
       method: "resources/read",
-      params: { uri: "roblox-optimum://references/api-currency.md" },
+      params: { uri: "roblox-optimum://references/currency/engine-physics-world.md" },
     }).result.contents[0].text.includes("Deprecated"),
-    "resources/read returns the markdown text of a reference page",
+    "resources/read returns the markdown text of a currency reference shard",
   );
   ok(
     handle({

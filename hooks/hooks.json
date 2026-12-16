@@ -2,37 +2,95 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|mcp__.*__multi_edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--pre-write", "--hook", "claude-code"],
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "matcher": "mcp__.*__open_cloud_invoke",
         "hooks": [
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--open-cloud", "--hook", "claude-code"],
-            "timeout": 10
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--open-cloud",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Open Cloud safety tier..."
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit",
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Write(**/*.luau)",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Luau standards..."
+          },
+          {
+            "type": "command",
+            "if": "Write(**/*.lua)",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Luau standards..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Edit(**/*.luau)",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Luau standards..."
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/*.lua)",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Luau standards..."
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__(multi_edit|execute_luau)",
         "hooks": [
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--hook", "claude-code"],
-            "timeout": 10
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Checking Studio Luau standards..."
           }
         ]
       }
@@ -44,8 +102,14 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--session", "--hook", "claude-code"],
-            "timeout": 10
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--session",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "async": true
           }
         ]
       },
@@ -55,20 +119,14 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--compact", "--hook", "claude-code"],
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--prompt", "--hook", "claude-code"],
-            "timeout": 10
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs",
+              "--compact",
+              "--hook",
+              "claude-code"
+            ],
+            "timeout": 10,
+            "statusMessage": "Restoring Roblox Optimum invariants..."
           }
         ]
       }

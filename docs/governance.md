@@ -1,0 +1,45 @@
+# Plugin engineering standards and governance
+
+Every skill, rule, validator, and document in this repository follows strict size budgets, evidence verification rules, and prose quality checks enforced in CI.
+
+## Context budgets
+
+| Artifact type | Limit | Purpose |
+| :--- | :--- | :--- |
+| Skills per pack | 1 to 3 | Prevents context dilution when a single role pack loads. |
+| Skill card (`SKILL.md`) | 500 lines and 20,480 bytes | Keeps full skill instructions compact; move deep tables to `references/`. |
+| Skill frontmatter | 6 `agentskills.io` keys | Restricts metadata to `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. |
+| Skill description | 922 characters | Leaves headroom below host listing limits while preserving cross-skill routing cues. |
+| Reference page (`references/*.md`) | 25,600 bytes | Keeps individual reference files small enough to read whole without truncation. |
+| Subagent definition (`agents/*.md`) | 12,288 bytes | Stays well below subagent context warnings. |
+| Antigravity compiled rule (`rules/roblox-luau.md`) | 20,480 bytes | Fits comfortably beneath Antigravity's 24 KB file limit. |
+
+## Evidence tiers
+
+Every technical claim or API recommendation must trace to one of three tiers:
+
+1. Tier A: Engine API Dump (`API-Dump.json`), Open Cloud `openapi.json`, or a live `execute_luau` Studio probe.
+2. Tier B: Dated official Roblox Creator Documentation or official harness specifications.
+3. Tier C: Audited standard operating procedures or pinned library contracts.
+
+Assertions about new or undocumented APIs that lack Tier A or Tier B proof must be labeled `[Verify]` or `[UNVERIFIED]`.
+
+## Change impact gate
+
+Every addition or modification to rules, skills, or validators must provide at least one measurable benefit:
+
+- Catching a concrete defect or exploit vector.
+- Producing a positive delta on two-arm skill evaluations.
+- Updating a stale Tier A or Tier B engine fact.
+- Reducing token or byte footprint without losing accuracy.
+
+## Two-stage prose pipeline
+
+All Markdown files pass two gates before merging:
+
+1. Authoring pass: Remove AI writing tells (contrastive staging, repetitive closers, forced triads, stock filler words, decorative formatting, and meta-narration) while preserving every numeric threshold and technical fact.
+2. CI prose audit: `scripts/lib/prose/prose-audit.mjs` strips frontmatter, fenced code, inline code, and URLs, then fails `npm test` on em dashes, en dashes, double-hyphen dashes, emojis, decorative arrows, stock AI phrases, meta-narration openers, non-sentence-case headings, and banned informal terms.
+
+## Release and version policy
+
+Version numbers stay locked across `package.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.antigravity-plugin/plugin.json`, `plugin.json`, pack manifests, and skill frontmatter via `node scripts/check-versions.mjs`. No configuration or documentation file may pin `@latest` or a fixed patch release in install snippets.

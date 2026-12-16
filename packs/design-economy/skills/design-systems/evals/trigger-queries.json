@@ -1,0 +1,20 @@
+[
+  { "query": "design a 3-part core loop and 30-second tactile hook for a new tycoon game", "should_trigger": true },
+  { "query": "write a TPL-DES-01 vision and core loop doc for our G0 gate", "should_trigger": true },
+  { "query": "create a TPL-DES-02 feature design spec for our seasonal quest system", "should_trigger": true },
+  { "query": "players bounce within the first 90 seconds, how do we fix onboarding friction", "should_trigger": true },
+  { "query": "design D1, D7, and D30 progression arcs so tourists convert into locals", "should_trigger": true },
+  { "query": "how should we calibrate timed hints and starter XP using playtests and Configs", "should_trigger": true },
+  { "query": "what are Roblox's official definitions and genre conventions for simulator vs roleplaying", "should_trigger": true },
+  { "query": "structure our game loop with repeatable quest and event modules for 2-week updates", "should_trigger": true },
+  { "query": "buatkan rancangan core loop dan strategi retensi D1 D7 D30 untuk game obby baru", "should_trigger": true },
+
+  { "query": "calculate sink and faucet balance and expected value for our gold currency", "should_trigger": false },
+  { "query": "implement PolicyService ArePaidRandomItemsRestricted gating and odds UI", "should_trigger": false },
+  { "query": "how does Managed Pricing and regional price arbitrage protection work", "should_trigger": false },
+  { "query": "design a 48x48 touch button layout with 4.5:1 contrast for mobile", "should_trigger": false },
+  { "query": "write a ProcessReceipt handler in Luau that prevents duplicate grants", "should_trigger": false },
+  { "query": "diagnose why Recommended for You impressions dropped after our thumbnail update", "should_trigger": false },
+  { "query": "query Open Cloud Analytics API for daily DAU and ARPDAU metrics", "should_trigger": false },
+  { "query": "export a 3D accessory mesh under 4000 triangles from Blender", "should_trigger": false }
+]

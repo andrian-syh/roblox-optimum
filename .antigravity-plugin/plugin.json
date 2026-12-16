@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "roblox-optimum",
+  "displayName": "Roblox Optimum",
+  "version": "2.0.0",
+  "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
+  "author": {
+    "name": "andrian-syh",
+    "url": "https://github.com/andrian-syh"
+  },
+  "homepage": "https://github.com/andrian-syh/roblox-optimum",
+  "repository": "https://github.com/andrian-syh/roblox-optimum",
+  "license": "MIT",
+  "keywords": [
+    "roblox",
+    "luau",
+    "best-practices",
+    "code-review",
+    "game-development",
+    "mcp"
+  ],
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review my Roblox script for exploits, memory leaks, and deprecated APIs",
+    "Audit this Roblox project and score its systems",
+    "Diagnose why leaderstats reset or remotes fire twice"
+  ]
+}

@@ -1,0 +1,414 @@
+/**
+ * Session-isolated, loop-guarded hook dispatcher with SHA-256 finding deduplication,
+ * 24-hour stale session cleanup, Studio MCP post-write checks, and fail-open pipe safety.
+ */
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
+
+import { triggerBackgroundSyncIfStale } from "./currency-sync.mjs";
+import { CLI_SCRIPT, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
+import { formatReport } from "./report.mjs";
+import { checkFile, inspect, inspectHazardsOnly } from "../validators/luau.mjs";
+import { decide } from "../validators/open-cloud.mjs";
+
+const PATCH_TARGET = /^\*\*\* (?:Add File|Update File|Move to):\s*(.+?)\s*$/gm;
+const PATH_KEYS = ["file_path", "filePath", "path", "Path", "TargetFile", "target_file"];
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+
+export const COMPACT_POINTER =
+  "Roblox Optimum active: re-read loaded skill invariants (server authority, cleanup, layout) before editing.\n" +
+  "Run check_luau or `npx roblox-optimum --check <files>` before reporting Luau work done.";
+
+function fromToolArgs(args) {
+  let read = args;
+  if (typeof read === "string") {
+    try {
+      read = JSON.parse(read);
+    } catch {
+      return undefined;
+    }
+  }
+  return PATH_KEYS.map((key) => read?.[key]).find((value) => typeof value === "string");
+}
+
+/**
+ * Resolves the workspace root directory from a hook payload across host shapes.
+ */
+export function payloadRoot(payload) {
+  return typeof payload?.cwd === "string"
+    ? payload.cwd
+    : (payload?.workspacePaths?.[0] ?? payload?.workspaceRoots?.[0] ?? process.cwd());
+}
+
+/**
+ * Extracts file paths written by a tool call across Claude Code, Antigravity, and patch tools.
+ */
+export function targetsFromPayload(payload) {
+  const direct =
+    fromToolArgs(payload?.tool_input) ??
+    fromToolArgs(payload) ??
+    fromToolArgs(payload?.toolCall?.args) ??
+    fromToolArgs(payload?.toolArgs) ??
+    fromToolArgs(payload?.postToolUse?.parameters);
+  const base = payloadRoot(payload);
+  if (typeof direct === "string") return [isAbsolute(direct) ? direct : resolve(base, direct)];
+
+  const command = payload?.tool_input?.command;
+  if (typeof command !== "string") return [];
+
+  return [...command.matchAll(PATCH_TARGET)].map((m) => resolve(base, m[1]));
+}
+
+function parseArgsObject(raw) {
+  if (typeof raw !== "string") return raw && typeof raw === "object" ? raw : null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extracts Studio MCP source from multi_edit or execute_luau payloads when present.
+ */
+export function studioSourceFromPayload(payload) {
+  const toolName = String(payload?.tool_name ?? payload?.toolCall?.name ?? "");
+  let effectiveName = toolName;
+  let args = parseArgsObject(payload?.tool_input ?? payload?.toolCall?.args ?? payload?.toolArgs);
+
+  if (toolName === "call_mcp_tool" && args?.ToolName) {
+    effectiveName = String(args.ToolName);
+    args = parseArgsObject(args.Arguments) ?? {};
+  } else if (args?.Arguments && typeof args.Arguments === "object") {
+    args = args.Arguments;
+  }
+
+  const isMultiEdit = /(?:^|__|_)(?:multi_edit)$/.test(effectiveName);
+  const isExecuteLuau = /(?:^|__|_)(?:execute_luau)$/.test(effectiveName);
+  if (!isMultiEdit && !isExecuteLuau) return null;
+
+  const source = args?.new_source ?? args?.source ?? args?.code ?? args?.script ?? "";
+  if (typeof source !== "string" || source.trim() === "") return null;
+
+  const path = String(args?.path ?? args?.script_path ?? args?.file_path ?? (isExecuteLuau ? "Studio.execute_luau" : "Studio.multi_edit"));
+  return {
+    kind: isExecuteLuau ? "execute_luau" : "multi_edit",
+    source,
+    path,
+    runContext: typeof args?.runContext === "string" ? args.runContext : "",
+  };
+}
+
+/**
+ * Extracts Open Cloud arguments and matching state from Claude or Antigravity hook payloads.
+ */
+export function openCloudInputFromPayload(payload) {
+  const toolName = String(payload?.tool_name ?? payload?.toolCall?.name ?? "");
+  if (toolName === "call_mcp_tool") {
+    if (payload?.toolCall?.args?.ToolName !== "open_cloud_invoke") return { matched: false, input: null };
+    return { matched: true, input: parseArgsObject(payload.toolCall.args.Arguments) };
+  }
+  if (/open_cloud_invoke$/.test(toolName)) {
+    const raw = payload?.toolCall?.args?.Arguments ?? payload?.toolCall?.args ?? payload?.tool_input;
+    return { matched: true, input: parseArgsObject(raw) };
+  }
+  if (payload?.toolCall !== undefined) return { matched: false, input: null };
+  if (toolName !== "") return { matched: false, input: null };
+  return { matched: true, input: parseArgsObject(payload?.tool_input) };
+}
+
+/**
+ * Returns the session ID sanitized for file paths.
+ */
+export function sessionIdOf(payload) {
+  const raw = payload?.conversationId ?? payload?.session_id ?? "default";
+  return String(raw).replace(/[^\w-]/g, "_") || "default";
+}
+
+/**
+ * Returns the per-session queue file path under `${PLUGIN_DATA}/sessions/<id>.json`.
+ */
+export function sessionQueuePath(payload, sessionsDir = pluginDataDir("sessions")) {
+  return join(sessionsDir, `${sessionIdOf(payload)}.json`);
+}
+
+/**
+ * Removes session queue files whose modification time exceeds 24 hours.
+ */
+export function cleanupStaleSessions(sessionsDir = pluginDataDir("sessions"), maxAgeMs = SESSION_TTL_MS) {
+  if (!existsSync(sessionsDir)) return 0;
+  let removed = 0;
+  const now = Date.now();
+  try {
+    for (const entry of readdirSync(sessionsDir)) {
+      if (!entry.endsWith(".json")) continue;
+      const full = join(sessionsDir, entry);
+      try {
+        if (now - statSync(full).mtimeMs > maxAgeMs) {
+          rmSync(full, { force: true });
+          removed++;
+        }
+      } catch {}
+    }
+  } catch {}
+  return removed;
+}
+
+/**
+ * Computes a SHA-256 deduplication key over sessionId, normalized path, and findings list.
+ */
+export function findingsDigest(sessionId, targetPath, problems) {
+  return createHash("sha256")
+    .update(`${sessionId}\n${normalizePath(targetPath)}\n${problems.join("\n")}`)
+    .digest("hex");
+}
+
+function readSessionState(file) {
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8"));
+    return {
+      pending: Array.isArray(parsed.pending) ? parsed.pending : [],
+      touched: Array.isArray(parsed.touched) ? parsed.touched : [],
+      seenHashes: Array.isArray(parsed.seenHashes) ? parsed.seenHashes : [],
+      stopped: Array.isArray(parsed.stopped) ? parsed.stopped : [],
+    };
+  } catch {
+    return { pending: [], touched: [], seenHashes: [], stopped: [] };
+  }
+}
+
+function writeSessionState(file, state) {
+  mkdirSync(resolve(file, ".."), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(state)}\n`);
+}
+
+/**
+ * Appends deduplicated findings and touched paths to the session queue file.
+ */
+export function queueSessionReports(payload, checkedPaths, reports, sessionsDir = pluginDataDir("sessions")) {
+  cleanupStaleSessions(sessionsDir);
+  const file = sessionQueuePath(payload, sessionsDir);
+  const state = readSessionState(file);
+  const sid = sessionIdOf(payload);
+  const seen = new Set(state.seenHashes);
+
+  for (const p of checkedPaths) {
+    const norm = normalizePath(p);
+    if (!state.touched.includes(norm)) state.touched.push(norm);
+  }
+
+  let added = 0;
+  for (const report of reports) {
+    const hash = findingsDigest(sid, report.path, report.problems);
+    if (seen.has(hash)) continue;
+    seen.add(hash);
+    state.seenHashes.push(hash);
+    state.pending.push(formatReport([report]));
+    added++;
+  }
+
+  if (checkedPaths.length > 0 || added > 0) writeSessionState(file, state);
+  return { added, file };
+}
+
+/**
+ * Reads and clears queued pending advisory messages for this session.
+ */
+export function drainSessionPending(payload, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  if (!existsSync(file)) return [];
+  const state = readSessionState(file);
+  const pending = state.pending;
+  if (pending.length > 0) {
+    state.pending = [];
+    writeSessionState(file, state);
+  }
+  return pending;
+}
+
+/**
+ * Reads touched files not yet stopped on, and records newly stopped files.
+ */
+export function checkUnstoppedTouched(payload, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  if (!existsSync(file)) return [];
+  const state = readSessionState(file);
+  const stoppedSet = new Set(state.stopped);
+  const remaining = state.touched.filter((p) => !stoppedSet.has(p));
+  const reports = remaining.map(checkFile).filter((r) => r.status === "problems");
+
+  if (reports.length === 0) {
+    rmSync(file, { force: true });
+    return [];
+  }
+
+  for (const r of reports) {
+    const norm = normalizePath(r.path);
+    if (!stoppedSet.has(norm)) state.stopped.push(norm);
+  }
+  writeSessionState(file, state);
+  return reports;
+}
+
+function resolveLintMode(root) {
+  const envVal = process.env.CLAUDE_PLUGIN_OPTION_LINTMODE || process.env.ROBLOX_OPTIMUM_LINT_MODE;
+  const raw = String(envVal ?? readProjectConfig(root)?.lintMode ?? "standard").trim().toLowerCase();
+  if (raw === "off" || raw === "hazards-only") return raw;
+  return "standard";
+}
+
+/**
+ * Evaluates disk targets and Studio MCP script edits from a hook payload.
+ */
+export function evaluateWritePayload(payload) {
+  const root = payloadRoot(payload);
+  const lintMode = resolveLintMode(root);
+  if (lintMode === "off") {
+    return { checkedPaths: [], reports: [] };
+  }
+
+  const hazardsOnly = lintMode === "hazards-only";
+  const diskResults = targetsFromPayload(payload).map((target) => checkFile(target, { hazardsOnly }));
+  const checkedPaths = diskResults
+    .filter((r) => r.status === "clean" || r.status === "problems")
+    .map((r) => r.path);
+  const reports = diskResults.filter((r) => r.status === "problems");
+
+  const studio = studioSourceFromPayload(payload);
+  const studioServer = String(payload?.toolCall?.args?.ServerName ?? payload?.tool_name ?? "");
+  if (studio && (isRobloxProject(root) || studio.kind === "execute_luau" || /roblox|studio/i.test(studioServer))) {
+    const problems =
+      hazardsOnly || studio.kind === "execute_luau"
+        ? inspectHazardsOnly(studio.source, studio.path, studio.runContext)
+        : inspect(studio.source, studio.path, studio.runContext);
+    if (problems.length > 0) {
+      reports.push({ path: studio.path, status: "problems", problems });
+    }
+  }
+
+  return { checkedPaths, reports };
+}
+
+/**
+ * Installs a broken-pipe guard on stdout so EPIPE never crashes a hook process.
+ */
+export function guardStdoutPipe() {
+  if (process.stdout.__roEpipeGuarded) return;
+  process.stdout.__roEpipeGuarded = true;
+  process.stdout.on("error", (err) => {
+    if (err?.code === "EPIPE") process.exit(0);
+  });
+}
+
+/**
+ * Runs a hook mode against an injected adapter and stdin text, returning exit code and output.
+ */
+export async function runHook({ mode = "post-tool-use", adapter = null, stdinText = null, sessionsDir = pluginDataDir("sessions") } = {}) {
+  guardStdoutPipe();
+  const raw = stdinText ?? (await readStdin());
+
+  let payload;
+  try {
+    payload = JSON.parse(raw || "{}");
+  } catch {
+    return { exitCode: 0, stdout: "", stderr: "" };
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return { exitCode: 0, stdout: "", stderr: "" };
+  }
+
+  try {
+    const root = payloadRoot(payload);
+    const helpers = {
+      root,
+      hookMode: mode,
+      isRoblox: isRobloxProject(root),
+      compactPointer: COMPACT_POINTER,
+      sessionsDir,
+      evaluateWritePayload: () => evaluateWritePayload(payload),
+      queueSessionReports: (checkedPaths, reports) => queueSessionReports(payload, checkedPaths, reports, sessionsDir),
+      drainSessionPending: () => drainSessionPending(payload, sessionsDir),
+      checkUnstoppedTouched: () => checkUnstoppedTouched(payload, sessionsDir),
+      formatReport,
+      openCloudInput: () => openCloudInputFromPayload(payload),
+      decideOpenCloud: (input) => decide(input, root),
+    };
+
+    if (process.env.ROBLOX_OPTIMUM === "off") {
+      if (adapter?.handleHook) {
+        const reply = adapter.handleHook("disabled", payload, helpers);
+        return { exitCode: reply?.exitCode ?? 0, stdout: reply?.stdout ?? "", stderr: reply?.stderr ?? "" };
+      }
+      return { exitCode: 0, stdout: "", stderr: "" };
+    }
+
+    if (mode === "session") {
+      if (helpers.isRoblox) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);
+      if (adapter?.handleHook) {
+        const reply = adapter.handleHook("session", payload, helpers);
+        return { exitCode: reply?.exitCode ?? 0, stdout: reply?.stdout ?? "", stderr: reply?.stderr ?? "" };
+      }
+      return { exitCode: 0, stdout: "", stderr: "" };
+    }
+
+    if (mode === "compact") {
+      if (!helpers.isRoblox) return { exitCode: 0, stdout: "", stderr: "" };
+      if (adapter?.handleHook) {
+        const reply = adapter.handleHook("compact", payload, helpers);
+        return { exitCode: reply?.exitCode ?? 0, stdout: reply?.stdout ?? "", stderr: reply?.stderr ?? "" };
+      }
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: COMPACT_POINTER } }),
+        stderr: "",
+      };
+    }
+
+    if (mode === "open-cloud") {
+      const { matched, input } = helpers.openCloudInput();
+      const verdict = matched ? helpers.decideOpenCloud(input) : undefined;
+      if (adapter?.handleHook) {
+        const reply = adapter.handleHook("open-cloud", payload, { ...helpers, matched, verdict });
+        return { exitCode: reply?.exitCode ?? 0, stdout: reply?.stdout ?? "", stderr: reply?.stderr ?? "" };
+      }
+      if (!verdict) return { exitCode: 0, stdout: "", stderr: "" };
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            permissionDecision: verdict.decision,
+            permissionDecisionReason: verdict.reason,
+          },
+        }),
+        stderr: "",
+      };
+    }
+
+    if (adapter?.handleHook) {
+      const reply = adapter.handleHook(mode, payload, helpers);
+      return { exitCode: reply?.exitCode ?? 0, stdout: reply?.stdout ?? "", stderr: reply?.stderr ?? "" };
+    }
+
+    const { reports } = evaluateWritePayload(payload);
+    if (reports.length === 0) return { exitCode: 0, stdout: "", stderr: "" };
+    return { exitCode: 2, stdout: "", stderr: formatReport(reports) };
+  } catch {
+    if (mode === "open-cloud") {
+      const reason = "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it.";
+      if (adapter?.id === "antigravity") {
+        return { exitCode: 0, stdout: JSON.stringify({ decision: "force_ask", reason }), stderr: "" };
+      }
+      return {
+        exitCode: 0,
+        stdout: JSON.stringify({
+          hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason },
+        }),
+        stderr: "",
+      };
+    }
+    return { exitCode: 0, stdout: "", stderr: "" };
+  }
+}

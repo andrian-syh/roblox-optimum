@@ -6,6 +6,53 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-16
+
+Major release introducing role-focused packs, Ports-and-Adapters isolation, new validators, and native plugins.
+
+### Added
+
+- Added 6 role packs (`core`, `engineering`, `art-3d-ugc`, `ui-2d`, `design-economy`, `growth-pm`) and 14 skills.
+- Added `## Connected skills` cross-role hand-off tables at the end of every `SKILL.md`.
+- Added 9 specialist skills: `ugc-3d`, `art-world`, `ui-ux-design`, `ui-ux-systems`, `art-2d`.
+- Added `design-systems`, `economy-monetization`, `data-analytics`, and `pm-production` skills.
+- Added `check_asset_spec` and `check_ui_spec` MCP tools and validators for 3D/UGC budgets and WCAG UI rules.
+- Added SEP-2640 skills support (`skills/list` with SHA-256 digests, `skills/get`, `skill://` resources).
+- Added SEP-1865 `ui://roblox-optimum/inspector.html` with `aux_pane`, `global` sidebar, and Quick Check tab.
+- Added Claude Code `userConfig` (`supervision`, `lintMode`, `offlineMode`) and `.roblox-optimum.json` parity.
+- Added `roblox-optimum build` (`--check`) to compile `dist/claude-code/`, `dist/antigravity/`, and `dist/packs/`.
+- Added `.lsp.json` for opt-in `luau-lsp` (`restartOnCrash: false`, `maxRestarts: 0`).
+- Added glob-scoped `rules/roblox-luau.md` and Antigravity `dist/antigravity/.agents/` presets.
+
+### Changed
+
+- Reorganized runtime modules under `scripts/lib/` into `core/`, `validators/`, `mcp/`, `prose/`, and `adapters/`.
+- Isolated manifests into `.claude-plugin/`, `.antigravity-plugin/`, and portable `plugin.json`/`mcp.json`.
+- Pointed `.claude-plugin/marketplace.json` role packs to `./packs/<pack>` and declared `network.hosts`.
+- Renamed skills: `best-practices` to `eng-luau`, `code-review` to `eng-review`, `diagnose` to `eng-debug`.
+- Renamed `publishing` skill to `growth-publishing`.
+- Renamed subagents to `scout` and `auditor`, compiled per harness for Claude Code and Antigravity (`flash`/`pro`).
+- Scoped Claude Code `PostToolUse` hooks to `*.luau`/`*.lua`, made `SessionStart` async, and added `statusMessage`.
+- Upgraded Antigravity Tier X Open Cloud decisions to `force_ask` and made Open Cloud hook errors fail closed.
+- Marked `check_luau` eager in Claude Code and Antigravity (`ro`, 30s timeout), with MCP `annotations`/`outputSchema`.
+- Added macOS `StudioMCP` lookup and stdout `EPIPE` guards to the Studio and standards MCP launchers.
+- Split `api-currency.md` into 4 shards under `packs/engineering/skills/eng-luau/references/currency/`.
+
+### Removed
+
+- Removed legacy CLI commands (`install`, `doctor`, `uninstall`) and hook flags (`--prompt`, `--pre-write`).
+- Removed the `UserPromptSubmit` hook and verbose `SessionStart` banner.
+- Removed legacy `scripts/lib/hosts/` profiles, `rules/roblox-optimum.md`, `rules/AGENTS.md`, and `MAINTAINING.md`.
+- Removed legacy `.agent/`, `.agents/`, `.clinerules/`, `.codex-plugin/`, `.cursor-plugin/`, and `.cursor/` files.
+- Removed `.devin/`, `.kiro/`, `.qoder/`, `.windsurf/`, `QWEN.md`, `qwen-extension.json`, and `hooks/codex-hooks.json`.
+
+### Migration from 1.22.0
+
+1. Remove v1.x global installs (`npx roblox-optimum@1.22.0 uninstall --global` or clean `~/.claude/skills/`).
+2. Remove stale v1.x project rules (`.cursor/rules/roblox-optimum.mdc`, `.clinerules/`, `.kiro/`, `.windsurf/`).
+3. Install `2.0.0` natively via Claude Code (`claude plugin install`) or Antigravity (`agy plugin install`).
+4. Update prompts to the new names (`eng-luau`, `eng-review`, `eng-debug`, `growth-publishing`, `scout`, `auditor`).
+
 ## [1.22.0] - 2026-12-10
 
 The references now match engine 750 and Luau 0.749. When an agent is unsure an Open Cloud endpoint exists, it now checks Roblox's docs before it tells you so or asks you anything.
@@ -797,7 +844,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...v2.0.0
 [1.22.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.19.1...v1.20.0

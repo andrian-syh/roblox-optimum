@@ -1,104 +1,52 @@
 #!/usr/bin/env node
 /**
- * Deterministic standards checks for Luau files, driven by the plugin's hooks.
- * What the skill can only ask for, this enforces, and it keeps working after the
- * rules have fallen out of the model's context.
+ * Clean v2.0.0 CLI entry point for static validation, currency sync, pack builds, and
+ * SOLID adapter-dispatched lifecycle hooks.
  */
 
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { overlayPath, SKIP_REASON } from "./lib/catalog.mjs";
-import { checkBatch, formatReport } from "./lib/checker.mjs";
-import { syncCurrency } from "./lib/currency-sync.mjs";
-import { runDoctor, runUninstall } from "./lib/doctor.mjs";
-import { runOpenCloudGate, runPostToolUse, runPreWrite, runPromptRoute, runSessionStart } from "./lib/hooks.mjs";
-import { HOST_IDS } from "./lib/hosts.mjs";
-import { runInstall } from "./lib/install.mjs";
-import { HOME_PAGE, PACKAGE_ROOT, ranAsScript } from "./lib/package.mjs";
-import { FORMATS, formatJson, formatSarif } from "./lib/report.mjs";
+import { buildPacks } from "./build-packs.mjs";
+import { ADAPTER_IDS, getAdapter } from "./lib/adapters/registry.mjs";
+import { overlayPath, SKIP_REASON } from "./lib/core/catalog.mjs";
+import { syncCurrency } from "./lib/core/currency-sync.mjs";
+import { runHook, targetsFromPayload } from "./lib/core/hooks-handler.mjs";
+import { HOME_PAGE, PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";
+import { FORMATS, formatJson, formatReport, formatSarif } from "./lib/core/report.mjs";
+import { checkBatch, checkFile, inspect, inspectHazardsOnly } from "./lib/validators/luau.mjs";
+import { checkAssetSpec } from "./lib/validators/ugc-assets.mjs";
+import { checkUiSpec } from "./lib/validators/ui-a11y.mjs";
 
-export { agentAs, forAntigravity, forCopilot, forCursor, forKiro, forOpenCode, forQwen } from "./lib/agent-forms.mjs";
-export { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS } from "./lib/catalog.mjs";
-export { checkBatch, checkFile, inspect } from "./lib/checker.mjs";
-export { condition, places } from "./lib/doctor.mjs";
-export { targetsFromPayload } from "./lib/hooks.mjs";
-export { injectPending, pendingFile, stopAntigravity } from "./lib/hosts/antigravity.mjs";
-export { COMPONENTS, namespaced, parseComponents, retitle, routeFor } from "./lib/install.mjs";
-export { order, ranAsScript, stamped, stampedFrom } from "./lib/package.mjs";
-export { isRobloxProject } from "./lib/project.mjs";
-export { routePrompt } from "./lib/router.mjs";
-export { RULE_TARGETS } from "./lib/hosts.mjs";
-export { GENERATED } from "./lib/rules.mjs";
+export { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS } from "./lib/core/catalog.mjs";
+export { targetsFromPayload } from "./lib/core/hooks-handler.mjs";
+export { isRobloxProject, ranAsScript } from "./lib/core/project.mjs";
+export { checkBatch, checkFile, inspect, inspectHazardsOnly } from "./lib/validators/luau.mjs";
+export { checkAssetSpec } from "./lib/validators/ugc-assets.mjs";
+export { checkUiSpec } from "./lib/validators/ui-a11y.mjs";
 
-const USAGE = `roblox-optimum - deterministic Roblox and Luau standards checks
+const USAGE = `roblox-optimum - deterministic Roblox standards and multi-domain validators
 
 Usage:
   roblox-optimum --check <file...>   Check files. Exit 1 when a file has findings.
-                                     --format json or --format sarif prints the findings on
-                                     stdout instead, for a script or a code-scanning upload.
-  roblox-optimum install [part...]   Write the standards into this project. Parts are rules,
-                                     skills, agent, and hook; naming none writes rules and hook,
-                                     since a host that reads skills installs the plugin instead.
-                                     --all writes every agent's rule file whether or not the
-                                     project shows a sign of that agent. --force replaces an
-                                     older skill or agent copy this tool wrote; a copy it did
-                                     not write is never replaced.
-                                     --global writes the skills and the agent into every agent
-                                     home directory instead, so they load in every project.
-                                     Naming no part also registers the MCP server and the
-                                     hooks; naming parts writes only those.
-                                     Rules and the hook stay with the project that needs them.
+                                     --format json or --format sarif prints machine output.
   roblox-optimum sync [--quiet]      Refresh the local API currency cache from the Roblox API
-                                     dump and the latest Luau release. --quiet prints nothing on success.
-  roblox-optimum doctor              Report what is installed and how old it is, for this project
-                                     and this machine. --project or --global narrows it to one.
-                                     Reads only; it changes nothing.
-  roblox-optimum uninstall [part...] Remove what this tool wrote, in this project or, with
-                                     --global, on this machine. A file it did not write is
-                                     reported and left, and so is an older copy it wrote,
-                                     until --force. --dry-run lists without removing.
-  roblox-optimum --selftest          Run the test suite, from a repository checkout.
-  roblox-optimum                     Read a post-write hook payload on stdin. Exit 2 reports
-                                     findings back to the agent.
-  roblox-optimum --hook antigravity  The same check after a write, stored until PreInvocation,
-                                     which injects it. Antigravity drops PostToolUse output.
-  roblox-optimum --hook cline        The same check after a Cline write, reporting on stdout as
-                                     contextModification.
-  roblox-optimum --hook copilot      The same check, reporting on stdout as additionalContext,
-                                     which is how Copilot reads a hook back.
-  roblox-optimum --hook cursor       The same check, reporting on stdout as additional_context,
-                                     which is how Cursor's postToolUse reads a hook back.
-  roblox-optimum --hook qoder        The same check, reporting on stdout as additionalContext,
-                                     which Qoder reads back from PostToolUse.
-  roblox-optimum --hook kiro         The same check, reporting on stdout and exiting 0, which is
-                                     how Kiro adds a command's output to the agent's context.
-  roblox-optimum --session           Read a session-start payload on stdin. In a Roblox project,
-                                     prints which skill fits which request.
-  roblox-optimum --compact           The same, after a summary: points back at the skill.
-  roblox-optimum --prompt            Read a prompt-submit payload on stdin. For a Roblox request,
-                                     prints the skill it needs.
-  roblox-optimum --pre-write         Read a pre-write hook payload on stdin. Before a Luau file
-                                     is written, prints the standards in brief.
-  roblox-optimum --open-cloud        Read a pre-tool payload for open_cloud_invoke on stdin.
-                                     Asks before a write, denies a break-glass call.
-  --hook <host>                      Beside --session, --compact, --prompt, --pre-write, or
-                                     --open-cloud, names the host the hook runs in, so the reply
-                                     takes that host's shape.
+                                     dump and the latest Luau release.
+  roblox-optimum build [--target X]  Compile pack manifests and artifacts (--check verifies sync).
+  roblox-optimum --hook <adapter>    Run a post-write / lifecycle hook for an adapter (${ADAPTER_IDS.join(", ")}).
+  roblox-optimum --session           Run silent background currency sync on session start.
+  roblox-optimum --compact           Emit the two-line post-compaction reload pointer.
+  roblox-optimum --open-cloud        Run the Open Cloud PreToolUse safety gate.
+  roblox-optimum --selftest          Run the repository test suite from a checkout.
   roblox-optimum --help              Show this text.
 
-Exit codes: 0 nothing to report, 1 findings, 2 findings for an agent or a usage error.
-Set ROBLOX_OPTIMUM=off to disable every check without uninstalling.
+Exit codes: 0 clean, 1 findings (--check), 2 findings for an agent or usage error.
+Set ROBLOX_OPTIMUM=off to disable checks without uninstalling.
 
 Standards: ${HOME_PAGE}
 `;
 
-/**
- * Checks paths named on the command line, for a commit hook, CI, or a hand run. Exit 1 is what
- * a build step expects, unlike the exit 2 an agent hook uses. A run that checked nothing names
- * what it passed over, since silence would read as a pass.
- */
 function runCheck(args) {
   if (process.env.ROBLOX_OPTIMUM === "off") return 0;
 
@@ -141,86 +89,93 @@ function runCheck(args) {
   return 0;
 }
 
-/**
- * Syncs the live currency overlay from the mirrored Roblox API dump and Luau releases, writing
- * `currency-overlay.json` and `live-currency.md` into the local cache directory.
- */
 async function runSync(args) {
   const quiet = args.includes("--quiet");
+  const overlay = await syncCurrency();
+  if (overlay.fallback && !quiet) {
+    process.stderr.write(`roblox-optimum sync used cached/builtin fallback: ${overlay.error}\n`);
+    return 1;
+  }
+  if (!quiet) {
+    process.stdout.write(
+      `roblox-optimum sync complete:\n` +
+        `  Engine: ${overlay.engineVersion}\n` +
+        `  Luau: ${overlay.luauVersion}\n` +
+        `  Dynamic unambiguous deprecations: ${overlay.deprecated.length}\n` +
+        `  Cache: ${overlayPath()}\n`,
+    );
+  }
+  return 0;
+}
+
+function runBuild(args) {
+  const check = args.includes("--check");
+  const at = args.indexOf("--target");
+  const target = at === -1 ? null : args[at + 1];
   try {
-    const overlay = await syncCurrency();
-    if (!quiet) {
-      process.stdout.write(
-        `roblox-optimum sync complete:\n` +
-          `  Engine: ${overlay.engineVersion}\n` +
-          `  Luau: ${overlay.luauVersion}\n` +
-          `  Dynamic unambiguous deprecations: ${overlay.deprecated.length}\n` +
-          `  Cache: ${overlayPath()}\n`,
-      );
+    const res = buildPacks({ target, check });
+    if (check && res.drifted.length > 0) {
+      process.stderr.write(`roblox-optimum build: ${res.drifted.length} drifted file(s)\n`);
+      return 1;
     }
     return 0;
-  } catch (error) {
-    if (!quiet) {
-      process.stderr.write(`roblox-optimum sync failed: ${error.message}\n`);
-    }
-    return 1;
+  } catch (err) {
+    process.stderr.write(`roblox-optimum build: ${err.message}\n`);
+    return 2;
   }
 }
 
-/**
- * Runs a command that touches the disk, so a refused write ends in one line naming the cause
- * rather than a stack trace. Doctor then shows what was written before it stopped.
- */
-function guarded(command, run) {
-  try {
-    return run();
-  } catch (error) {
-    process.stderr.write(
-      `roblox-optimum ${command} stopped: ${error.message}\n` +
-        `Run roblox-optimum doctor to see what is in place.\n`,
-    );
-    return 1;
-  }
-}
-
-/**
- * Runs the repository's test suite. The tests ship with the repository, not the npm package, so a
- * package install says where to find them instead of failing obscurely.
- */
 function runSelftest() {
   const tests = join(PACKAGE_ROOT, "test");
   if (!existsSync(tests)) {
     process.stderr.write(`roblox-optimum: the tests ship with the repository, not the package. See ${HOME_PAGE}\n`);
     return 2;
   }
-  return spawnSync(process.execPath, ["--test", join(tests, "*.test.mjs")], { stdio: "inherit" }).status ?? 1;
+  return (
+    spawnSync(process.execPath, ["--test", join(tests, "*.test.mjs"), join(tests, "hosts", "*.test.mjs")], {
+      stdio: "inherit",
+    }).status ?? 1
+  );
 }
 
-const invokedDirectly = ranAsScript(import.meta.url);
-
-if (invokedDirectly) {
+if (ranAsScript(import.meta.url)) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--hook");
   const host = at === -1 ? undefined : args[at + 1];
   const [mode, ...rest] = at === -1 ? args : [...args.slice(0, at), ...args.slice(at + 2)];
 
-  if (at !== -1 && !HOST_IDS.includes(host)) {
-    process.stderr.write(`roblox-optimum: --hook takes one of ${HOST_IDS.join(", ")}, not ${host ?? "nothing"}\n`);
+  const adapter = host === undefined ? null : getAdapter(host);
+  if (at !== -1 && !adapter) {
+    process.stderr.write(`roblox-optimum: --hook takes one of ${ADAPTER_IDS.join(", ")}, not ${host ?? "nothing"}\n`);
     process.exit(2);
-  } else if (mode === "--selftest") process.exit(runSelftest());
-  else if (mode === "--compact") process.exit(await runSessionStart(true, host));
-  else if (mode === "--session") process.exit(await runSessionStart(false, host));
-  else if (mode === "--prompt") process.exit(await runPromptRoute(host));
-  else if (mode === "--pre-write") process.exit(await runPreWrite(host));
-  else if (mode === "--open-cloud") process.exit(await runOpenCloudGate(host));
-  else if (mode === "--check") process.exit(runCheck(rest));
+  }
+
+  if (mode === "--selftest") process.exit(runSelftest());
+  else if (mode === "--compact") {
+    const out = await runHook({ mode: "compact", adapter });
+    if (out.stdout) process.stdout.write(out.stdout);
+    if (out.stderr) process.stderr.write(out.stderr);
+    process.exit(out.exitCode);
+  } else if (mode === "--session") {
+    const out = await runHook({ mode: "session", adapter });
+    if (out.stdout) process.stdout.write(out.stdout);
+    if (out.stderr) process.stderr.write(out.stderr);
+    process.exit(out.exitCode);
+  } else if (mode === "--open-cloud") {
+    const out = await runHook({ mode: "open-cloud", adapter });
+    if (out.stdout) process.stdout.write(out.stdout);
+    if (out.stderr) process.stderr.write(out.stderr);
+    process.exit(out.exitCode);
+  } else if (mode === "--check") process.exit(runCheck(rest));
   else if (mode === "sync") process.exit(await runSync(rest));
-  else if (mode === "install") process.exit(guarded(mode, () => runInstall(rest)));
-  else if (mode === "doctor") process.exit(guarded(mode, () => runDoctor(rest)));
-  else if (mode === "uninstall") process.exit(guarded(mode, () => runUninstall(rest)));
+  else if (mode === "build") process.exit(runBuild(rest));
   else if (mode === "--help" || mode === "-h") process.stdout.write(USAGE);
-  else if (mode === undefined) process.exit(await runPostToolUse(host));
-  else {
+  else if (mode === undefined) {
+    const out = await runHook({ mode: "post-tool-use", adapter });
+    if (out.stdout) process.stdout.write(out.stdout);
+    if (out.stderr) process.stderr.write(out.stderr);
+    process.exit(out.exitCode);
+  } else {
     process.stderr.write(`roblox-optimum: unknown option ${mode}\n\n${USAGE}`);
     process.exit(2);
   }

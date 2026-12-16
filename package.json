@@ -1,7 +1,7 @@
 {
   "name": "roblox-optimum",
-  "version": "1.22.0",
-  "description": "Roblox and Luau standards for AI agents, paired with a deterministic static checker.",
+  "version": "2.0.0",
+  "description": "Roblox and Luau standards for AI agents, paired with deterministic multi-domain validators.",
   "keywords": [
     "roblox",
     "luau",
@@ -10,7 +10,8 @@
     "static-analysis",
     "pre-commit",
     "game-development",
-    "ai-agent"
+    "ai-agent",
+    "mcp"
   ],
   "type": "module",
   "bin": {
@@ -21,22 +22,34 @@
   "files": [
     "scripts/roblox-optimum.mjs",
     "scripts/roblox-mcp.mjs",
+    "scripts/studio-mcp-antigravity.mjs",
+    "scripts/build-packs.mjs",
+    "scripts/sync-rules.mjs",
     "scripts/lib/",
+    "packs/",
     "skills/",
     "agents/",
     "rules/",
     "assets/",
+    "hooks/",
     "AGENTS.md",
     "plugin.json",
     "hooks.json",
-    ".cursor-plugin/",
     "mcp.json",
     "mcp_config.json",
+    ".mcp.json",
+    ".lsp.json",
+    ".claude-plugin/",
+    ".antigravity-plugin/",
     "!skills/*/evals",
-    "scripts/studio-mcp-antigravity.mjs"
+    "!packs/*/skills/*/evals"
   ],
   "scripts": {
-    "test": "node scripts/check-versions.mjs && node scripts/audit.mjs && node --test \"test/*.test.mjs\""
+    "test": "node scripts/check-versions.mjs && node scripts/audit.mjs && node --test \"test/*.test.mjs\" \"test/hosts/*.test.mjs\"",
+    "eval:fast": "node evals/run.mjs --fast",
+    "build": "node scripts/build-packs.mjs",
+    "sync": "node scripts/sync-rules.mjs",
+    "audit": "node scripts/audit.mjs"
   },
   "author": {
     "name": "andrian-syh",

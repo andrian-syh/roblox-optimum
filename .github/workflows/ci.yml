@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   check:
-    # Most of what install does is paths and directories, and most Roblox developers are on
-    # Windows, so the checks run on both rather than on the one that happens to be cheapest.
+    # Most of what the hooks and pack compiler do is paths and directories, and most Roblox
+    # developers are on Windows, so the checks run on both rather than on the cheapest OS.
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -38,6 +38,12 @@ jobs:
       - name: Per-agent rule copies match AGENTS.md
         run: node scripts/sync-rules.mjs --check
 
+      - name: Compiled pack artifacts are current
+        run: node scripts/build-packs.mjs --check
+
+      - name: Deterministic pack and MCP evals
+        run: npm run eval:fast
+
       # Catches a package that would publish tests or evals, or lose a module the CLI imports,
       # before a tag publishes it rather than after.
       - name: Package holds what it should, and nothing else
@@ -48,7 +54,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const files = JSON.parse(fs.readFileSync(process.argv[1], "utf8"))[0].files.map((f) => f.path);
-            const stray = files.filter((p) => /^(test|evals)\/|\/evals\//.test(p));
+            const stray = files.filter((p) => /^(test|evals|bin)\/|\/evals\//.test(p));
             const missing = fs.readdirSync("scripts/lib", { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`).filter((p) => !files.includes(p));
             for (const p of stray) console.log(`::error::ships ${p}, which is not for users`);
             for (const p of missing) console.log(`::error::does not ship ${p}, which the CLI imports`);
@@ -62,10 +68,8 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           base="origin/$BASE_REF"
-          shipped="skills agents hooks scripts rules AGENTS.md QWEN.md package.json plugin.json
-            mcp.json mcp_config.json qwen-extension.json .claude-plugin .codex-plugin
-            .cursor-plugin .agents .github/plugin .github/agents .github/copilot-instructions.md
-            .cursor .windsurf .devin .kiro .qoder .clinerules"
+          shipped="packs skills agents hooks hooks.json scripts rules assets AGENTS.md package.json
+            plugin.json mcp.json mcp_config.json .mcp.json .lsp.json .claude-plugin .antigravity-plugin"
           changed=$(git diff --name-only "$base"...HEAD -- $shipped)
           if [ -z "$changed" ]; then
             echo "No shipped files changed."

@@ -1,0 +1,90 @@
+{
+  "pack": "engineering",
+  "skills": ["eng-debug", "eng-luau", "eng-review"],
+  "agents": ["auditor"],
+  "connectedSkillChecks": [
+    {
+      "from": "eng-luau",
+      "mustLink": [
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/engineering/eng-debug",
+        "skill://roblox-optimum/core/studio-ops"
+      ]
+    },
+    {
+      "from": "eng-review",
+      "mustLink": [
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-debug",
+        "skill://roblox-optimum/core/studio-ops"
+      ]
+    },
+    {
+      "from": "eng-debug",
+      "mustLink": [
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/core/studio-ops"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "luau-clean-script-passes",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/server/Greet.server.luau",
+        "source": "-- // VARIABLES // --\nlocal Players = game:GetService(\"Players\")\n\n-- // FUNCTIONS // --\nlocal function onJoin(player)\n\ttask.wait(1)\n\tprint(player.Name)\nend\n\n-- // INITIALIZATION // --\nPlayers.PlayerAdded:Connect(onJoin)\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": true,
+        "count": 0
+      }
+    },
+    {
+      "id": "luau-deprecated-and-context-fail",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/client/BadClient.client.luau",
+        "source": "-- // INITIALIZATION // --\nlocal s = game.ServerStorage\nwait(1)\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 2,
+        "textIncludes": ["ServerStorage", "task.wait()"]
+      }
+    },
+    {
+      "id": "luau-update-async-yield-caught",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/server/Save.server.luau",
+        "source": "store:UpdateAsync(\"k\", function(old)\n\ttask.wait()\n\treturn old\nend)\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 1,
+        "textIncludes": ["UpdateAsync"]
+      }
+    },
+    {
+      "id": "explain-finding-resolves",
+      "tool": "explain_finding",
+      "arguments": {
+        "finding": "wait()"
+      },
+      "expect": {
+        "isError": false,
+        "textIncludes": ["task.wait()"]
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "eng-debug": { "minPositive": 8, "minNegative": 8 },
+    "eng-luau": { "minPositive": 8, "minNegative": 8 },
+    "eng-review": { "minPositive": 8, "minNegative": 8 }
+  }
+}

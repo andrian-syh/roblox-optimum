@@ -1,0 +1,92 @@
+# Contributing to Roblox Optimum
+
+Maintenance status: Maintained.
+
+Contributions from human developers and coding agents are welcome. Keep every change reviewable, narrowly scoped, verified by tests, and compatible with existing users.
+
+## Authorship and provenance
+
+Select one authorship category in every pull request description:
+
+- **Human-authored**: a human wrote the substantive code, rules, and prose. Autocomplete, formatting, and small lookups do not change this category.
+- **Hybrid**: both a human and one or more coding agents made substantive changes or design decisions.
+- **Autonomous agent-authored**: a coding agent produced the main implementation and tests while a human specified the task and reviewed the diff.
+
+For hybrid or autonomous agent pull requests, disclose the agent tool and model when known, what the agent changed, what a human verified directly, and any checks not run. Never present automated output reviewed only by its own generator as independently human-verified. The submitting human remains accountable for every changed line in the diff.
+
+## Scope and reviewability
+
+Open a GitHub issue before adding a new role pack, changing adapter contracts, adding hooks or MCP tools, or introducing breaking manifest changes. Keep pull requests focused on one change without unrelated formatting or drive-by rewrites.
+
+Include four items in every pull request description:
+
+1. What changed and why, including a dated Tier A or Tier B source for any engine, Open Cloud, or harness behavior rule in [Governance](docs/governance.md).
+2. Observable behavior before and after the change.
+3. Safety, compatibility, and token or file-size effects.
+4. Exact verification commands run and their observed results.
+
+Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) subject lines with no AI co-author trailers.
+
+## Safety and side effects
+
+Contributions must preserve every repository safety boundary:
+
+- Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
+- Keep both subagents (`scout` and `auditor`) strictly read-only with least-privilege tool allowlists (`commandExecutionPolicy: off` in Antigravity).
+- Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
+- Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
+
+## Hooks, scripts, and evaluations
+
+- Runtime code must use Node.js 22+ built-in modules only with zero npm runtime dependencies and zero install lifecycle scripts.
+- Keep `scripts/lib/core/`, `scripts/lib/validators/`, and `scripts/lib/mcp/` decoupled from `scripts/lib/adapters/` (enforced by `scripts/audit.mjs`).
+- Keep hooks fail-open on malformed input and `EPIPE`, isolate session state per conversation ID, and add zero tokens when edited code is clean.
+- Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
+- Evaluation cases under `evals/` must run offline via `npm run eval:fast` without billed API calls; live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
+
+## Compatibility and breaking changes
+
+Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `agents/`, `rules/AGENTS.md`, and compiled outputs under `dist/`. Never hand-edit generated files.
+
+Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
+
+```bash
+node scripts/check-versions.mjs --fix
+node scripts/sync-rules.mjs
+node scripts/build-packs.mjs
+```
+
+Breaking changes to skill names, CLI commands, or plugin manifest paths require a GitHub issue, a migration section in [CHANGELOG.md](CHANGELOG.md), and updated install steps in [INSTALL.md](INSTALL.md).
+
+## Development setup and verification
+
+Clone the repository with Node.js 22 or newer on `PATH`:
+
+```bash
+git clone https://github.com/andrian-syh/roblox-optimum.git
+cd roblox-optimum
+node --version
+```
+
+Run the full deterministic verification suite before opening a pull request:
+
+```bash
+npm test
+npm run eval:fast
+node scripts/sync-rules.mjs --check
+node scripts/build-packs.mjs --check
+claude plugin validate .
+agy plugin validate --json .
+```
+
+Inspect package contents with `npm pack --dry-run --json` to confirm no `test/`, `evals/`, or `bin/` files ship in the tarball. Report skipped checks explicitly and never extrapolate unrun commands as passes.
+
+## Documentation and pull request checklist
+
+Keep documentation examples safe to copy with neutral fixtures and read-only previews. A pull request is ready for review when:
+
+- Authorship is disclosed accurately and a human reviewed the full diff.
+- `npm test`, `npm run eval:fast`, `sync-rules.mjs --check`, and `build-packs.mjs --check` exit `0`.
+- `scripts/audit.mjs` reports zero broken links, zero context-budget overruns, and zero `prose-audit` violations.
+- Manifest and skill versions are locked in `package.json` via `check-versions.mjs` and user-visible changes appear in [CHANGELOG.md](CHANGELOG.md).
+- Any non-trivial architecture or governance change aligns with [Architecture](docs/architecture.md) and [Governance](docs/governance.md).

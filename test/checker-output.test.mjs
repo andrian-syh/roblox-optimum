@@ -1,5 +1,5 @@
 /**
- * Suppression directives and the machine-readable report forms. A directive only ever narrows
+ * Suppression directives and machine-readable report forms. A directive only ever narrows
  * what is reported, and every malformed or stale one is itself reported.
  */
 
@@ -9,9 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { keyFor } from "../scripts/lib/catalog.mjs";
-import { checkBatch, inspect, inspectDetailed } from "../scripts/lib/checker.mjs";
-import { formatJson, formatSarif } from "../scripts/lib/report.mjs";
+import { keyFor } from "../scripts/lib/core/catalog.mjs";
+import { formatJson, formatSarif } from "../scripts/lib/core/report.mjs";
+import { checkBatch, inspect, inspectDetailed } from "../scripts/lib/validators/luau.mjs";
 
 test("allow on the line above or the same line suppresses only that rule there", () => {
   const source = "-- roblox-optimum: allow(wait)\nwait(1)\nlocal t = tick() -- roblox-optimum: allow(tick)\nwait(2)\n";

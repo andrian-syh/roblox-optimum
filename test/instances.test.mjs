@@ -1,13 +1,14 @@
 /**
- * Tests for non-script Instance checker rules: NotCreatable Instance.new(), string
+ * Tests for non-script Instance validator rules: NotCreatable Instance.new(), string
  * assignment to Content-typed properties, and BasePart.CollisionGroupId deprecation.
  */
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { EXPLANATIONS, keyFor } from "../scripts/lib/catalog.mjs";
-import { formatReport, inspect, inspectDetailed } from "../scripts/lib/checker.mjs";
+import { EXPLANATIONS, keyFor } from "../scripts/lib/core/catalog.mjs";
+import { formatReport } from "../scripts/lib/core/report.mjs";
+import { inspect, inspectDetailed } from "../scripts/lib/validators/luau.mjs";
 import { handle } from "../scripts/roblox-mcp.mjs";
 
 const ABSTRACT_CLASSES = [

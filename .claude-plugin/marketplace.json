@@ -1,16 +1,247 @@
 {
-  "name": "andrian-syh",
+  "name": "roblox-optimum",
   "owner": {
     "name": "andrian-syh",
     "url": "https://github.com/andrian-syh"
   },
-  "description": "Roblox development tooling for AI agents",
+  "description": "Role-focused Roblox development tooling and deterministic validators for AI agents",
   "plugins": [
     {
       "name": "roblox-optimum",
-      "source": ".",
-      "description": "Framework-agnostic Roblox/Luau coding standards for AI agents",
-      "category": "productivity"
+      "source": "./",
+      "description": "Unified Roblox Optimum bundle covering all role skills, subagents, validators, and MCP tools",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox Luau, Studio MCP, UGC, UI, economy, and publishing",
+        "signals": {
+          "cli": [
+            "rojo",
+            "argon",
+            "azul",
+            "wally",
+            "luau-lsp"
+          ],
+          "filesRead": [
+            "*.luau",
+            "*.project.json",
+            "sourcemap.json"
+          ]
+        }
+      }
+    },
+    {
+      "name": "roblox-optimum-core",
+      "version": "2.0.0",
+      "source": "./packs/core",
+      "description": "Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox Studio MCP, sync toolchains, and Open Cloud",
+        "signals": {
+          "cli": [
+            "rojo",
+            "argon",
+            "azul"
+          ],
+          "filesRead": [
+            "*.project.json",
+            "sourcemap.json"
+          ]
+        }
+      },
+      "dependencies": [],
+      "userConfig": {
+        "supervision": {
+          "type": "string",
+          "title": "Supervision level",
+          "description": "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+          "options": [
+            "ask",
+            "bal",
+            "go"
+          ],
+          "default": "bal"
+        },
+        "lintMode": {
+          "type": "string",
+          "title": "Post-write Luau lint mode",
+          "description": "Controls automatic Luau checks after edits: standard (layout and hazards), hazards-only (deprecations and security only), or off (pause lint while keeping Open Cloud protection active).",
+          "options": [
+            "standard",
+            "hazards-only",
+            "off"
+          ],
+          "default": "standard"
+        },
+        "offlineMode": {
+          "type": "boolean",
+          "title": "Offline mode",
+          "description": "Disable background GitHub fetches for Roblox API deprecation updates.",
+          "default": false
+        }
+      }
+    },
+    {
+      "name": "roblox-optimum-engineering",
+      "version": "2.0.0",
+      "source": "./packs/engineering",
+      "description": "Luau standards, security and leak code review, state-ownership debugging, and read-only architecture auditor.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox Luau engineering, security review, and debugging",
+        "signals": {
+          "cli": [
+            "luau-lsp",
+            "selene",
+            "stylua",
+            "wally"
+          ],
+          "filesRead": [
+            "*.luau",
+            "*.lua",
+            "wally.toml"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ],
+      "userConfig": {
+        "supervision": {
+          "type": "string",
+          "title": "Supervision level",
+          "description": "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+          "options": [
+            "ask",
+            "bal",
+            "go"
+          ],
+          "default": "bal"
+        }
+      }
+    },
+    {
+      "name": "roblox-optimum-art-3d-ugc",
+      "version": "2.0.0",
+      "source": "./packs/art-3d-ugc",
+      "description": "Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, and spatial audio.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox 3D UGC accessories, layered clothing, and world art",
+        "signals": {
+          "cli": [
+            "blender"
+          ],
+          "filesRead": [
+            "*.fbx",
+            "*.gltf",
+            "*.glb"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
+    },
+    {
+      "name": "roblox-optimum-ui-2d",
+      "version": "2.0.0",
+      "source": "./packs/ui-2d",
+      "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox 2D UI systems, accessibility, and HUD icons",
+        "signals": {
+          "filesRead": [
+            "*.luau",
+            "*.svg",
+            "*.png"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
+    },
+    {
+      "name": "roblox-optimum-design-economy",
+      "version": "2.0.0",
+      "source": "./packs/design-economy",
+      "description": "Core loops, retention pacing, sink and faucet economy math, regional pricing, and PolicyService compliance.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox game loops, economy math, and monetization policy",
+        "signals": {
+          "filesRead": [
+            "*.luau",
+            "*.project.json"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
+    },
+    {
+      "name": "roblox-optimum-growth-pm",
+      "version": "2.0.0",
+      "source": "./packs/growth-pm",
+      "description": "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox publishing, discovery analytics, and milestone production",
+        "signals": {
+          "filesRead": [
+            "*.project.json",
+            "*.md"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
     }
   ]
 }

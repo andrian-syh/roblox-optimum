@@ -1,0 +1,20 @@
+[
+  { "query": "why do my transparent PNG UI icons have dark black outlines when scaled in Roblox", "should_trigger": true },
+  { "query": "how do I calculate SliceCenter and SliceScale for a 9-slice dialogue panel", "should_trigger": true },
+  { "query": "set ResampleMode to Pixelated for crisp pixel art HUD icons", "should_trigger": true },
+  { "query": "pack my shop icons into a sprite atlas using ImageRectOffset and ImageRectSize", "should_trigger": true },
+  { "query": "what is the best workflow to export UI assets from Figma or Canva into Roblox", "should_trigger": true },
+  { "query": "what size and safe zone should I use for Game Pass and Badge icons", "should_trigger": true },
+  { "query": "compose a 1920x1080 thumbnail that improves QPTR without violating listing rules", "should_trigger": true },
+  { "query": "my icon looks cluttered when Roblox shrinks it to 150x150 on mobile", "should_trigger": true },
+  { "query": "cara mencegah garis hitam di pinggir gambar transparan saat upload aset 2D Roblox", "should_trigger": true },
+
+  { "query": "write a StyleSheet with StyleRule hover states and StyleDerive theme tokens", "should_trigger": false },
+  { "query": "check WCAG 4.5:1 contrast and 48x48 touch target compliance", "should_trigger": false },
+  { "query": "wire gamepad NextSelectionRight navigation in a console shop", "should_trigger": false },
+  { "query": "export a 3D UGC backpack from Blender under 4000 triangles", "should_trigger": false },
+  { "query": "configure ParticleEmitter overdraw budgets for mobile", "should_trigger": false },
+  { "query": "analyze why our Recommended for You impressions dropped this week", "should_trigger": false },
+  { "query": "model dual-currency sinks and faucets to prevent inflation", "should_trigger": false },
+  { "query": "write a server-side ProcessReceipt handler for developer products", "should_trigger": false }
+]

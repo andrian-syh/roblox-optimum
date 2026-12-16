@@ -1,0 +1,20 @@
+[
+  { "query": "walk through the G0 to G3 production stage gates for a new Roblox game", "should_trigger": true },
+  { "query": "run a G1 Server Authority assessment before we start production Luau code", "should_trigger": true },
+  { "query": "set up least-privilege Roblox Group roles and CI API key rules for contractors", "should_trigger": true },
+  { "query": "how do we safely roll back a broken live place using Version History and restartServers", "should_trigger": true },
+  { "query": "write a QA release sign-off checklist separating Critical/Major severity from P1/P2 priority", "should_trigger": true },
+  { "query": "handle a liveops I1 incident and Transaction Refunded webhook revocation runbook", "should_trigger": true },
+  { "query": "what steps are required to process Roblox Right to Erasure RTBF deletion requests", "should_trigger": true },
+  { "query": "why didn't Open Cloud PATCH assets update our SurfaceAppearance and EditableMesh changes", "should_trigger": true },
+  { "query": "bagaimana prosedur rollback versi tempat di Roblox Studio dan restart server tanpa putus mendadak?", "should_trigger": true },
+
+  { "query": "what signals does Recommended for You use to rank experiences on Home", "should_trigger": false },
+  { "query": "complete the Maturity & Compliance Questionnaire for Roblox Kids and Select", "should_trigger": false },
+  { "query": "diagnose why Experiment Sample Ratio Mismatch triggered in the first 24 hours", "should_trigger": false },
+  { "query": "query Open Cloud Analytics API for daily retention and ARPDAU", "should_trigger": false },
+  { "query": "write a DataStore UpdateAsync backoff module in Luau", "should_trigger": false },
+  { "query": "review ServerScriptService/Shop.server.luau for security exploits", "should_trigger": false },
+  { "query": "export a 3D hat from Blender under 4,000 triangles", "should_trigger": false },
+  { "query": "create StyleSheet tokens and check WCAG 4.5:1 contrast", "should_trigger": false }
+]

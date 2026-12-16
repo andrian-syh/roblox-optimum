@@ -1,0 +1,20 @@
+[
+  { "query": "what are the 6 core signals Recommended for You uses to rank Roblox experiences", "should_trigger": true },
+  { "query": "run a launch readiness checklist across code, place, and Creator Hub items", "should_trigger": true },
+  { "query": "what requirements must our group owner meet to publish for Roblox Kids and Select", "should_trigger": true },
+  { "query": "can we reward players with coins for liking the game and joining our Discord", "should_trigger": true },
+  { "query": "write a store title and description brief that avoids reduced exposure penalties", "should_trigger": true },
+  { "query": "how do Thumbnail Personalization tests pick winners and how many variants should we run", "should_trigger": true },
+  { "query": "what happens if we release without completing the Maturity & Compliance Questionnaire", "should_trigger": true },
+  { "query": "what rules apply to gameplay trailer videos, brand integrations, and Search Ads", "should_trigger": true },
+  { "query": "kenapa game baru kita baru muncul untuk pemain 16+ saja sebelum evaluasi Kids selesai?", "should_trigger": true },
+
+  { "query": "diagnose why QPTR dropped while CTR stayed high using Open Cloud analytics", "should_trigger": false },
+  { "query": "design a 14-day Configs experiment and check Sample Ratio Mismatch", "should_trigger": false },
+  { "query": "run G0 to G3 production gates and prepare our hotfix restart runbook", "should_trigger": false },
+  { "query": "implement AnalyticsService:LogOnboardingFunnelStepEvent in ServerScriptService", "should_trigger": false },
+  { "query": "write a PolicyService:GetPolicyInfoForPlayerAsync Luau wrapper", "should_trigger": false },
+  { "query": "design a 1920x1080 thumbnail graphic with clean alpha bleed in 2D art", "should_trigger": false },
+  { "query": "model resource sinks and expected value for our simulator currency", "should_trigger": false },
+  { "query": "check WCAG contrast and 48x48 touch targets on our shop UI", "should_trigger": false }
+]

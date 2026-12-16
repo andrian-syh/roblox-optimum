@@ -1,9 +1,10 @@
 {
   "roblox-optimum": {
+    "enabled": true,
     "SessionStart": [
       {
         "type": "command",
-        "command": "node scripts/roblox-optimum.mjs --session --hook antigravity",
+        "command": "node ./scripts/roblox-optimum.mjs --session --hook antigravity",
         "timeout": 10
       }
     ],
@@ -13,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/roblox-optimum.mjs --open-cloud --hook antigravity",
+            "command": "node ./scripts/roblox-optimum.mjs --open-cloud --hook antigravity",
             "timeout": 10
           }
         ]
@@ -21,11 +22,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau)",
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/roblox-optimum.mjs --hook antigravity",
+            "command": "node ./scripts/roblox-optimum.mjs --hook antigravity",
             "timeout": 15
           }
         ]
@@ -34,17 +35,16 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "node scripts/roblox-optimum.mjs --hook antigravity",
+        "command": "node ./scripts/roblox-optimum.mjs --hook antigravity",
         "timeout": 15
       }
     ],
     "Stop": [
       {
         "type": "command",
-        "command": "node scripts/roblox-optimum.mjs --hook antigravity",
+        "command": "node ./scripts/roblox-optimum.mjs --hook antigravity",
         "timeout": 15
       }
     ]
   }
 }
-

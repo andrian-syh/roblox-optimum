@@ -1,0 +1,20 @@
+[
+  { "query": "how should I configure StreamingEnabled and SLIM LODs for a large island map", "should_trigger": true },
+  { "query": "replace Lighting.Technology with LightingStyle and reduce shadow render cost", "should_trigger": true },
+  { "query": "set up a 3d spatial audio graph with AudioPlayer, AudioEmitter, AudioListener, and Wire", "should_trigger": true },
+  { "query": "my R15 procedural IK script broke after AnimationConstraint avatar joint upgrade", "should_trigger": true },
+  { "query": "what is the ParticleEmitter emission limit on mobile and Highlight instance cap", "should_trigger": true },
+  { "query": "how do I duck background music volume using AudioCompressor and AudioFader", "should_trigger": true },
+  { "query": "design a 5-stud modular environment kit so MeshContent batches draw calls", "should_trigger": true },
+  { "query": "why did flipbook particles turn off on low-end phones", "should_trigger": true },
+  { "query": "cara pakai IKControl dan Animator di NPC non-humanoid di Roblox Studio", "should_trigger": true },
+
+  { "query": "export my layered jacket from Blender with InnerCage and OuterCage", "should_trigger": false },
+  { "query": "check triangle count and PBR texture budget for my UGC hat", "should_trigger": false },
+  { "query": "design a 9-slice inventory panel and sprite atlas for HUD icons", "should_trigger": false },
+  { "query": "build a StyleSheet theme with hover transitions and StyleQuery", "should_trigger": false },
+  { "query": "my ProcessReceipt callback grants coins twice on server crash", "should_trigger": false },
+  { "query": "why did my Recommended for You impressions drop after changing thumbnail", "should_trigger": false },
+  { "query": "sync my scripts with Rojo 7.7 without deleting MeshPart references", "should_trigger": false },
+  { "query": "write a Luau module for DataStore UpdateAsync backoff retries", "should_trigger": false }
+]

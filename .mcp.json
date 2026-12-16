@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "roblox-optimum": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/roblox-mcp.mjs"
+      ]
+    }
+  }
+}

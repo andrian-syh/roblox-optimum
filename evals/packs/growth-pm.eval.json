@@ -1,0 +1,110 @@
+{
+  "pack": "growth-pm",
+  "skills": ["data-analytics", "growth-publishing", "pm-production"],
+  "agents": [],
+  "connectedSkillChecks": [
+    {
+      "from": "growth-publishing",
+      "mustLink": [
+        "skill://roblox-optimum/growth-pm/data-analytics",
+        "skill://roblox-optimum/growth-pm/pm-production",
+        "skill://roblox-optimum/ui-2d/art-2d",
+        "skill://roblox-optimum/design-economy/economy-monetization",
+        "skill://roblox-optimum/core/studio-ops"
+      ]
+    },
+    {
+      "from": "data-analytics",
+      "mustLink": [
+        "skill://roblox-optimum/growth-pm/growth-publishing",
+        "skill://roblox-optimum/growth-pm/pm-production",
+        "skill://roblox-optimum/design-economy/design-systems",
+        "skill://roblox-optimum/design-economy/economy-monetization",
+        "skill://roblox-optimum/engineering/eng-debug"
+      ]
+    },
+    {
+      "from": "pm-production",
+      "mustLink": [
+        "skill://roblox-optimum/growth-pm/growth-publishing",
+        "skill://roblox-optimum/growth-pm/data-analytics",
+        "skill://roblox-optimum/core/studio-ops",
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/design-economy/design-systems"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "analytics-query-allows",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/analytics-query-api/v1/universes/1/metrics"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "R",
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "experience-event-draft-asks-w",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/cloud/v2/universes/1/experience-events"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "W",
+        "decision": "ask"
+      }
+    },
+    {
+      "id": "experience-event-publish-asks-x",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/cloud/v2/universes/1/experience-events/ev-1:publish"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "X",
+        "decision": "ask"
+      }
+    },
+    {
+      "id": "ads-campaign-write-denies",
+      "tool": "classify_open_cloud_call",
+      "arguments": {
+        "method": "POST",
+        "endpoint": "/ads-management/v1/campaigns"
+      },
+      "expect": {
+        "isError": false,
+        "tier": "deny",
+        "decision": "deny"
+      }
+    },
+    {
+      "id": "analytics-fire-custom-event-caught",
+      "tool": "check_luau",
+      "arguments": {
+        "path": "src/server/Funnel.server.luau",
+        "source": "-- // INITIALIZATION // --\ngame:GetService(\"AnalyticsService\"):FireCustomEvent(player, \"ShopOpen\")\n"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 1,
+        "textIncludes": ["LogCustomEvent"]
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "data-analytics": { "minPositive": 8, "minNegative": 8 },
+    "growth-publishing": { "minPositive": 8, "minNegative": 8 },
+    "pm-production": { "minPositive": 8, "minNegative": 8 }
+  }
+}

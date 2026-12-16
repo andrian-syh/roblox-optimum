@@ -1,0 +1,92 @@
+{
+  "pack": "ui-2d",
+  "skills": ["art-2d", "ui-ux-design", "ui-ux-systems"],
+  "agents": [],
+  "connectedSkillChecks": [
+    {
+      "from": "ui-ux-design",
+      "mustLink": [
+        "skill://roblox-optimum/ui-2d/ui-ux-systems",
+        "skill://roblox-optimum/ui-2d/art-2d",
+        "skill://roblox-optimum/design-economy/design-systems",
+        "skill://roblox-optimum/growth-pm/growth-publishing"
+      ]
+    },
+    {
+      "from": "ui-ux-systems",
+      "mustLink": [
+        "skill://roblox-optimum/ui-2d/ui-ux-design",
+        "skill://roblox-optimum/ui-2d/art-2d",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/core/studio-ops"
+      ]
+    },
+    {
+      "from": "art-2d",
+      "mustLink": [
+        "skill://roblox-optimum/ui-2d/ui-ux-design",
+        "skill://roblox-optimum/ui-2d/ui-ux-systems",
+        "skill://roblox-optimum/growth-pm/growth-publishing",
+        "skill://roblox-optimum/art-3d-ugc/ugc-3d"
+      ]
+    }
+  ],
+  "mcpChecks": [
+    {
+      "id": "ui-accessible-spec-passes",
+      "tool": "check_ui_spec",
+      "arguments": {
+        "platform": "all",
+        "textScaled": true,
+        "hasTextSizeConstraint": true,
+        "width": 56,
+        "height": 48,
+        "foreground": "#FFFFFF",
+        "background": "#161B22",
+        "autoLocalize": true,
+        "selectable": true,
+        "hasFocusOrder": true,
+        "ignoreGuiInset": false
+      },
+      "expect": {
+        "isError": false,
+        "clean": true,
+        "count": 0
+      }
+    },
+    {
+      "id": "ui-accessibility-violations-caught",
+      "tool": "check_ui_spec",
+      "arguments": {
+        "platform": "all",
+        "textScaled": true,
+        "width": 32,
+        "height": 32,
+        "foreground": "#888888",
+        "background": "#999999",
+        "autoLocalize": false,
+        "selectable": true,
+        "hasFocusOrder": false,
+        "ignoreGuiInset": true
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 6,
+        "findingCodes": [
+          "unbounded-text-scaled",
+          "touch-target-too-small",
+          "low-wcag-contrast",
+          "autolocalize-disabled",
+          "missing-gamepad-focus",
+          "legacy-ignore-gui-inset"
+        ]
+      }
+    }
+  ],
+  "triggerExpectations": {
+    "art-2d": { "minPositive": 8, "minNegative": 8 },
+    "ui-ux-design": { "minPositive": 8, "minNegative": 8 },
+    "ui-ux-systems": { "minPositive": 8, "minNegative": 8 }
+  }
+}
