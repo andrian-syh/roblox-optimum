@@ -185,7 +185,7 @@ test("Claude Code surfaces handle SessionStart, compact, PreToolUse, PostToolUse
               cwd: dir,
               hook_event_name: "PostToolUse",
               tool_name: toolName,
-              tool_input: { file_path: badPath.replace(/\//g, "\\") },
+              tool_input: { file_path: badPath },
             }),
           });
           const parsed = JSON.parse(postBad.stdout);

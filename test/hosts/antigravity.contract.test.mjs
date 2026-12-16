@@ -12,7 +12,7 @@ import { test } from "node:test";
 import antigravityAdapter from "../../scripts/lib/adapters/antigravity.mjs";
 import { triggerBackgroundSyncIfStale } from "../../scripts/lib/core/currency-sync.mjs";
 import { runHook, sessionQueuePath } from "../../scripts/lib/core/hooks-handler.mjs";
-import { parseFrontmatter } from "../../scripts/lib/core/pack-loader.mjs";
+import { loadPacks, parseFrontmatter } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
 
 function readRepoJson(relPath) {
@@ -74,8 +74,11 @@ test("Antigravity manifests, short MCP key, hooks.json, rules, and agent schemas
   assert.equal(ruleFields.trigger, "glob");
   assert.ok(typeof ruleFields.globs === "string" && ruleFields.globs.includes("*.luau"));
 
-  const pluginsPreset = readRepoJson("dist/antigravity/.agents/plugins.json");
-  const skillsPreset = readRepoJson("dist/antigravity/.agents/skills.json");
+  const compiled = new Map(
+    antigravityAdapter.compile(loadPacks(PACKAGE_ROOT), PACKAGE_ROOT).map((a) => [a.path.replace(/\\/g, "/"), a.content]),
+  );
+  const pluginsPreset = JSON.parse(compiled.get("dist/antigravity/.agents/plugins.json"));
+  const skillsPreset = JSON.parse(compiled.get("dist/antigravity/.agents/skills.json"));
   assert.equal(pluginsPreset.entries[0].path, ".agents/plugins");
   assert.deepEqual(pluginsPreset.entries[0].include_only, ["roblox-optimum"]);
   assert.equal(skillsPreset.entries[0].path, ".agents/plugins/roblox-optimum/skills");
