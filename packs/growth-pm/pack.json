@@ -1,6 +1,6 @@
 {
   "name": "growth-pm",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Roblox store listing, age-tier compliance, Recommended for You discovery, Open Cloud analytics triage, experiments, G0-G3 stage gates, QA sign-off, and LiveOps incident runbooks.",
   "tags": ["growth-pm", "publishing", "analytics", "production", "liveops"],
   "skills": ["growth-publishing", "data-analytics", "pm-production"],

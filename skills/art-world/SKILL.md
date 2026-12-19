@@ -4,7 +4,7 @@ description: "Configures Roblox world environments, streaming LODs, lighting, sk
 license: MIT
 compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Avatar Joint Upgrade, Audio API"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   pack: "art-3d-ugc"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---

@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-19
+
+Added full Tier-1 OpenAI Codex and OpenCode V2 support and aligned documentation with v2.x behavior.
+
+### Added
+
+- Added Tier-1 OpenAI Codex adapter, `.agents/plugins/marketplace.json`, and root `extensions["com.openai"]` metadata.
+- Added `hooks/codex-hooks.json`, `dist/codex/` manifests, and read-only `scout`/`auditor` TOML agents.
+- Added `"openai/outputTemplate"` metadata on `get_standards` for ChatGPT and Codex UI rendering.
+- Added zero-dependency OpenCode V2 ESM plugin `scripts/opencode-plugin.mjs` via `package.json` `exports["./server"]`.
+- Added compiled OpenCode V2 config (`codemode: false`) and read-only subagents under `dist/opencode/`.
+
+### Changed
+
+- Extended `targetsFromPayload()` to extract `apply_patch` and OpenCode `patchText` targets with deduplication.
+- Extended `openCloudInputFromPayload()` with `payload.input` fallback and fail-closed `open-cloud-error` dispatch.
+- Enforced strict Open Cloud policy in Codex and OpenCode V2 hooks (deny on `deny`, Tier X, and errors).
+- Updated `README.md`, `INSTALL.md`, and `docs/architecture.md` with Codex and OpenCode V2 Tier-1 setup and notes.
+
+### Fixed
+
+- Aligned `SECURITY.md`, `CONTRIBUTING.md`, `docs/packs.md`, and `docs/governance.md` with compiled v2.x behavior.
+- Updated `INSTALL.md` verification version examples from `2.0.0` to `2.1.0`.
+
 ## [2.0.0] - 2026-12-16
 
 Major release introducing role-focused packs, Ports-and-Adapters isolation, new validators, and native plugins.
@@ -844,7 +868,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...v2.0.0
 [1.22.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.20.0...v1.21.0

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Clean v2.0.0 CLI entry point for static validation, currency sync, pack builds, and
+ * CLI entry point for static validation, currency sync, pack builds, and
  * SOLID adapter-dispatched lifecycle hooks.
  */
 

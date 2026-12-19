@@ -15,7 +15,7 @@ Roblox Optimum organizes 14 role-focused skills and 2 read-only subagents across
 
 ## Subagents
 
-Both subagents run read-only (`commandExecutionPolicy: off` in Antigravity, `Read`, `Grep`, `Glob` in Claude Code) so large repository searches and place audits do not flood the main conversation context:
+Both subagents run read-only (`commandExecutionPolicy: sandbox`, `inheritMcp: true`, and `["read_file", "run_command", "send_message"]` in Antigravity; `Read`, `Grep`, `Glob` in Claude Code; `shell_tool = false` and `request_permissions_tool = false` in `dist/codex/agents/*.toml`; `mode: subagent`, `steps: 15`/`30`, and V2 `permissions` denying `edit` and `shell` in `dist/opencode/agents/*.md`) so large repository searches and place audits do not flood the main conversation context:
 
 - `scout`: Locates remotes, data stores, UI trees, and module call sites, returning a compact table of file paths and line numbers.
 - `auditor`: Audits multi-file systems across six scoring dimensions (security, lifecycle, CPU, network, data safety, structure) and performs independent second reads on sensitive changes.

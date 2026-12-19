@@ -1,0 +1,20 @@
+{
+  "name": "roblox-optimum",
+  "interface": {
+    "displayName": "Roblox Optimum"
+  },
+  "plugins": [
+    {
+      "name": "roblox-optimum",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ Every skill, rule, validator, and document in this repository follows strict siz
 | :--- | :--- | :--- |
 | Skills per pack | 1 to 3 | Prevents context dilution when a single role pack loads. |
 | Skill card (`SKILL.md`) | 500 lines and 20,480 bytes | Keeps full skill instructions compact; move deep tables to `references/`. |
-| Skill frontmatter | 6 `agentskills.io` keys | Restricts metadata to `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. |
+| Skill frontmatter | 8 keys | Restricts metadata to `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`, `argument-hint`, `effort`. |
 | Skill description | 922 characters | Leaves headroom below host listing limits while preserving cross-skill routing cues. |
 | Reference page (`references/*.md`) | 25,600 bytes | Keeps individual reference files small enough to read whole without truncation. |
 | Subagent definition (`agents/*.md`) | 12,288 bytes | Stays well below subagent context warnings. |

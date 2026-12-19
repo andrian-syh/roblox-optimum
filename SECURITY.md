@@ -6,8 +6,8 @@ This document describes current repository behavior. Published npm or marketplac
 
 | Component | Supported line | Security fixes |
 | :--- | :--- | :--- |
-| `roblox-optimum` CLI, `roblox-mcp`, `roblox-studio-mcp-antigravity` | `2.0.x` | Yes |
-| Role packs and harness adapters (`core` through `growth-pm`) | `2.0.x` | Yes |
+| `roblox-optimum` CLI, `roblox-mcp`, `roblox-studio-mcp-antigravity`, `scripts/opencode-plugin.mjs` | `2.1.x` | Yes |
+| Role packs and harness adapters (`core` through `growth-pm`) | `2.1.x` | Yes |
 | `1.x` releases and loose-file installer builds | `< 2.0.0` | No. Upgrade to `2.0.x`. |
 
 Target response policy for private security reports:
@@ -27,14 +27,14 @@ Do not open a public GitHub issue for suspected command injection, path escape, 
 
 ### In scope
 
-- Static validators (`luau`, `open-cloud`, `ugc-assets`, `ui-a11y`), CLI argument handling, and hook dispatchers.
+- Static validators (`luau`, `open-cloud`, `ugc-assets`, `ui-a11y`), CLI argument handling, `scripts/opencode-plugin.mjs`, and hook dispatchers.
 - Dual-Era MCP server (`roblox-mcp`) and Antigravity Studio MCP proxy (`roblox-studio-mcp-antigravity`).
 - Currency sync network fetch, path containment, `prose-audit` rules, and subagent privilege boundaries.
 
 ### Out of scope
 
 - Missing lint rules or validator false positives without code-execution or bypass risk (open a regular [GitHub issue](https://github.com/andrian-syh/roblox-optimum/issues)).
-- Vulnerabilities inside Node.js, Roblox Studio, Claude Code, Google Antigravity, or external MCP connectors.
+- Vulnerabilities inside Node.js, Roblox Studio, Claude Code, Google Antigravity, OpenAI Codex, OpenCode, or external MCP connectors.
 - Unofficial forks or repackaged copies outside official distribution channels.
 
 ## Data-flow summary
@@ -45,7 +45,7 @@ Do not open a public GitHub issue for suspected command injection, path escape, 
 | :--- | :--- | :--- | :--- |
 | Static CLI (`--check`) and validators (`luau`, `ugc-assets`, `ui-a11y`) | No | None | Plain-text source and JSON specs stay in local process memory; returns findings only. |
 | `roblox-mcp` (`2026-07-28` and `2025-11-25`) | No | None | Communicates over stdio with the local host client; reads shipped pack/reference files inside the package root only. |
-| `PreToolUse` Open Cloud gate | No | None | Evaluates method, path, and `.roblox-optimum.json` `openCloud.devUniverses` offline; outputs allow, ask, or deny decisions to the host. |
+| `PreToolUse` / `execute.before` / `permission.evaluate` Open Cloud gate | No | None | Evaluates method, path, and `.roblox-optimum.json` `openCloud.devUniverses` offline; outputs allow, ask, or deny decisions (or throws `Tool.Error` in OpenCode V2). |
 | `PostToolUse`, `PreInvocation`, and `Stop` hooks | No | None (background sync optional) | Validates edited files or Studio `multi_edit`/`execute_luau` inputs locally; passes findings back to the local host session. |
 | `roblox-studio-mcp-antigravity` proxy | No | None | Forwards stdio JSON-RPC between Antigravity and local Roblox `StudioMCP.exe`, answering `server/discover` locally and blocking `deny`-tier Open Cloud calls. |
 | Currency sync (`--session` background or `sync`) | No | HTTPS `GET` | Fetches release metadata and `API-Dump.json` from `MaximumADHD/Roblox-Client-Tracker` and `luau-lang/luau` when enabled. |
@@ -64,7 +64,7 @@ Your AI model provider, Anthropic or Google plugins service, and external MCP se
 
 - **Tier enforcement:** `open-cloud.mjs` normalizes dot segments, percent-escapes, queries, fragments, and trailing slashes before classifying `open_cloud_invoke` calls into `R` (read, silent allow), `W` (reversible write, ask), `X` (irreversible or outward write, ask with non-dev warning), and `deny` (memory-store flushes, universe secrets, permissions, group admin, ads, payments). Designate development universe IDs under `openCloud.devUniverses` in `.roblox-optimum.json`.
 - **Disable switch:** Setting `ROBLOX_OPTIMUM=off` disables static hook checks and Open Cloud hook prompts without uninstalling.
-- **Subagent boundaries:** Both shipped subagents (`scout` and `auditor`) are strictly read-only. Compiled Antigravity agents enforce `commandExecutionPolicy: off` and explicit read-only tool allowlists (`read_file`, `view_file`, `list_dir`, `find_by_name`, `grep_search`); Claude Code agents restrict tools to `Read`, `Grep`, and `Glob`.
+- **Subagent boundaries:** Both shipped subagents (`scout` and `auditor`) are strictly read-only. Compiled Antigravity agents enforce `commandExecutionPolicy: sandbox`, `inheritMcp: true`, and explicit tool allowlists (`["read_file", "run_command", "send_message"]`); Claude Code agents restrict tools to `Read`, `Grep`, and `Glob`; OpenCode V2 agents under `dist/opencode/agents/` use `mode: subagent` with `permissions` denying `edit` and `shell`.
 - **Prose hygiene gate:** `scripts/lib/prose/prose-audit.mjs` runs across all shipped Markdown and eval specs during `npm test` to catch unexpected formatting patterns and non-conforming prose before release.
 
 ## Install, update, and supply-chain verification

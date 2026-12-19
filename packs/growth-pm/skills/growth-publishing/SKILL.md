@@ -4,7 +4,7 @@ description: "Manages Roblox store listing metadata, Maturity & Compliance quest
 license: MIT
 compatibility: "Roblox Creator Hub, Ads Manager, Experience Events, PolicyService"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   pack: "growth-pm"
 allowed-tools: "Read Grep Glob Bash(npx roblox-optimum *)"
 ---

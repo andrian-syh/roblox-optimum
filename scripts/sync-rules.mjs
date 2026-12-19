@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Mirrors pack skills and subagents from `packs/` into top-level `skills/` and `agents/` for
- * unified installs, and generates plain-Markdown `rules/AGENTS.md` from root `AGENTS.md`.
+ * Mirrors pack skills from `packs/` into top-level `skills/` for unified installs, and
+ * generates glob-scoped `rules/roblox-luau.md` from root `AGENTS.md`.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -77,7 +77,7 @@ function pruneEmptyDirs(dir) {
 }
 
 /**
- * Synchronizes top-level `skills/`, `agents/`, and `rules/AGENTS.md` from `packs/` and `AGENTS.md`.
+ * Synchronizes top-level `skills/` and `rules/roblox-luau.md` from `packs/` and `AGENTS.md`.
  */
 export function syncRules({ root = PACKAGE_ROOT, check = false } = {}) {
   const desired = desiredOutputs(root);

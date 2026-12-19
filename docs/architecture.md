@@ -1,6 +1,6 @@
 # Architecture
 
-Roblox Optimum v2.0 separates domain logic from harness integration using a Ports and Adapters boundary. Core modules have zero runtime npm dependencies and run on Node.js 22 or newer.
+Roblox Optimum separates domain logic from harness integration using a Ports and Adapters boundary. Core modules have zero runtime npm dependencies and run on Node.js 22 or newer.
 
 ## Layered system design
 
@@ -20,15 +20,17 @@ Adding native hook or manifest support for another host requires one adapter mod
 
 Hosts that support `AGENTS.md`, six-field `SKILL.md` skills, and stdio MCP servers use the `portable` adapter directly without host-specific adapter code.
 
-## Collision-free triple-manifest layout
+## Five-ecosystem layout
 
-The repository root isolates three manifest ecosystems so native package managers do not reject unknown properties:
+The repository isolates five manifest ecosystems so native package managers do not reject unknown properties or load another host's hooks:
 
 | Harness | Isolated files | Isolation rule |
 | :--- | :--- | :--- |
-| Claude Code | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`, `.lsp.json`, `hooks/hooks.json` | Reads `.claude-plugin/` and `hooks/hooks.json`; ignores `.antigravity-plugin/`. |
+| Claude Code | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`, `.lsp.json`, `hooks/hooks.json` | Reads `.claude-plugin/` and `hooks/hooks.json`; ignores `.antigravity-plugin/` and `.agents/`. |
 | Google Antigravity | `.antigravity-plugin/plugin.json`, `mcp_config.json`, `hooks.json`, `agents/*.md`, `rules/roblox-luau.md` | Overrides root `plugin.json` using `.antigravity-plugin/plugin.json` to respect strict schema validation. |
-| Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema without client-specific keys. |
+| OpenAI Codex | `plugin.json` (`extensions["com.openai"]`), `.agents/plugins/marketplace.json`, `hooks/codex-hooks.json`, `dist/codex/` | Overrides root `hooks/hooks.json` via `extensions["com.openai"].hooks`, reads root `mcp.json`, and compiles compatibility manifests plus read-only TOML subagents under `dist/codex/`. |
+| OpenCode V2 | `package.json` (`exports["./server"]`), `scripts/opencode-plugin.mjs`, `dist/opencode/` | Loads the zero-dependency ESM V2 plugin (`{ id, setup }`) via `exports["./server"]` without adding a root `.opencode/` folder, and compiles `opencode.json` plus V2 subagents under `dist/opencode/`. |
+| Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema with reverse-DNS `extensions` only. |
 
 ## Dual-Era MCP server
 
@@ -36,7 +38,7 @@ The repository root isolates three manifest ecosystems so native package manager
 
 - Deterministic tool listings with `anthropic/alwaysLoad` enabled only on `check_luau`.
 - On-demand skills via `io.modelcontextprotocol/skills` (`skills/list` with SHA-256 digests, `skills/get`, and `skill://roblox-optimum/<pack>/<skill>` resources).
-- A self-contained HTML inspector at `ui://roblox-optimum/inspector.html` (`text/html;profile=mcp-app`) for Antigravity side-pane rendering, paired with plain-text `content` and JSON `structuredContent` outputs for every client.
+- A self-contained HTML inspector at `ui://roblox-optimum/inspector.html` (`text/html;profile=mcp-app`) with both `ui.resourceUri` and `openai/outputTemplate` metadata for Antigravity, Codex/ChatGPT, and OpenCode Desktop (`mcp_apps`) UI rendering, paired with plain-text `content` and JSON `structuredContent` outputs for every client.
 
 ## Build and sync pipeline
 

@@ -32,7 +32,7 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 Contributions must preserve every repository safety boundary:
 
 - Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
-- Keep both subagents (`scout` and `auditor`) strictly read-only with least-privilege tool allowlists (`commandExecutionPolicy: off` in Antigravity).
+- Keep both subagents (`scout` and `auditor`) strictly read-only with least-privilege tool allowlists (`commandExecutionPolicy: sandbox` and `inheritMcp: true` in Antigravity; `mode: subagent` with `edit`/`shell` denied in OpenCode V2).
 - Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
 - Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
 
@@ -46,9 +46,9 @@ Contributions must preserve every repository safety boundary:
 
 ## Compatibility and breaking changes
 
-Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `agents/`, `rules/AGENTS.md`, and compiled outputs under `dist/`. Never hand-edit generated files.
+Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/` and `rules/roblox-luau.md`, and compiled outputs under root manifests, `agents/`, and `dist/`. Never hand-edit generated files.
 
-Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
+Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `.agents/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
 
 ```bash
 node scripts/check-versions.mjs --fix

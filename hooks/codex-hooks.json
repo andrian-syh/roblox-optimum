@@ -1,0 +1,58 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/scripts/roblox-optimum.mjs\" --session --hook codex",
+            "commandWindows": "node \"%PLUGIN_ROOT%/scripts/roblox-optimum.mjs\" --session --hook codex",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/scripts/roblox-optimum.mjs\" --compact --hook codex",
+            "commandWindows": "node \"%PLUGIN_ROOT%/scripts/roblox-optimum.mjs\" --compact --hook codex",
+            "timeout": 10,
+            "statusMessage": "Restoring Roblox Optimum invariants..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*__open_cloud_invoke$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/scripts/roblox-optimum.mjs\" --open-cloud --hook codex",
+            "commandWindows": "node \"%PLUGIN_ROOT%/scripts/roblox-optimum.mjs\" --open-cloud --hook codex",
+            "timeout": 10,
+            "statusMessage": "Checking Open Cloud safety tier..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Edit|Write|mcp__.*__(multi_edit|execute_luau))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/scripts/roblox-optimum.mjs\" --hook codex",
+            "commandWindows": "node \"%PLUGIN_ROOT%/scripts/roblox-optimum.mjs\" --hook codex",
+            "timeout": 15,
+            "statusMessage": "Checking Luau standards..."
+          }
+        ]
+      }
+    ]
+  }
+}

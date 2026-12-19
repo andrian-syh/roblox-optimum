@@ -1,6 +1,6 @@
 {
   "name": "art-3d-ugc",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Blender and Studio 3D UGC accessory pipelines, layered clothing cages, world streaming LODs, lighting, animation constraints, VFX budgets, and spatial audio.",
   "tags": ["art-3d-ugc", "ugc", "blender", "world-art", "vfx", "audio"],
   "skills": ["ugc-3d", "art-world"],

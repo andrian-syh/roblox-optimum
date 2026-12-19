@@ -1,0 +1,137 @@
+/**
+ * Zero-dependency OpenCode V2 ESM server plugin exporting `{ id, setup }`
+ * for fail-closed Open Cloud gating, post-write Luau lint, and compaction recall.
+ */
+
+import { applyOpenCodeResult } from "./lib/adapters/opencode.mjs";
+import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
+import {
+  COMPACT_POINTER,
+  evaluateWritePayload,
+  openCloudInputFromPayload,
+} from "./lib/core/hooks-handler.mjs";
+import { CLI_SCRIPT, isRobloxProject } from "./lib/core/project.mjs";
+import { formatReport } from "./lib/core/report.mjs";
+import { decide } from "./lib/validators/open-cloud.mjs";
+
+const OPEN_CLOUD_ERROR_MSG =
+  "roblox-optimum: Open Cloud safety check encountered an internal error; call blocked.";
+
+function isWriteOrStudioTool(toolName) {
+  return (
+    toolName === "call_mcp_tool" ||
+    /^(?:edit|write|patch)$/.test(toolName) ||
+    /(?:^|__|_)(?:multi_edit|execute_luau)$/.test(toolName)
+  );
+}
+
+function hasPointer(systemParts) {
+  return systemParts.some((part) => {
+    const text = typeof part === "string" ? part : part?.text;
+    return typeof text === "string" && text.includes("Roblox Optimum active:");
+  });
+}
+
+function extractPermissionArgs(metadata) {
+  if (!metadata || typeof metadata !== "object") return null;
+  const candidate = metadata.input ?? metadata.arguments ?? metadata;
+  if (!candidate || typeof candidate !== "object") return null;
+  if (!("method" in candidate) && !("endpoint" in candidate)) return null;
+  return candidate;
+}
+
+/**
+ * Creates a fresh OpenCode V2 plugin definition wired to roblox-optimum core validators.
+ */
+export function createOpenCodePlugin() {
+  return {
+    id: "roblox-optimum",
+    async setup(ctx) {
+      if (process.env.ROBLOX_OPTIMUM === "off") return;
+      const root =
+        typeof ctx?.location?.directory === "string" ? ctx.location.directory : process.cwd();
+
+      try {
+        if (isRobloxProject(root)) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);
+      } catch {}
+
+      await ctx?.tool?.hook?.("execute.before", (event) => {
+        if (process.env.ROBLOX_OPTIMUM === "off") return;
+        const payload = {
+          cwd: root,
+          tool_name: event?.tool ?? "",
+          tool_input: event?.input,
+          session_id: event?.sessionID,
+        };
+        let matched = false;
+        let input = null;
+        let verdict = undefined;
+        try {
+          const parsed = openCloudInputFromPayload(payload);
+          matched = parsed.matched;
+          input = parsed.input;
+          if (!matched) return;
+          verdict = decide(input, root);
+        } catch {
+          throw new Error(OPEN_CLOUD_ERROR_MSG);
+        }
+        if (!verdict) return;
+        const unreadable =
+          !input || typeof input.method !== "string" || typeof input.endpoint !== "string";
+        if (verdict.decision === "deny" || verdict.tier === "X" || unreadable) {
+          throw new Error(verdict.reason || "roblox-optimum: Open Cloud call blocked.");
+        }
+      });
+
+      await ctx?.permission?.hook?.("evaluate", (event) => {
+        if (process.env.ROBLOX_OPTIMUM === "off") return;
+        if (event?.effect !== "allow") return;
+        const action = String(event?.action ?? "");
+        if (!/open_cloud_invoke$/.test(action)) return;
+        const rawArgs = extractPermissionArgs(event?.metadata);
+        if (!rawArgs) return;
+        try {
+          const verdict = decide(rawArgs, root);
+          if (verdict?.decision === "deny") {
+            event.effect = "deny";
+            event.message = verdict.reason;
+          } else if (verdict?.decision === "ask") {
+            event.effect = "ask";
+            event.message = verdict.reason;
+          }
+        } catch {}
+      });
+
+      await ctx?.tool?.hook?.("execute.after", (event) => {
+        if (process.env.ROBLOX_OPTIMUM === "off") return;
+        if (event?.status !== "completed") return;
+        if (!isWriteOrStudioTool(String(event?.tool ?? ""))) return;
+        try {
+          const payload = {
+            cwd: root,
+            tool_name: event.tool,
+            tool_input: event.input,
+            session_id: event.sessionID,
+          };
+          const { reports } = evaluateWritePayload(payload);
+          if (reports.length === 0) return;
+          event.result = applyOpenCodeResult(event.result, formatReport(reports), reports.length);
+        } catch {}
+      });
+
+      await ctx?.session?.hook?.("compaction", (event) => {
+        if (process.env.ROBLOX_OPTIMUM === "off") return;
+        if (!isRobloxProject(root)) return;
+        if (!Array.isArray(event?.system)) return;
+        if (hasPointer(event.system)) return;
+        if (event.system.length > 0 && typeof event.system[0] === "string") {
+          event.system.push(COMPACT_POINTER);
+        } else {
+          event.system.push({ type: "text", text: COMPACT_POINTER });
+        }
+      });
+    },
+  };
+}
+
+export default createOpenCodePlugin();

@@ -15,7 +15,7 @@ Roblox and Luau standards for AI agents, paired with deterministic multi-domain 
 <td align="center" width="25%"><h3>Zero runtime deps</h3>Node.js 22+ built-ins only<br><sub>Clean supply chain; zero install scripts</sub></td>
 <td align="center" width="25%"><h3>6 role packs</h3>14 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 read-only subagents (<code>scout</code>, <code>auditor</code>)</sub></td>
 <td align="center" width="25%"><h3>3 static validators</h3>Luau, 3D/UGC, and UI/WCAG<br><sub>Paired with Open Cloud Tier R/W/X/deny gate</sub></td>
-<td align="center" width="25%"><h3>Tier-1 parity</h3>Claude Code &amp; Antigravity<br><sub>Plus portable <code>agent-plugins.org</code> &amp; <code>AGENTS.md</code></sub></td>
+<td align="center" width="25%"><h3>Tier-1 parity</h3>Claude Code, Antigravity, Codex, OpenCode<br><sub>Plus portable <code>agent-plugins.org</code> &amp; <code>AGENTS.md</code></sub></td>
 </tr>
 </table>
 
@@ -93,6 +93,13 @@ claude plugin install roblox-optimum@roblox-optimum
 # Google Antigravity (App 2.0, agy CLI, Extensions, IDE)
 agy plugin install https://github.com/andrian-syh/roblox-optimum
 
+# OpenAI Codex (CLI and Desktop App)
+codex plugin marketplace add andrian-syh/roblox-optimum
+codex plugin add roblox-optimum@roblox-optimum
+
+# OpenCode V2 (CLI, TUI, and Desktop)
+opencode plugin add roblox-optimum
+
 # Direct CLI check in any Roblox repository
 npx roblox-optimum --check src/
 ```
@@ -111,7 +118,7 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 <summary><strong>Other ways in</strong>: single role packs, Tier-2 portable hosts, Studio MCP bridge, update, and uninstall</summary>
 
 - Install the unified `roblox-optimum` bundle for all 14 skills, 2 read-only subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
-- Portable Tier-2 hosts (Codex, OpenCode, Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.
+- Portable Tier-2 hosts (Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.
 - Antigravity Studio MCP setup, `.lsp.json` (`luau-lsp`), `userConfig` (`supervision`, `lintMode`, `offlineMode`), upgrades, and uninstall commands are in [INSTALL.md](INSTALL.md).
 
 </details>

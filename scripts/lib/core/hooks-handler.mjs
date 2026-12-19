@@ -55,10 +55,16 @@ export function targetsFromPayload(payload) {
   const base = payloadRoot(payload);
   if (typeof direct === "string") return [isAbsolute(direct) ? direct : resolve(base, direct)];
 
-  const command = payload?.tool_input?.command;
-  if (typeof command !== "string") return [];
+  const patchSource =
+    typeof payload?.tool_input === "string"
+      ? payload.tool_input
+      : (payload?.tool_input?.command ??
+        payload?.tool_input?.patch ??
+        payload?.tool_input?.patchText ??
+        payload?.tool_input?.input);
+  if (typeof patchSource !== "string") return [];
 
-  return [...command.matchAll(PATCH_TARGET)].map((m) => resolve(base, m[1]));
+  return [...new Set([...patchSource.matchAll(PATCH_TARGET)].map((m) => resolve(base, m[1])))];
 }
 
 function parseArgsObject(raw) {
@@ -111,7 +117,7 @@ export function openCloudInputFromPayload(payload) {
     return { matched: true, input: parseArgsObject(payload.toolCall.args.Arguments) };
   }
   if (/open_cloud_invoke$/.test(toolName)) {
-    const raw = payload?.toolCall?.args?.Arguments ?? payload?.toolCall?.args ?? payload?.tool_input;
+    const raw = payload?.toolCall?.args?.Arguments ?? payload?.toolCall?.args ?? payload?.tool_input ?? payload?.input;
     return { matched: true, input: parseArgsObject(raw) };
   }
   if (payload?.toolCall !== undefined) return { matched: false, input: null };
@@ -398,6 +404,12 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
   } catch {
     if (mode === "open-cloud") {
       const reason = "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it.";
+      if (adapter?.handleHook) {
+        try {
+          const reply = adapter.handleHook("open-cloud-error", payload, { reason });
+          if (reply) return { exitCode: reply.exitCode ?? 0, stdout: reply.stdout ?? "", stderr: reply.stderr ?? "" };
+        } catch {}
+      }
       if (adapter?.id === "antigravity") {
         return { exitCode: 0, stdout: JSON.stringify({ decision: "force_ask", reason }), stderr: "" };
       }

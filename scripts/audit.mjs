@@ -49,6 +49,7 @@ const PORTABLE_KEYS = new Set([
   "repository",
   "license",
   "keywords",
+  "extensions",
 ]);
 
 const problems = [];
@@ -85,6 +86,35 @@ function auditPackageAndManifests() {
   for (const [name, target] of Object.entries(pkg.bin || {})) {
     if (!existsSync(join(ROOT, target))) {
       problems.push(`package.json bin ${name} points at ${target}, which does not exist`);
+    }
+  }
+
+  if (!pkg.exports || typeof pkg.exports !== "object" || Array.isArray(pkg.exports)) {
+    problems.push("package.json must define exports for OpenCode V2 plugin loading");
+  } else {
+    if (pkg.exports["./server"] !== "./scripts/opencode-plugin.mjs") {
+      problems.push("package.json exports['./server'] must point to ./scripts/opencode-plugin.mjs");
+    }
+    if (pkg.exports["."] !== "./scripts/roblox-optimum.mjs") {
+      problems.push("package.json exports['.'] must point to ./scripts/roblox-optimum.mjs");
+    }
+    for (const [subpath, target] of Object.entries(pkg.exports)) {
+      if (typeof target === "string" && !existsSync(join(ROOT, target))) {
+        problems.push(`package.json exports['${subpath}'] points at ${target}, which does not exist`);
+      }
+    }
+  }
+
+  const ocPluginPath = join(ROOT, "scripts", "opencode-plugin.mjs");
+  if (!existsSync(ocPluginPath)) {
+    problems.push("scripts/opencode-plugin.mjs is missing");
+  } else {
+    const ocSrc = readFileSync(ocPluginPath, "utf8");
+    for (const match of ocSrc.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
+      const spec = match[1];
+      if (!spec.startsWith("node:") && !spec.startsWith(".")) {
+        problems.push(`scripts/opencode-plugin.mjs must not import external package "${spec}"`);
+      }
     }
   }
 
@@ -192,6 +222,93 @@ function auditPackageAndManifests() {
     for (const key of Object.keys(portable)) {
       if (!PORTABLE_KEYS.has(key)) problems.push(`plugin.json has non-portable key "${key}"`);
     }
+    const ext = portable.extensions;
+    if (ext && typeof ext === "object" && !Array.isArray(ext)) {
+      for (const extKey of Object.keys(ext)) {
+        if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(extKey)) {
+          problems.push(`plugin.json extensions key "${extKey}" must use reverse-DNS format`);
+        }
+      }
+      const openai = ext["com.openai"];
+      if (!openai || typeof openai !== "object") {
+        problems.push("plugin.json must define extensions['com.openai'] for Tier-1 Codex support");
+      } else {
+        const ui = openai.interface;
+        if (!ui || typeof ui !== "object") {
+          problems.push("plugin.json extensions['com.openai'].interface is required");
+        } else {
+          if (typeof ui.displayName !== "string" || ui.displayName.length === 0 || ui.displayName.length > 30) {
+            problems.push("plugin.json com.openai.interface.displayName must be 1 to 30 chars");
+          }
+          if (typeof ui.shortDescription !== "string" || ui.shortDescription.length === 0 || ui.shortDescription.length > 30) {
+            problems.push("plugin.json com.openai.interface.shortDescription must be 1 to 30 chars");
+          }
+          if (!Array.isArray(ui.defaultPrompt) || ui.defaultPrompt.length > 3) {
+            problems.push("plugin.json com.openai.interface.defaultPrompt must have at most 3 prompts");
+          } else {
+            for (const p of ui.defaultPrompt) {
+              if (typeof p !== "string" || p.length > 128 || p.includes("@")) {
+                problems.push("plugin.json com.openai.interface.defaultPrompt entries must be <= 128 chars with no @mentions");
+              }
+            }
+          }
+          for (const iconKey of ["logo", "composerIcon"]) {
+            const val = ui[iconKey];
+            if (typeof val !== "string" || !val.startsWith("./") || !existsSync(join(ROOT, val.slice(2)))) {
+              problems.push(`plugin.json com.openai.interface.${iconKey} must be a ./-relative existing file`);
+            }
+          }
+        }
+        if (openai.hooks !== "./hooks/codex-hooks.json" || !existsSync(join(ROOT, "hooks", "codex-hooks.json"))) {
+          problems.push("plugin.json com.openai.hooks must point to existing ./hooks/codex-hooks.json");
+        }
+        if (
+          typeof openai.onboardingSkill !== "string" ||
+          !openai.onboardingSkill.startsWith("./") ||
+          !existsSync(join(ROOT, openai.onboardingSkill.slice(2)))
+        ) {
+          problems.push("plugin.json com.openai.onboardingSkill must be a ./-relative existing SKILL.md");
+        }
+        if (openai.requires_local_executor !== true) {
+          problems.push("plugin.json com.openai.requires_local_executor must be true");
+        }
+      }
+    } else {
+      problems.push("plugin.json must define extensions['com.openai'] for Tier-1 Codex support");
+    }
+  }
+
+  const logoPath = join(ROOT, "assets", "logo.svg");
+  if (existsSync(logoPath)) {
+    const svg = readFileSync(logoPath, "utf8");
+    const vb = /viewBox="\s*0\s+0\s+(\d+)\s+(\d+)\s*"/.exec(svg);
+    if (!vb || Number(vb[1]) !== Number(vb[2]) || Number(vb[1]) < 48) {
+      problems.push("assets/logo.svg must have a square viewBox of at least 48x48");
+    }
+  }
+
+  const codexMarket = readJson(join(".agents", "plugins", "marketplace.json"));
+  if (codexMarket) {
+    if (!codexMarket.name || !codexMarket.interface?.displayName) {
+      problems.push(".agents/plugins/marketplace.json requires name and interface.displayName");
+    }
+    const entries = codexMarket.plugins;
+    if (!Array.isArray(entries) || entries.length === 0) {
+      problems.push(".agents/plugins/marketplace.json must declare at least one plugin");
+    } else {
+      for (const entry of entries) {
+        const srcPath = entry?.source?.path;
+        if (typeof srcPath !== "string" || !srcPath.startsWith("./") || srcPath.includes("..")) {
+          problems.push(`.agents/plugins/marketplace.json (${entry?.name}) source.path must start with ./ and omit ..`);
+        }
+        if (!["AVAILABLE", "INSTALLED_BY_DEFAULT", "NOT_AVAILABLE"].includes(entry?.policy?.installation)) {
+          problems.push(`.agents/plugins/marketplace.json (${entry?.name}) has invalid policy.installation`);
+        }
+        if (!["ON_INSTALL", "ON_USE"].includes(entry?.policy?.authentication)) {
+          problems.push(`.agents/plugins/marketplace.json (${entry?.name}) has invalid policy.authentication`);
+        }
+      }
+    }
   }
 
   const mcpCfg = readJson("mcp_config.json");
@@ -261,7 +378,41 @@ function auditHooks() {
     }
   }
 
-  notes.push("Claude Code and Antigravity hook schemas verified");
+  const codexHooks = readJson(join("hooks", "codex-hooks.json"));
+  if (codexHooks) {
+    const events = codexHooks.hooks ?? {};
+    if ("UserPromptSubmit" in events) {
+      problems.push("hooks/codex-hooks.json must not register UserPromptSubmit");
+    }
+    for (const reqEvent of ["SessionStart", "PreToolUse", "PostToolUse"]) {
+      if (!Array.isArray(events[reqEvent]) || events[reqEvent].length === 0) {
+        problems.push(`hooks/codex-hooks.json is missing ${reqEvent} handlers`);
+      }
+    }
+    for (const [eventName, groups] of Object.entries(events)) {
+      for (const group of groups) {
+        for (const hook of group.hooks ?? []) {
+          if (hook.type !== "command") {
+            problems.push(`hooks/codex-hooks.json (${eventName}) handler type must be 'command'`);
+          }
+          if ("args" in hook) {
+            problems.push(`hooks/codex-hooks.json (${eventName}) must not use exec-form args arrays`);
+          }
+          if (typeof hook.command !== "string" || !hook.command.includes("${PLUGIN_ROOT}") || !hook.command.includes("--hook codex")) {
+            problems.push(`hooks/codex-hooks.json (${eventName}) command must use \${PLUGIN_ROOT} and --hook codex`);
+          }
+          if (typeof hook.commandWindows !== "string" || !hook.commandWindows.includes("%PLUGIN_ROOT%") || !hook.commandWindows.includes("--hook codex")) {
+            problems.push(`hooks/codex-hooks.json (${eventName}) commandWindows must use %PLUGIN_ROOT% and --hook codex`);
+          }
+          if (/--prompt|--pre-write/.test(`${hook.command} ${hook.commandWindows}`)) {
+            problems.push(`hooks/codex-hooks.json (${eventName}) must not invoke retired flags`);
+          }
+        }
+      }
+    }
+  }
+
+  notes.push("Claude Code, Antigravity, and Codex hook schemas verified");
 }
 
 function auditPacksAndSkills() {
@@ -498,7 +649,7 @@ function auditProseQuality() {
     join(ROOT, "CONTRIBUTING.md"),
     join(ROOT, "CHANGELOG.md"),
     join(ROOT, "AGENTS.md"),
-    join(ROOT, "rules", "AGENTS.md"),
+    join(ROOT, "rules", "roblox-luau.md"),
   ].filter((p) => existsSync(p));
 
   let issueCount = 0;

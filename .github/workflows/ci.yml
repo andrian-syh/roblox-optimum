@@ -69,7 +69,7 @@ jobs:
         run: |
           base="origin/$BASE_REF"
           shipped="packs skills agents hooks hooks.json scripts rules assets AGENTS.md package.json
-            plugin.json mcp.json mcp_config.json .mcp.json .lsp.json .claude-plugin .antigravity-plugin"
+            plugin.json mcp.json mcp_config.json .mcp.json .lsp.json .claude-plugin .antigravity-plugin .agents"
           changed=$(git diff --name-only "$base"...HEAD -- $shipped)
           if [ -z "$changed" ]; then
             echo "No shipped files changed."

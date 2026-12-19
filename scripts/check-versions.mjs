@@ -153,11 +153,13 @@ const PLUGIN_FILES = [
   ".lsp.json",
   ".claude-plugin/",
   ".antigravity-plugin/",
+  ".agents/",
   "scripts/roblox-optimum.mjs",
   "scripts/roblox-mcp.mjs",
   "scripts/studio-mcp-antigravity.mjs",
   "scripts/build-packs.mjs",
   "scripts/sync-rules.mjs",
+  "scripts/opencode-plugin.mjs",
   "scripts/lib/",
 ];
 

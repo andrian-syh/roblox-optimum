@@ -333,10 +333,12 @@ Players.PlayerAdded:Connect(greet)
   ok(
     ADAPTER_IDS.includes("claude-code") &&
       ADAPTER_IDS.includes("antigravity") &&
+      ADAPTER_IDS.includes("codex") &&
+      ADAPTER_IDS.includes("opencode") &&
       ADAPTER_IDS.includes("portable") &&
       ADAPTERS.every((a) => typeof a.compile === "function") &&
       getAdapter("antigravity") === antigravityAdapter,
-    "adapter registry auto-discovers all three Tier-1/Tier-2 adapters",
+    "adapter registry auto-discovers all five Tier-1/Tier-2 adapters",
   );
   ok(buildPacks({ check: true }).drifted.length === 0, "build-packs artifacts are up to date");
   ok(syncRules({ check: true }).drifted.length === 0, "sync-rules files are up to date");

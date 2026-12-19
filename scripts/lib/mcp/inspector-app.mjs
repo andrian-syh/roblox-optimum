@@ -18,6 +18,7 @@ export const GET_STANDARDS_UI_META = {
   ui: {
     resourceUri: INSPECTOR_UI_URI,
   },
+  "openai/outputTemplate": INSPECTOR_UI_URI,
   "com.google.antigravity/ui": {
     entrypoints: [
       {

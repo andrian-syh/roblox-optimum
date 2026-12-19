@@ -152,6 +152,22 @@ test("the hook asks before a write, denies break-glass, and stays silent on a re
     ).decision,
     "allow",
   );
+
+  const runOpenCode = (input, env = process.env) =>
+    spawnSync(process.execPath, [CLI_SCRIPT, "--open-cloud", "--hook", "opencode"], {
+      input: JSON.stringify({ cwd: tmpdir(), tool_name: "ro_open_cloud_invoke", input }),
+      env,
+      encoding: "utf8",
+    });
+
+  assert.equal(JSON.parse(runOpenCode({ method: "GET", endpoint: "/cloud/v2/universes/1" }).stdout).action, "allow");
+  assert.equal(JSON.parse(runOpenCode({ method: "PATCH", endpoint: "/cloud/v2/universes/1/data-stores/S/entries/k" }).stdout).action, "ask");
+  assert.equal(JSON.parse(runOpenCode({ method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).stdout).action, "deny");
+  assert.equal(JSON.parse(runOpenCode({ method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }).stdout).action, "deny");
+  assert.equal(
+    runOpenCode({ method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }, { ...process.env, ROBLOX_OPTIMUM: "off" }).stdout,
+    "",
+  );
 });
 
 test("the MCP tool returns the same tier offline, and refuses missing arguments", async () => {

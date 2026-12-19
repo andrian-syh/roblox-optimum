@@ -343,16 +343,21 @@ test("Edge case 11: multilingual trigger coverage and Connected skills cross-rol
   }
 });
 
-test("Edge case 12: triple-manifest strict isolation and pack exclusion boundaries", () => {
+test("Edge case 12: five-ecosystem manifest isolation and pack exclusion boundaries", () => {
   const rootManifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, "plugin.json"), "utf8"));
   const agyManifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, ".antigravity-plugin", "plugin.json"), "utf8"));
   const ccManifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
+  const codexMarket = JSON.parse(readFileSync(join(PACKAGE_ROOT, ".agents", "plugins", "marketplace.json"), "utf8"));
+  const codexHooks = JSON.parse(readFileSync(join(PACKAGE_ROOT, "hooks", "codex-hooks.json"), "utf8"));
   const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, "package.json"), "utf8"));
 
   assert.equal(rootManifest.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   assert.equal("mcpServers" in rootManifest, false);
   assert.equal("userConfig" in rootManifest, false);
   assert.equal("suggestedPrompts" in rootManifest, false);
+  assert.equal(rootManifest.extensions?.["com.openai"]?.hooks, "./hooks/codex-hooks.json");
+  assert.equal(codexMarket.plugins[0].source.path, "./");
+  assert.ok(Array.isArray(codexHooks.hooks.PostToolUse));
 
   assert.equal(agyManifest.$schema, "https://antigravity.google/schemas/v1/plugin.json");
   assert.equal("mcpServers" in agyManifest, false);
@@ -370,4 +375,9 @@ test("Edge case 12: triple-manifest strict isolation and pack exclusion boundari
   assert.equal(existsSync(join(PACKAGE_ROOT, "bin")), false);
   assert.ok(pkg.files.includes("!skills/*/evals"));
   assert.ok(pkg.files.includes("!packs/*/skills/*/evals"));
+  assert.ok(pkg.files.includes(".agents/"));
+  assert.ok(pkg.files.includes("scripts/opencode-plugin.mjs"));
+  assert.equal(pkg.exports["./server"], "./scripts/opencode-plugin.mjs");
+  assert.equal(pkg.exports["."], "./scripts/roblox-optimum.mjs");
+  assert.equal(existsSync(join(PACKAGE_ROOT, "scripts", "opencode-plugin.mjs")), true);
 });

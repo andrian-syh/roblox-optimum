@@ -4,7 +4,7 @@ description: "Reviews and audits existing Roblox and Luau code for exploits, mem
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Luau"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   pack: "engineering"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__explain_finding"
 effort: high

@@ -1,6 +1,6 @@
 {
   "name": "roblox-optimum",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Roblox and Luau standards for AI agents, paired with deterministic multi-domain validators.",
   "keywords": [
     "roblox",
@@ -14,6 +14,11 @@
     "mcp"
   ],
   "type": "module",
+  "exports": {
+    ".": "./scripts/roblox-optimum.mjs",
+    "./server": "./scripts/opencode-plugin.mjs",
+    "./package.json": "./package.json"
+  },
   "bin": {
     "roblox-optimum": "scripts/roblox-optimum.mjs",
     "roblox-mcp": "scripts/roblox-mcp.mjs",
@@ -25,6 +30,7 @@
     "scripts/studio-mcp-antigravity.mjs",
     "scripts/build-packs.mjs",
     "scripts/sync-rules.mjs",
+    "scripts/opencode-plugin.mjs",
     "scripts/lib/",
     "packs/",
     "skills/",
@@ -41,6 +47,7 @@
     ".lsp.json",
     ".claude-plugin/",
     ".antigravity-plugin/",
+    ".agents/",
     "!skills/*/evals",
     "!packs/*/skills/*/evals"
   ],

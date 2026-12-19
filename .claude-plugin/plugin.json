@@ -1,7 +1,7 @@
 {
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
   "author": {
     "name": "andrian-syh",

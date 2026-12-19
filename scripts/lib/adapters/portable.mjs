@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { CODEX_OPENAI_EXTENSION } from "./codex.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 
 function collectSkillFiles(dir, out = [], base = dir) {
@@ -35,6 +36,9 @@ function compileArtifacts(catalog) {
     repository: HOME_PAGE,
     license: "MIT",
     keywords: ["roblox", "luau", "game-development", "code-review", "mcp"],
+    extensions: {
+      "com.openai": CODEX_OPENAI_EXTENSION,
+    },
   };
 
   const mcpJson = {

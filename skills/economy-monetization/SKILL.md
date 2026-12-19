@@ -4,7 +4,7 @@ description: "Models Roblox dual-currency economies, inflation telemetry, region
 license: MIT
 compatibility: "Roblox MarketplaceService, PolicyService, ConfigService, AnalyticsService, Creator Rewards"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   pack: "design-economy"
 allowed-tools: "Read Grep Glob"
 effort: high
