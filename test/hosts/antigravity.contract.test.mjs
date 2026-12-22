@@ -59,12 +59,13 @@ test("Antigravity manifests, short MCP key, hooks.json, rules, and agent schemas
   for (const agentName of ["scout.md", "auditor.md"]) {
     const raw = readFileSync(join(PACKAGE_ROOT, "agents", agentName), "utf8");
     const { fields } = parseFrontmatter(raw);
-    assert.equal(fields.commandExecutionPolicy, "sandbox");
+    assert.equal(fields.commandExecutionPolicy, undefined);
     assert.equal(fields.subagent, "true");
     assert.equal(fields.mainAgent, "false");
-    assert.equal(fields.inheritMcp, "true");
+    assert.equal(fields.inheritMcp, "false");
     assert.equal(fields.model, agentName === "scout.md" ? "flash" : "pro");
-    assert.equal(fields.tools, '["read_file", "run_command", "send_message"]');
+    assert.equal(fields.tools, '["read_file","grep_search","list_dir","find_by_name","send_message"]');
+    assert.equal(/run_command|write_file|edit_file/.test(fields.tools), false, "read-only agents get no shell or edit tool");
     assert.equal(raw.includes("CLAUDE_PLUGIN_ROOT"), false);
   }
 
@@ -77,12 +78,7 @@ test("Antigravity manifests, short MCP key, hooks.json, rules, and agent schemas
   const compiled = new Map(
     antigravityAdapter.compile(loadPacks(PACKAGE_ROOT), PACKAGE_ROOT).map((a) => [a.path.replace(/\\/g, "/"), a.content]),
   );
-  const pluginsPreset = JSON.parse(compiled.get("dist/antigravity/.agents/plugins.json"));
-  const skillsPreset = JSON.parse(compiled.get("dist/antigravity/.agents/skills.json"));
-  assert.equal(pluginsPreset.entries[0].path, ".agents/plugins");
-  assert.deepEqual(pluginsPreset.entries[0].include_only, ["roblox-optimum"]);
-  assert.equal(skillsPreset.entries[0].path, ".agents/plugins/roblox-optimum/skills");
-  assert.equal(skillsPreset.entries[0].include_only.length, 14);
+  assert.equal([...compiled.keys()].some((path) => path.startsWith("dist/antigravity/")), false);
 });
 
 test("Antigravity App 2.0, CLI, Panel/ACP, and IDE surfaces follow session queue and Stop guards", async () => {
@@ -320,7 +316,7 @@ test("Antigravity App 2.0, CLI, Panel/ACP, and IDE surfaces follow session queue
       }),
       sessionsDir,
     });
-    assert.equal(JSON.parse(tierW.stdout).decision, "ask");
+    assert.equal(JSON.parse(tierW.stdout).decision, "force_ask", "a write prompts even after Always Allow");
 
     const tierX = await runHook({
       mode: "open-cloud",

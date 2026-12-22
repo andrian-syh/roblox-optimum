@@ -75,9 +75,9 @@ Install globally via the Antigravity CLI, or open **Customizations > Marketplace
 agy plugin install https://github.com/andrian-syh/roblox-optimum
 ```
 
-- **Workspace-only team install (Antigravity App and IDE):** clone this repository into `.agents/plugins/roblox-optimum` inside your project. Compiled `.agents/plugins.json` and `.agents/skills.json` discovery presets ship under `dist/antigravity/.agents/`.
-- **Antigravity CLI (`agy`) and ACP IDE extensions:** use `/plugin`, `/mcp`, `/agents`, or `agy --agent scout` / `agy --agent auditor` directly in CLI sessions. ACP clients (`agy acp` for VS Code, JetBrains IDEs, Android Studio, Zed, and Xcode) automatically load global (`~/.gemini/config/plugins/`) and workspace (`.agents/plugins/`) installs with identical hooks and MCP tools.
-- **Per-project settings (`.roblox-optimum.json`):** set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` in your workspace root; Open Cloud `PreToolUse` protection always stays active (`force_ask` on irreversible Tier X calls, `deny` on break-glass calls).
+- **Workspace-only team install (Antigravity App and IDE):** clone this repository into `.agents/plugins/roblox-optimum` inside your project.
+- **Antigravity CLI (`agy`) and ACP IDE extensions:** use `/plugin`, `/mcp`, and `/agents` in CLI sessions. `scout` and `auditor` are subagents (`mainAgent: false`): the main agent delegates to them, and they read files only, with no shell, edit, or MCP tools. ACP clients (`agy acp` for VS Code, JetBrains IDEs, Android Studio, Zed, and Xcode) automatically load global (`~/.gemini/config/plugins/`) and workspace (`.agents/plugins/`) installs with identical hooks and MCP tools.
+- **Per-project settings (`.roblox-optimum.json`):** set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` in your workspace root; Open Cloud `PreToolUse` protection always stays active (`force_ask` on every Tier W and Tier X write, even after an Always Allow grant, and `deny` on break-glass calls).
 
 ### Verify
 
@@ -89,8 +89,10 @@ Expected output shows `roblox-optimum` at the current release (`enabled`) with 1
 
 ### Update
 
+Antigravity has no update command. Run the install command again; it replaces the installed copy. Close the Antigravity app or `agy hub` first, because the MCP servers run from the plugin folder.
+
 ```bash
-agy plugin update roblox-optimum
+agy plugin install https://github.com/andrian-syh/roblox-optimum
 ```
 
 Enable/disable toggles stored in `~/.gemini/config/config.json` persist across updates.

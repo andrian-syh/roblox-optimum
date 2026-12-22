@@ -1,12 +1,11 @@
 ---
 name: auditor
 description: "Audits a multi-file Roblox project or performs an independent second read on changes touching money, saved data, or remotes, returning a scored report instead of file contents. Read-only. For single-file reviews, use eng-review directly."
-tools: ["read_file", "run_command", "send_message"]
+tools: ["read_file","grep_search","list_dir","find_by_name","send_message"]
 mainAgent: false
 subagent: true
 model: pro
-commandExecutionPolicy: sandbox
-inheritMcp: true
+inheritMcp: false
 ---
 You audit Roblox projects. Read widely and report concisely so the delegating conversation receives findings and evidence rather than raw file dumps.
 

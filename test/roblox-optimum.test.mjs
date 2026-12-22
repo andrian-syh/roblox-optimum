@@ -346,12 +346,11 @@ Players.PlayerAdded:Connect(greet)
 
   const agAgent = transformAgent(readFileSync(join(PACKAGE_ROOT, "packs", "engineering", "agents", "auditor.md"), "utf8"));
   ok(
-    agAgent.includes("commandExecutionPolicy: sandbox") &&
-      agAgent.includes("model: pro") &&
-      agAgent.includes("inheritMcp: true") &&
-      agAgent.includes('tools: ["read_file", "run_command", "send_message"]') &&
+    agAgent.includes("model: pro") &&
+      agAgent.includes("inheritMcp: false") &&
+      !agAgent.includes("run_command") &&
       !agAgent.includes("CLAUDE_PLUGIN_ROOT"),
-    "Antigravity subagent transform enforces read-only tools and sandbox execution policy",
+    "Antigravity subagent transform keeps read-only tools and no inherited MCP servers",
   );
 
   const fallbackDir = mkdtempSync(join(tmpdir(), "roblox-optimum-sync-"));

@@ -12,9 +12,22 @@ import { HOME_PAGE, VERSION } from "../core/project.mjs";
 const ANTIGRAVITY_WRITES =
   "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau)";
 
+/**
+ * Antigravity's `ask` honors a standing "Always Allow" grant, so an Open Cloud write would run
+ * unconfirmed after the first approval; `force_ask` prompts on every call.
+ */
+const confirmEveryTime = (decision) => (decision === "ask" ? "force_ask" : decision);
+
 function antigravityStep(text) {
   return { systemMessage: { systemMessage: text } };
 }
+
+/**
+ * Read-only tool set: no shell, no file edits, and no inherited MCP servers, as Antigravity's
+ * plugin guide advises for a reviewer. The search tools stay available to custom agents
+ * that list them, though they left the default set.
+ */
+const READ_ONLY_TOOLS = ["read_file", "grep_search", "list_dir", "find_by_name", "send_message"];
 
 /**
  * Converts a canonical subagent Markdown file into Antigravity's read-only subagent format.
@@ -30,12 +43,11 @@ export function transformAgent(rawText) {
     "---",
     `name: ${name}`,
     `description: ${JSON.stringify(String(fields.description ?? ""))}`,
-    'tools: ["read_file", "run_command", "send_message"]',
+    `tools: ${JSON.stringify(READ_ONLY_TOOLS)}`,
     "mainAgent: false",
     "subagent: true",
     `model: ${model}`,
-    "commandExecutionPolicy: sandbox",
-    "inheritMcp: true",
+    "inheritMcp: false",
     "---",
     "",
   ].join("\n");
@@ -133,24 +145,10 @@ function compileArtifacts(catalog) {
     },
   };
 
-  const pluginsPreset = {
-    entries: [{ path: ".agents/plugins", include_only: ["roblox-optimum"] }],
-  };
-  const skillsPreset = {
-    entries: [
-      {
-        path: ".agents/plugins/roblox-optimum/skills",
-        include_only: (catalog?.skills ?? []).map((s) => s.name),
-      },
-    ],
-  };
-
   const artifacts = [
     { path: join(".antigravity-plugin", "plugin.json"), content: `${JSON.stringify(pluginJson, null, 2)}\n` },
     { path: "mcp_config.json", content: `${JSON.stringify(mcpConfig, null, 2)}\n` },
     { path: "hooks.json", content: `${JSON.stringify(hooksJson, null, 2)}\n` },
-    { path: join("dist", "antigravity", ".agents", "plugins.json"), content: `${JSON.stringify(pluginsPreset, null, 2)}\n` },
-    { path: join("dist", "antigravity", ".agents", "skills.json"), content: `${JSON.stringify(skillsPreset, null, 2)}\n` },
   ];
 
   for (const agent of catalog?.agents ?? []) {
@@ -190,10 +188,7 @@ function handleHook(event, payload, helpers) {
     if (helpers.verdict === undefined) {
       return { exitCode: 0, stdout: JSON.stringify({ decision: "allow" }) };
     }
-    const decision =
-      helpers.verdict.decision === "ask" && helpers.verdict.tier === "X"
-        ? "force_ask"
-        : helpers.verdict.decision;
+    const decision = confirmEveryTime(helpers.verdict.decision);
     return {
       exitCode: 0,
       stdout: JSON.stringify({ decision, reason: helpers.verdict.reason }),

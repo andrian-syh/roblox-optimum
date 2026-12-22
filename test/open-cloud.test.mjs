@@ -150,8 +150,9 @@ test("the hook asks before a write, denies break-glass, and stays silent on a re
     );
 
   assert.equal(runAg("check_luau", {}).decision, "allow");
+  assert.equal(runAg("send_message", { to: "someone" }).decision, "allow", "defer to Antigravity's own checks, never auto_approve");
   assert.equal(runAg("open_cloud_invoke", { method: "GET", endpoint: "/cloud/v2/universes/1" }).decision, "allow");
-  assert.equal(runAg("open_cloud_invoke", { method: "PATCH", endpoint: "/cloud/v2/universes/1/data-stores/S/entries/k" }).decision, "ask");
+  assert.equal(runAg("open_cloud_invoke", { method: "PATCH", endpoint: "/cloud/v2/universes/1/data-stores/S/entries/k" }).decision, "force_ask");
   assert.equal(runAg("open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1:publishMessage" }).decision, "force_ask");
   assert.equal(runAg("open_cloud_invoke", { method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" }).decision, "deny");
 
