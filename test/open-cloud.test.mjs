@@ -24,10 +24,10 @@ const TIERS = [
   ["POST", "/cloud/v2/universes/1/experience-events", "W"],
   ["PATCH", "/cloud/v2/universes/1/experience-events/ev-1", "W"],
   ["POST", "/cloud/v2/universes/1/experience-events/ev-1:publish", "X"],
-  ["GET", "/creator-store-products/v1/assets/123", "R"],
-  ["PATCH", "/creator-store-products/v1/assets/123", "X"],
+  ["GET", "/cloud/v2/creator-store-products/123", "R"],
+  ["PATCH", "/cloud/v2/creator-store-products/123", "X"],
   ["POST", "/server-management/v1/universes/1/restarts", "X"],
-  ["POST", "/matchmaking-api/v1/game-instances/shutdown-all", "X"],
+  ["POST", "/matchmaking-api/v1/game-instances/shutdown", "X"],
   ["POST", "/creator-configs-public-api/v1/configs/universes/1/repositories/r/publish", "X"],
   ["POST", "/creator-configs-public-api/v1/configs/universes/1/repositories/JourneysConfig/publish", "W"],
   ["POST", "/creator-configs-public-api/v1/experimentation/universes/1/experiments/e:start", "X"],
@@ -45,6 +45,10 @@ const TIERS = [
   ["POST", "/messaging-service/v1/universes/1/topics/t", "X"],
   ["POST", "/cloud/v2/universes/1/places/2/instances/root/operations/x", "W"],
   ["POST", "/assets/v1/assets", "X"],
+  ["POST", "/assets/v1/assets:multipartUpload", "X"],
+  ["POST", "/assets/v1/assets/1:multipartUpload", "W"],
+  ["GET", "/game-runtime/v1/universes/1/places/2/game-servers/j/tasks/t/logs", "R"],
+  ["POST", "/game-runtime/v1/universes/1/places/2/game-servers/j/tasks", "X"],
   ["PATCH", "/assets/v1/assets/1", "W"],
   ["POST", "/toolbox-service/v1/saves:bulkDelete", "X"],
   ["POST", "/toolbox-service/v1/saves", "X"],
@@ -78,6 +82,12 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
   assert.equal(classify("GET", "/assets/v1/assets/1", { files }).tier, "X");
   assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["memory-store.queue:dequeue"] }).tier, "W");
   assert.equal(classify("POST", "/x:search", { scopes: ["universe:write"] }).tier, "X");
+  for (const scope of ["game-pass:read", "developer-product:read", "ad.campaign:read", "universe.secret:read", "universe.place.luau-execution-session:read"]) {
+    assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: [scope] }).tier, "R", scope);
+  }
+  assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["game-pass:write"] }).tier, "X");
+  assert.equal(classify("POST", "/x:search", { scopes: ["universe:publish"] }).tier, "X");
+  assert.match(classify("POST", "/game-runtime/v1/universes/1/places/2/versions/3/game-servers").reason, /Team Test/);
   assert.equal(classify("POST", "/cloud/v2/universes/1:publishMessage", { scopes: ["universe:read"] }).tier, "X");
   assert.doesNotMatch(classify("POST", "/legacy-badges/v1/badges/1").reason, /never grants/);
   assert.match(classify("POST", "/analytics-alert-control-plane/v1/alerts").reason, /never grants/);

@@ -1,6 +1,6 @@
 {
   "name": "design-economy",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Roblox core loop design, 30-second tactile hooks, D1/D7/D30 progression arcs, GDD templates, dual-currency sink/faucet modeling, regional pricing, and PolicyService compliance.",
   "tags": ["design-economy", "game-design", "economy", "monetization", "policy"],
   "skills": ["design-systems", "economy-monetization"],

@@ -1,6 +1,6 @@
 {
   "name": "roblox-optimum",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Roblox and Luau standards for AI agents, paired with deterministic multi-domain validators.",
   "keywords": [
     "roblox",

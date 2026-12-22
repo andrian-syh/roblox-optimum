@@ -4,7 +4,7 @@ description: "Orchestrates Roblox production stage gates (G0 Concept, G1 Ready f
 license: MIT
 compatibility: "Roblox Creator Hub, Version History, Configs, Alerts, Open Cloud Webhooks"
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   pack: "growth-pm"
 allowed-tools: "Read Grep Glob"
 ---

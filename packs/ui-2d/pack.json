@@ -1,6 +1,6 @@
 {
   "name": "ui-2d",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Cross-platform Roblox UX ergonomics, WCAG accessibility, native StyleSheet design tokens, Fusion/React-Lua state patterns, 2D sprite atlases, 9-slice, and high-CTR thumbnails.",
   "tags": ["ui-2d", "ui", "ux", "accessibility", "stylesheets", "art-2d"],
   "skills": ["ui-ux-design", "ui-ux-systems", "art-2d"],

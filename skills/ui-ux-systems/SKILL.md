@@ -4,7 +4,7 @@ description: "Implements Roblox UI engineering systems using native StyleSheet, 
 license: MIT
 compatibility: "Roblox Studio 750+, StyleSheet/StyleEditor, Fusion, React-Lua, Vide"
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob Edit Write mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec mcp__plugin_roblox-optimum_roblox-optimum__check_luau"
 ---

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
   "author": {
     "name": "andrian-syh",

@@ -88,14 +88,14 @@ Classify by method and path, never by the tool name. Unknown means X.
 |---|---|---|
 | **R** (read) | Any `GET` except a queue `items:read`; `POST` that only reads: `:query`, `:batchGet…`, `:search…`, `experiments:calculateMde`, analytics `metrics`, `dimension-values`, and `benchmarks` | Send. Keep the result small: page sizes, specific paths, never the root of a large tree |
 | **W** (write, reversible) | Data store or ordered data store entry update with a recorded version, memory store queue or sorted-map item (a queue `items:read` dequeues, so it is W), config draft, asset update or rollback, instance edit, thumbnail | Show method, path, target universe, and the body. Ask once. One call per approval |
-| **X** (outward or irreversible) | Any `DELETE`; asset upload (`POST /assets/v1/assets`) and any call with `files`; messaging publish; publishing a live place version or a config repository; price changes; bans; Luau execution tasks; user notifications; server restarts and matchmaking shutdowns; starting, completing, or scheduling an experiment | Name it as irreversible, show the rollback point or say there is none, ask, then send exactly once. Never retry automatically. Any game pass or developer product write, and any place version publish, `Saved` included, is X: the method and path cannot tell metadata from price, or staging from live |
+| **X** (outward or irreversible) | Any `DELETE`; asset creation (`POST /assets/v1/assets` or `POST /assets/v1/assets:multipartUpload`) and any call with `files`; messaging publish; publishing a live place version or a config repository; price changes; bans; Luau execution tasks and Game Server API calls (`/game-runtime/...`, experimental, `firstPartyOAuthOnly` scopes); user notifications; server restarts and matchmaking shutdowns; starting, completing, or scheduling an experiment | Name it as irreversible, show the rollback point or say there is none, ask, then send exactly once. Never retry automatically. Any game pass or developer product write, and any place version publish, `Saved` included, is X: the method and path cannot tell metadata from price, or staging from live |
 
 Apply this table yourself before every call. Where roblox-optimum is installed, its PreToolUse hook (Claude Code, Antigravity) applies it too: R passes, W and X ask the user with the call, the universe, and whether it is listed as dev, and the break-glass calls below are denied; its MCP server's `classify_open_cloud_call` returns the same tier offline when given the method, endpoint, `files`, and `scopes`. Without either, this page is the whole check.
 
 How to read a call (the hook reads it the same way):
 
 - **The endpoint is normalised first**, the way the server would see it: dot segments resolved, `%`-escapes decoded, the query, `#` fragment, and trailing slashes dropped. A full URL, another host, or an escape that cannot be decoded is X.
-- **`scopes` only raises the tier.** A write scope makes the call at least W, and a high-impact scope from the docs warning list makes it X. A declared scope never lowers a tier, since the agent writes it.
+- **`scopes` only raises the tier.** A write scope makes the call at least W, and a high-impact scope from the docs warning list makes it X. A `:read` scope never raises a tier. A declared scope never lowers a tier, since the agent writes it.
 - **Some reasons carry a note without changing the tier.** A path that needs a scope Studio never grants (analytics alerts, data store snapshot or undelete) says to use the Creator Dashboard or an API key. A data store or memory store path says Studio routes data stores through `execute_luau`, so the call is likely refused.
 
 Never send on the agent's own initiative, even when the scope is granted: a memory store flush, any secret write (`universe.secret:write`), asset permission changes (`asset-permissions:write`), group membership or join-request changes (`/cloud/v2/groups/{id}/memberships` and `join-requests`), ad campaign writes (`/ads-management/.../campaigns`, which spend Robux), and service-efficiency payments. The docs list most of them as grantable; refusing them is this page's policy, and the user runs them with their own key or the Creator Dashboard. Where roblox-optimum is installed, its hook denies them. Bans of more than one user belong to the same list, and no hook can count users, so this rule is the agent's to keep.
@@ -183,7 +183,7 @@ Data store and messaging calls share the experience's live budget, so a burst fr
 | Asset upload or update / operation poll | 120 / 300 per minute |
 | Place version publish | 30 per minute |
 | Game pass write / developer product write | 5 / 3 per second |
-| User restriction update | 10 per second per universe, 2 per minute per user |
+| User restriction update | 10 per second per universe, 10 per 5 minutes for the same user |
 | Secrets | 120 per minute |
 | Messaging publish | Shared with the in-game MessagingService budget |
 | Data stores | The per-universe throttle in limits-budgets.md (see `eng-luau` or `eng-review`), shared with live servers |

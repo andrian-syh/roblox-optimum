@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-22
+
+Corrected the Open Cloud tiers that `classify_open_cloud_call` and the PreToolUse hook assign.
+
+### Fixed
+
+- Classified `POST /assets/v1/assets:multipartUpload` as X, because it creates a permanent asset like `POST /assets/v1/assets`.
+- Stopped `:read` scopes such as `game-pass:read` from raising a read to X; only write scopes raise the tier.
+- Added `universe:publish` to the high-impact scopes, so a call that declares it is X.
+- Classified Game Server API calls (`/game-runtime/...`) with their own reason instead of "is not a known call".
+- Matched Creator Store product writes on the documented `/cloud/v2/creator-store-products` path.
+- Corrected the user restriction rate limit to 10 updates per 5 minutes for the same user.
+
 ## [2.1.0] - 2026-12-19
 
 Added full Tier-1 OpenAI Codex and OpenCode V2 support and aligned documentation with v2.x behavior.
@@ -868,7 +881,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...v2.0.0
 [1.22.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.21.0...v1.22.0

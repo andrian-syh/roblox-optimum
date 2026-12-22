@@ -4,7 +4,7 @@ description: "Designs Roblox core loops, 30-second tactile hooks, 5-minute sessi
 license: MIT
 compatibility: "Roblox Creator Docs Game Design, ConfigService, Experiments"
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   pack: "design-economy"
 allowed-tools: "Read Grep Glob"
 ---

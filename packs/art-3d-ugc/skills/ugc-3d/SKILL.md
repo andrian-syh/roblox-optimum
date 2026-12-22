@@ -4,7 +4,7 @@ description: "Produces 3D props and UGC Marketplace accessories in Blender and R
 license: MIT
 compatibility: "Blender 3.x/4.x (blender-mcp, bpy), Roblox Studio 3D Importer, Avatar Setup"
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   pack: "art-3d-ugc"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---

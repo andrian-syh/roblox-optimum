@@ -19,17 +19,18 @@ const IRREVERSIBLE = [
   [/:publishMessage$|messaging-service\/v1\/.*\/topics\//i, "publishes to every live server"],
   [/user-restrictions/i, "bans or unbans a player"],
   [/luau-execution-session-tasks/i, "runs Luau on a server"],
+  [/^\/game-runtime\/v1\//i, "starts, stops, or runs Luau on a Team Test or Team Create server"],
   [/\/places\/\d+\/versions/i, "publishes a place version"],
   [/developer-products|game-passes/i, "changes a product or its price"],
   [/\/notifications\b|user-notifications/i, "sends a notification to a player"],
   [/:restartServers\b/i, "restarts live servers"],
-  [/^\/assets\/v1\/assets$/i, "creates a permanent asset; Open Cloud cannot delete it"],
+  [/^\/assets\/v1\/assets(?::multipartUpload)?$/i, "creates a permanent asset; Open Cloud cannot delete it"],
   [/^\/server-management\/v1\/universes\/\d+\/restarts$/i, "restarts live servers"],
-  [/^\/matchmaking-api\/v1\/game-instances\/(?:shutdown|shutdown-all|launch-update)$/i, "shuts down or updates live servers"],
+  [/^\/matchmaking-api\/v1\/game-instances\/(?:shutdown|launch-update)$/i, "shuts down or updates live servers"],
   [/\/repositories\/(?!JourneysConfig\/)[^/]+\/publish$/i, "publishes config to live servers"],
   [/experiments\/[^/]+:(?:start|complete|schedule)$/i, "changes a live experiment"],
   [/^\/cloud\/v2\/universes\/\d+\/experience-events\/[^/]+:publish$/i, "publishes a scheduled Experience Event to players"],
-  [/^\/creator-store-products\/v\d+\//i, "modifies a Creator Store product listing or price"],
+  [/^\/cloud\/v2\/creator-store-products\b/i, "modifies a Creator Store product listing or price"],
 ];
 
 const GET_WRITES = [[/\/queues\/[^/]+\/items:read$/i, "dequeues memory store items, hiding them from other readers"]];
@@ -39,7 +40,7 @@ const NOTES = [
   [/data-stores|memory-stores?/i, "Studio routes data stores through execute_luau, so this call is likely refused"],
 ];
 
-const HIGH_SCOPES = /^(?:universe:write|universe-places:write|developer-product:|game-pass:|ad\.|universe\.subscription-product|universe\.user-restriction:|universe\.secret:|universe\.place\.luau-execution-session:|creator-store-product:write)/i;
+const HIGH_SCOPES = /^(?:universe:write|universe-places:write|universe:publish|developer-product:|game-pass:|ad\.|universe\.subscription-product|universe\.user-restriction:|universe\.secret:|universe\.place\.luau-execution-session:|creator-store-product:write)/i;
 const WRITE_SCOPES = /:(?:write|publish|flush|delete|dequeue|discard|add|create|update)$/i;
 
 const REVERSIBLE = [
@@ -101,7 +102,7 @@ export function classify(method, endpoint, { files, scopes } = {}) {
 
   const declared = Array.isArray(scopes) ? scopes.map(String) : [];
   const rank = { R: 0, W: 1, X: 2, deny: 3 };
-  const floor = declared.some((s) => HIGH_SCOPES.test(s)) ? "X" : declared.some((s) => WRITE_SCOPES.test(s)) ? "W" : "R";
+  const floor = declared.some((s) => HIGH_SCOPES.test(s) && !/:read$/i.test(s)) ? "X" : declared.some((s) => WRITE_SCOPES.test(s)) ? "W" : "R";
   return rank[floor] > rank[result.tier] ? { tier: floor, reason: `${result.reason}; it declares a ${floor === "X" ? "high-impact" : "write"} scope` } : result;
 }
 

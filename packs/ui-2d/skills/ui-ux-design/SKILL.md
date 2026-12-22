@@ -4,7 +4,7 @@ description: "Designs cross-platform Roblox UX flows, HUD hierarchy, responsive 
 license: MIT
 compatibility: "Roblox Studio Device Emulator, Controller Emulator, WCAG 2.1, Xbox XAG"
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---
