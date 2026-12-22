@@ -18,6 +18,7 @@ Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 75
 | Shared `self` type; exact table types | Rejected | RFC #193 (13 October 2026): per-method `self` annotations stay. RFC #11 closed unmerged. |
 | User-defined `type function`, `keyof`, `issubtypeof` | **[Verify]**, new solver | `issubtypeof` in Luau 0.724 (June 2026). |
 | `class` syntax | RFC merged only | RFC #191 behind `DebugLuauUserDefinedClasses` flags. Keep metatable OOP. |
+| Require aliases (`.config`) | **[GA]** 7 December 2026 | A ModuleScript named `.config` returns `{ luau = { aliases = { Shared = "./Shared" } } }`; paths resolve from its location and the nearest `.config` up the tree wins ([DevForum](https://devforum.roblox.com/t/5022154)). |
 | 64-bit integer type | Cancelled | RFC PR #269 withdrew it; Luau 0.747 removed the code. |
 | `buffer.readvector*f32` / `buffer.writevector*f32` | **[Verify]** | Luau 0.747 (RFC PR #198). Roblox Studio unconfirmed; keep reading three `f32` values until probed. |
 | `DataModel.ServerLowMemoryWarning` | **[GA]** | Dump 745; live 2 November 2026 ([DevForum](https://devforum.roblox.com/t/4972486), titled `ServerMemoryWarning`; dump wins). Re-fires every 60 s. |
@@ -26,7 +27,7 @@ Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 75
 | `InstanceHandle` attributes | **[Beta]** 23 July 2026 | `InstanceHandle.new(instance?)`, `Get()`, `Wait(timeout?)`. Pass a timeout to `Wait`. |
 | Script capabilities (`Workspace.SandboxedInstanceMode = Experimental`) | **[Beta]** | Never a production default unasked. |
 
-Not for Roblox despite upstream Luau release notes: embedder C APIs (`lua_memorydump`, `lua_callhook`), double-precision vector builds, and `@self` require alias. One require alias applies: experiences opted into `PlayerScriptsUseInputActionSystem` can `require("@rbx/PlayerModule")`.
+Not for Roblox despite upstream Luau release notes: embedder C APIs (`lua_memorydump`, `lua_callhook`), and double-precision vector builds. Built-in require aliases (`@self`, `@game`) and custom `.config` aliases apply; `.luaurc` is not read inside the DataModel. Experiences opted into `PlayerScriptsUseInputActionSystem` can also `require("@rbx/PlayerModule")`.
 
 ## Performance figures from official docs
 

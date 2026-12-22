@@ -20,7 +20,7 @@ World performance depends on instancing discipline, streaming boundaries, shadow
 | `ModelStreamingMode.Nonatomic` | Default for general props and scattered foliage |
 | `ModelStreamingMode.Atomic` | Use for interactive assemblies where client scripts `WaitForChild()` on the root model |
 | `ModelStreamingMode.Persistent` | Use rarely for critical landmarks; loads before `Workspace.PersistentLoaded` and never streams out. Never nest `Persistent` inside `Atomic` |
-| `Model.LevelOfDetail` = `SLIM` | Enable alongside `Workspace.EnableSLIMAvatars` so distant models keep lightweight silhouettes without full stream-in |
+| `Model.LevelOfDetail` = `SLIM` | Static, anchored world models keep lightweight distant silhouettes without full stream-in; the place must be saved to Roblox. `Workspace.EnableSLIMAvatars` is a separate switch for player avatars |
 
 Avoid placing dozens of NPCs or props inside one giant container `Model`, which degrades streaming granularity.
 

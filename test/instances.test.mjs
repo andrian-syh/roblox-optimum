@@ -101,7 +101,7 @@ test("Instance rules support suppression slugs, line sorting, formatReport, and 
   assert.match(report, /\[basepart-collisiongroupid\]/);
 
   for (const key of ["NotCreatable Instance.new()", "Content property string assignment", "BasePart.CollisionGroupId"]) {
-    assert.equal(EXPLANATIONS[key].read, "instances.md");
+    assert.equal(EXPLANATIONS[key].read, key.startsWith("BasePart") ? "currency/engine-physics-world.md" : "instances.md");
     const res = handle({
       jsonrpc: "2.0",
       id: 1,
@@ -109,6 +109,6 @@ test("Instance rules support suppression slugs, line sorting, formatReport, and 
       params: { name: "explain_finding", arguments: { finding: key } },
     }).result;
     assert.equal(res.isError, false);
-    assert.match(res.content[0].text, /instances\.md/);
+    assert.match(res.content[0].text, key.startsWith("BasePart") ? /currency\/engine-physics-world\.md/ : /instances\.md/);
   }
 });

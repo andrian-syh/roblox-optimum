@@ -11,7 +11,7 @@ Every Roblox interface runs across portrait phones, landscape tablets, 1080p/4K 
 
 ## Console 10-foot UI and gamepad navigation
 
-- **Display sizing:** read `GuiService.ViewportDisplaySize` (`Small`, `Medium`, `Large`) rather than deprecated `GuiService:IsTenFootInterface()`.
+- **Display sizing:** read `GuiService.ViewportDisplaySize` (`Small`, `Medium`, `Large`) rather than `GuiService:IsTenFootInterface()`, which Roblox documents as superseded by it.
 - **Viewing distance:** target at least `26` px text at 1080p (`52` px at 4K) on `Large` TV viewports versus `18` px on desktop/mobile.
 - **Focus entry and exit:** set `Selectable = true` on every interactive control, assign `GuiService.SelectedObject` when opening a modal or menu, and explicitly wire `NextSelectionUp`, `NextSelectionDown`, `NextSelectionLeft`, and `NextSelectionRight` on grids or custom layouts so focus never traps.
 - **Live input switching:** track `UserInputService:GetLastInputType()` and `LastInputTypeChanged` (or `StyleQuery` `PreferredInput`) to swap button glyph hints when a player switches between keyboard, mouse, touch, and gamepad mid-session.

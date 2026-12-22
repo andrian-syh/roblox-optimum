@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.1.1] - 2026-12-22
 
-Corrected the Open Cloud tiers that `classify_open_cloud_call` and the PreToolUse hook assign.
+Corrected Open Cloud tiers, checker reference pointers, and Luau and engine facts against the current docs and API dump.
 
 ### Fixed
 
@@ -18,6 +18,12 @@ Corrected the Open Cloud tiers that `classify_open_cloud_call` and the PreToolUs
 - Classified Game Server API calls (`/game-runtime/...`) with their own reason instead of "is not a known call".
 - Matched Creator Store product writes on the documented `/cloud/v2/creator-store-products` path.
 - Corrected the user restriction rate limit to 10 updates per 5 minutes for the same user.
+- Pointed every built-in checker rule at the reference page that names its member, and added a test that fails when a pointer drifts.
+- Corrected `require` in Roblox: `@self` and `@game` aliases work, and a `.config` ModuleScript adds custom aliases.
+- Corrected the type function globals, the `debug` library members, and `vector.create` taking three components.
+- Removed `ModerationService`, `AnimationPlayer`, and most of `BranchService` from the list of classes scripts cannot use.
+- Corrected `AudioEmitter` falloff to `SetDistanceAttenuation()`, SLIM world models to need no avatar setting, and `IsTenFootInterface()` to superseded rather than deprecated.
+- Corrected the announcement date of the 16+ Content May Vary path and dropped the Studio MCP tool counts.
 
 ## [2.1.0] - 2026-12-19
 

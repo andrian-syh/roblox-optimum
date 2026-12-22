@@ -28,7 +28,7 @@ Use modular audio objects and `Wire` routing instead of legacy `Sound` and `Soun
 | 2D UI or music | `AudioPlayer`, `AudioDeviceOutput`, 1 `Wire` | `AudioPlayer` -> `AudioDeviceOutput` |
 | 3D spatial sound | `AudioPlayer`, `AudioEmitter`, `AudioListener`, `AudioDeviceOutput`, 2 `Wire`s | `AudioPlayer` -> `AudioEmitter` (spatialized) -> `AudioListener` -> `AudioDeviceOutput` |
 
-- **Attenuation and filtering:** shape falloff with `AudioEmitter.DistanceAttenuation` curves and restrict which listeners hear an emitter via `AudioEmitter.AudioInteractionGroup`.
+- **Attenuation and filtering:** shape falloff with `AudioEmitter:SetDistanceAttenuation()` (the `DistanceAttenuation` property is not scriptable) and restrict which listeners hear an emitter via `AudioEmitter.AudioInteractionGroup`.
 - **Mixing and ducking:** route multiple `AudioPlayer` streams through `AudioFader` for category volume buses (SFX, Music, Voice) and insert `AudioCompressor` to duck background music under speech or boss cues.
 - **TTS and Voice:** `AudioTextToSpeech` enforces a 300-character limit per request. Voice chat supports 13+ age-checked users in places of `<= 100` players; set `VoiceChatService.UseAudioApi = Enum.AudioApiRollout.Enabled` and use `AudioDeviceInput:SetUserIdAccessList()` for team-scoped voice channels.
 - **Asset upload limits and licensing:** single-track `.mp3`, `.ogg`, `.wav`, or `.flac`, under 20 MB, under 7 minutes, max 48 kHz (mono, 2.0, 3.0, or 5.1). Monthly upload quota: 2,000 per 30 days (ID-verified) or 100 (unverified). All audio starts Private; grant experience permissions in Creator Dashboard. Creator Store music is licensed for use inside Roblox only.

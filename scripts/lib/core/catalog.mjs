@@ -53,7 +53,7 @@ const BUILTIN_DEPRECATED = [
       "The legacy scheduler throttles under load, so a call can resume much later than asked " +
       "and the caller has no way to tell that it did.",
     instead: "task.wait(), which resumes on the next heartbeat and returns the delta it actually waited.",
-    read: "luau-language.md",
+    read: "currency/luau-runtime-task.md",
   },
   {
     pattern: /(?<![.:\w])spawn\s*\(/,
@@ -63,7 +63,7 @@ const BUILTIN_DEPRECATED = [
       "It does not start the thread now. The legacy scheduler holds it for up to a frame, so " +
       "work that reads state written just before it runs against state that has moved on.",
     instead: "task.spawn(), which runs the thread immediately.",
-    read: "luau-language.md",
+    read: "currency/luau-runtime-task.md",
   },
   {
     pattern: /(?<![.:\w])delay\s*\(/,
@@ -71,7 +71,7 @@ const BUILTIN_DEPRECATED = [
     replacement: "task.delay()",
     why: "Same legacy scheduler as spawn(), so the delay is a lower bound rather than a duration.",
     instead: "task.delay(), which schedules against the engine clock.",
-    read: "luau-language.md",
+    read: "currency/luau-runtime-task.md",
   },
   {
     pattern: /(?<![.:\w])tick\s*\(/,
@@ -83,7 +83,7 @@ const BUILTIN_DEPRECATED = [
       "between server and client. A duration measured across such a jump is wrong, and a " +
       "timestamp compared across the wire is meaningless.",
     instead: "os.clock() for a duration, os.time() for a wall-clock stamp shared with the client.",
-    read: "luau-language.md",
+    read: "currency/luau-runtime-task.md",
   },
   {
     pattern: /:connect\s*\(/,
@@ -103,7 +103,7 @@ const BUILTIN_DEPRECATED = [
       "Loading on the Humanoid is deprecated. The Animator owns and replicates " +
       "the track, so loading anywhere else leaves replication to a compatibility path.",
     instead: "Animator:LoadAnimation(), on the Animator inside the Humanoid.",
-    read: "patterns/world.md",
+    read: "currency/engine-physics-world.md",
   },
   {
     pattern: /[Aa]nimationController[\w.]*:LoadAnimation\s*\(/,
@@ -113,7 +113,7 @@ const BUILTIN_DEPRECATED = [
       "Loading on the AnimationController is deprecated for the same reason it is on the " +
       "Humanoid: the Animator owns the track and replicates it, and the controller only forwards.",
     instead: "Animator:LoadAnimation(), on the Animator inside the AnimationController.",
-    read: "patterns/world.md",
+    read: "currency/engine-physics-world.md",
   },
   {
     pattern: /:GetAnimationClip(?:ById)?\s*\(/,
@@ -123,7 +123,7 @@ const BUILTIN_DEPRECATED = [
       "Both block the thread until the clip has loaded, so a cold asset freezes the whole script " +
       "rather than yielding it.",
     instead: "AnimationClipProvider:GetAnimationClipAsync(), which yields while the asset loads.",
-    read: "patterns/world.md",
+    read: "currency/engine-physics-world.md",
   },
   {
     pattern: /:SetPrimaryPartCFrame\s*\(/,
@@ -171,7 +171,7 @@ const BUILTIN_DEPRECATED = [
     replacement: "Attachment.WorldOrientation",
     why: "It is the attachment original name for the property that became WorldOrientation.",
     instead: "Attachment.WorldOrientation, which is the same value under the current name.",
-    read: "style-rules.md",
+    read: "currency/engine-physics-world.md",
   },
   {
     pattern: /(?:\w*[Cc]ontent[Pp]rovider\w*|GetService\s*\([^)]*\)):Preload\s*\(/,
@@ -181,7 +181,7 @@ const BUILTIN_DEPRECATED = [
       "It blocks the thread for every asset in the list, so a slow one stalls the caller with no " +
       "way to report which asset failed.",
     instead: "ContentProvider:PreloadAsync(), which yields and reports each asset status.",
-    read: "performance.md",
+    read: "currency/ui-input-audio.md",
   },
   {
     pattern: /(?:\w*[Bb]adge[Ss]ervice\w*|GetService\s*\([^)]*\)):AwardBadge\s*\(/,
@@ -189,7 +189,7 @@ const BUILTIN_DEPRECATED = [
     replacement: "BadgeService:AwardBadgeAsync()",
     why: "It is the pre-Async name for a web call, so it gives the caller no way to handle a failed award.",
     instead: "BadgeService:AwardBadgeAsync(), wrapped in pcall like every other web call.",
-    read: "patterns/network.md",
+    read: "currency/cloud-data-publishing.md",
   },
   {
     pattern: /(?:\w*[Bb]adge[Ss]ervice\w*|GetService\s*\([^)]*\)):UserHasBadge\s*\(/,
@@ -197,7 +197,7 @@ const BUILTIN_DEPRECATED = [
     replacement: "BadgeService:UserHasBadgeAsync()",
     why: "Same pre-Async name for a web call, with no way to tell a false answer from a failed request.",
     instead: "BadgeService:UserHasBadgeAsync(), wrapped in pcall.",
-    read: "patterns/network.md",
+    read: "currency/cloud-data-publishing.md",
   },
   {
     pattern: /:FilterStringForPlayerAsync\s*\(/,
@@ -209,7 +209,7 @@ const BUILTIN_DEPRECATED = [
     instead:
       "TextService:FilterStringAsync(), then the result object per-recipient method for the " +
       "audience the text is going to.",
-    read: "security.md",
+    read: "currency/ui-input-audio.md",
   },
   {
     pattern: /:(?:Make|Break)Joints\s*\(/,
@@ -221,7 +221,7 @@ const BUILTIN_DEPRECATED = [
     instead:
       "a WeldConstraint or HingeConstraint, created where the joint is wanted and destroyed where " +
       "it is not.",
-    read: "patterns/world.md",
+    read: "currency/engine-physics-world.md",
   },
   {
     pattern: /:GetR(?:ank|ole)InGroup(?:Async)?\s*\(/,
@@ -328,7 +328,7 @@ const BUILTIN_DEPRECATED = [
     instead:
       "TeleportService:TeleportAsync() configured with a TeleportOptions instance, with " +
       "ReservedServerId or VipServerId set when the target is a private server.",
-    read: "patterns/network.md",
+    read: "currency/cloud-data-publishing.md",
   },
   {
     pattern: /:Tween(?:Position|Size|SizeAndPosition)\s*\(/,
@@ -458,7 +458,7 @@ const BUILTIN_DEPRECATED = [
     replacement: "BasePart.CollisionGroup",
     why: "Numeric collision group IDs are deprecated in the engine API dump in favor of named collision groups.",
     instead: "BasePart.CollisionGroup set to the registered group name string.",
-    read: "instances.md",
+    read: "currency/engine-physics-world.md",
   },
   ...[
     [String.raw`${S("PhysicsService")}:CreateCollisionGroup\s*\(`, "PhysicsService:CreateCollisionGroup()", "PhysicsService:RegisterCollisionGroup()", "currency/engine-physics-world.md"],

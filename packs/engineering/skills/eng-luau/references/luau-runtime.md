@@ -67,7 +67,7 @@ Studio also bolds the word after `TODO` in a comment, which makes `-- TODO fix t
 
 ### `@native` and native codegen
 
-- **Native codegen can be switched off by Roblox.** Staff disabled it while fixing issues ([currency/engine-physics-world.md](currency/engine-physics-world.md)), so the attributes then compile nothing. Keep them in existing code and never remove them as a fix; do not claim or benchmark a native speedup until it is restored.
+- **Native codegen can be switched off by Roblox.** Staff disabled it while fixing issues ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)), so the attributes then compile nothing. Keep them in existing code and never remove them as a fix; do not claim or benchmark a native speedup until it is restored.
 - `--!native` for whole compute-heavy ModuleScripts, per [performance.md](performance.md#cpu): don't scatter it; it costs memory.
 - `--!optimize 2` instructs the compiler to apply maximum bytecode optimizations (inlining, constant folding, register allocation). Pair `--!native` with `--!optimize 2` in modules dedicated to heavy mathematical simulation, custom pathfinding, or batch raycast calculations.
 - The `@native` **function attribute** compiles just one function natively, finer-grained than the whole-script directive; prefer it when a single hot function qualifies. Because it is not recursive, a hot closure defined *inside* an `@native` function is not itself native; hoist it or annotate it separately.

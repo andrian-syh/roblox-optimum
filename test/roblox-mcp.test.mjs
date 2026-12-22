@@ -4,11 +4,11 @@
  */
 
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { EXPLANATIONS } from "../scripts/lib/core/catalog.mjs";
+import { EXPLANATIONS, HAZARDS, builtinDeprecatedNames } from "../scripts/lib/core/catalog.mjs";
 import { inspect } from "../scripts/lib/validators/luau.mjs";
 import { MODERN_PROTOCOL, PACKAGE_ROOT, PROTOCOL, TOOLS, answer, handle, invariantCard, keyFor, uncovered } from "../scripts/roblox-mcp.mjs";
 
@@ -167,7 +167,7 @@ test("roblox-mcp", async (t) => {
     params: { name: "explain_finding", arguments: { finding: "Line 2: wait() is deprecated. Use task.wait()." } },
   }).result;
   ok(why.content[0].text.includes("task.wait()"), "a finding line resolves to its rule");
-  ok(why.content[0].text.includes("luau-language.md"), "the explanation names where to read more");
+  ok(why.content[0].text.includes("currency/luau-runtime-task.md"), "the explanation names where to read more");
   ok(
     handle({ jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "explain_finding", arguments: { finding: "tick()" } } })
       .result.content[0].text.startsWith("tick()"),
@@ -205,6 +205,17 @@ test("roblox-mcp", async (t) => {
     .map((e) => e.read)
     .filter((r) => !refRoots.some((root) => existsSync(join(root, r))));
   ok(missing.length === 0, `every cited reference page exists, missing: ${missing.join(", ")}`);
+
+  const readPage = (r) => readFileSync(refRoots.map((root) => join(root, r)).find((p) => existsSync(p)), "utf8");
+  const membersOf = (name) => {
+    const called = [...name.matchAll(/([A-Za-z_]\w*)\s*\(/g), ...name.matchAll(/[:.]([A-Za-z_]\w*)/g)].map((m) => m[1]);
+    return called.length ? called : name.match(/[A-Z]\w{2,}/g) ?? [];
+  };
+  const unnamed = [...builtinDeprecatedNames(), ...HAZARDS.map(([, name]) => name)].filter((name) => {
+    const page = readPage(EXPLANATIONS[name].read);
+    return membersOf(name).some((member) => !page.includes(member));
+  });
+  ok(unnamed.length === 0, `every built-in rule's reference page names its member, missing: ${unnamed.join(", ")}`);
 
   const card = invariantCard();
   ok(
