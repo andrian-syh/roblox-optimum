@@ -1,6 +1,6 @@
 /**
  * Unit tests for 2D UI and accessibility specification validation (TextScaled constraints,
- * 48x48 mobile touch targets, WCAG contrast, AutoLocalize, gamepad focus, ScreenInsets).
+ * 44 px mobile touch floor with a 24 px hard floor, WCAG contrast, AutoLocalize, gamepad focus, ScreenInsets).
  */
 
 import assert from "node:assert/strict";
@@ -57,8 +57,12 @@ test("flags unbounded TextScaled, undersized mobile targets, low contrast, and f
 test("checks boundary touch targets, large-text contrast, and invalid specs", () => {
   assert.equal(checkUiSpec(null).findings[0].code, "invalid-spec");
   assert.equal(checkUiSpec([]).findings[0].code, "invalid-spec");
-  assert.equal(checkUiSpec({ platform: "mobile", width: 48, height: 48 }).clean, true);
-  assert.equal(checkUiSpec({ platform: "mobile", width: 47, height: 48 }).findings[0].code, "touch-target-too-small");
+  assert.equal(checkUiSpec({ platform: "mobile", width: 44, height: 48 }).clean, true);
+  const touch = (side) => checkUiSpec({ platform: "mobile", width: side, height: 48 }).findings[0];
+  assert.deepEqual([touch(43).code, touch(43).severity], ["touch-target-too-small", "Advisory"]);
+  assert.equal(touch(24).severity, "Advisory");
+  assert.equal(touch(23).severity, "Correctness");
+  assert.equal(checkUiSpec({ platform: "pc", width: 20, height: 20 }).clean, true);
   assert.equal(checkUiSpec({ contrastRatio: 3.0, largeText: true }).clean, true);
   assert.equal(checkUiSpec({ contrastRatio: 2.99, largeText: true }).findings[0].code, "low-wcag-contrast");
   assert.equal(checkUiSpec({ ignoreGuiInset: true, fullscreenBackdrop: true }).clean, true);
@@ -75,4 +79,43 @@ test("present but unusable UI values are reported instead of passing as clean", 
   assert.ok(checkUiSpec({ foreground: "red", background: "#fff" }).findings.some((f) => f.field === "foreground"));
   assert.ok(checkUiSpec({ foreground: "#fff", background: "#fff" }).findings.some((f) => f.code === "low-wcag-contrast"), "#RGB colors are parsed");
   assert.equal(checkUiSpec({ foreground: "#000", background: "#fff" }).clean, true);
+});
+
+test("UI inputs reject strings that only look valid and report empty specs", () => {
+  const codes = (spec) => checkUiSpec(spec).findings.map((f) => f.code);
+  assert.deepEqual(codes({ textScaled: "true" }), ["invalid-value"]);
+  assert.deepEqual(codes({ platform: "phone" }), ["invalid-value"]);
+  assert.deepEqual(codes({ ignoreGuiInset: "true" }), ["invalid-value"]);
+  assert.deepEqual(codes({ largeText: "false", contrastRatio: 4.6 }), ["invalid-value"]);
+  assert.deepEqual(codes({ contrastRatio: 25 }), ["invalid-value"]);
+  assert.deepEqual(codes({ foreground: "#000000" }), ["invalid-value"]);
+  assert.deepEqual(codes({}), ["nothing-to-check"]);
+});
+
+test("insets, inactive text, spacing, and heuristic severities follow their sources", () => {
+  const first = (spec) => checkUiSpec(spec).findings[0];
+  assert.deepEqual([first({ screenInsets: "None" }).code, first({ screenInsets: "None" }).severity], ["insets-none-interactive", "Correctness"]);
+  assert.equal(checkUiSpec({ screenInsets: "None", interactive: false }).clean, true);
+  assert.equal(checkUiSpec({ screenInsets: "CoreUISafeInsets" }).clean, true);
+  assert.equal(checkUiSpec({ contrastRatio: 3.2, inactive: true }).clean, true);
+  assert.equal(first({ contrastRatio: 3.2 }).code, "low-wcag-contrast");
+  assert.equal(first({ platform: "mobile", width: 20, height: 20, targetGap: 4 }).severity, "Advisory");
+  assert.equal(first({ platform: "mobile", width: 20, height: 20, targetGap: 3 }).severity, "Correctness");
+  assert.equal(first({ platform: "console", selectable: true, hasFocusOrder: false }).severity, "Advisory");
+  assert.equal(first({ textScaled: true }).severity, "Advisory");
+});
+
+test("advisory rules for text size, world UI, motion, and image size fire only on explicit fields", () => {
+  const first = (spec) => checkUiSpec(spec).findings[0];
+  assert.equal(checkUiSpec({ platform: "mobile", textSize: 18 }).clean, true);
+  assert.deepEqual([first({ platform: "mobile", textSize: 17 }).code, first({ platform: "mobile", textSize: 17 }).severity], ["text-size-too-small", "Advisory"]);
+  assert.equal(checkUiSpec({ platform: "console", textSize: 26 }).clean, true);
+  assert.equal(first({ platform: "console", textSize: 25 }).code, "text-size-too-small");
+  assert.equal(first({ worldUi: "billboard" }).code, "world-ui-unbounded");
+  assert.equal(checkUiSpec({ worldUi: "billboard", maxDistance: 80 }).clean, true);
+  assert.equal(checkUiSpec({ worldUi: "surface" }).clean, true);
+  assert.equal(first({ animates: true, respectsReducedMotion: false }).code, "missing-reduced-motion");
+  assert.equal(checkUiSpec({ animates: true }).clean, true);
+  assert.equal(checkUiSpec({ imageSize: 1024 }).clean, true);
+  assert.deepEqual([first({ imageSize: 1025 }).code, first({ imageSize: 1025 }).severity], ["ui-image-oversized", "Advisory"]);
 });

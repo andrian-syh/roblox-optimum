@@ -145,8 +145,8 @@ Read [Role packs](docs/packs.md) for boundaries, trigger scopes, and cross-role 
 | Tool or feature | Input | Purpose |
 | :--- | :--- | :--- |
 | `check_luau` | Luau source + file path | Deprecated APIs, runtime hazards, side-context leaks, section layout |
-| `check_asset_spec` | Asset JSON / Blender metadata / `.project.json` | 4,000-tri UGC limits, `1 unit = 1 stud` scale, inner/outer cages, `<= 1024x1024` PBR maps |
-| `check_ui_spec` | UI instance/StyleSheet JSON spec | `UITextSizeConstraint`, `48x48dp` touch targets, WCAG contrast, `AutoLocalize`, gamepad focus |
+| `check_asset_spec` | Measured asset metadata (JSON) | Triangle caps for accessories, meshes, and body parts, `1 unit = 1 stud` scale, texture budgets, one material and UV set, bone influences, OpenGL normals, cages, FACS poses |
+| `check_ui_spec` | Measured UI values (JSON) | Touch targets (44 px floor), WCAG and XAG contrast, text size and scaling, `AutoLocalize`, gamepad focus, `ScreenInsets`, world UI distance, Reduce Motion |
 | `classify_open_cloud_call` | HTTP method + endpoint | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |
 | `explain_finding` | Finding rule slug | Concise remediation guidance and non-deprecated replacement |
 | `get_standards` | Optional topic | Session invariant summary plus structured App 2.0 `aux_pane` and `global` inspector UI |

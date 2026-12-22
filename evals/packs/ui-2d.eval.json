@@ -1,6 +1,10 @@
 {
   "pack": "ui-2d",
-  "skills": ["art-2d", "ui-ux-design", "ui-ux-systems"],
+  "skills": [
+    "art-2d",
+    "ui-ux-design",
+    "ui-ux-systems"
+  ],
   "agents": [],
   "connectedSkillChecks": [
     {
@@ -82,11 +86,72 @@
           "legacy-ignore-gui-inset"
         ]
       }
+    },
+    {
+      "id": "ui-string-booleans-and-unknown-platform-flag",
+      "tool": "check_ui_spec",
+      "arguments": {
+        "platform": "phone",
+        "textScaled": "true",
+        "contrastRatio": 25
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 3,
+        "findingCodes": [
+          "invalid-value"
+        ]
+      }
+    },
+    {
+      "id": "ui-insets-none-on-interactive-hud",
+      "tool": "check_ui_spec",
+      "arguments": {
+        "screenInsets": "None",
+        "width": 48,
+        "height": 48
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "insets-none-interactive"
+        ]
+      }
+    },
+    {
+      "id": "ui-advisory-world-motion-image",
+      "tool": "check_ui_spec",
+      "arguments": {
+        "worldUi": "billboard",
+        "animates": true,
+        "respectsReducedMotion": false,
+        "imageSize": 2048
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "world-ui-unbounded",
+          "missing-reduced-motion",
+          "ui-image-oversized"
+        ]
+      }
     }
   ],
   "triggerExpectations": {
-    "art-2d": { "minPositive": 8, "minNegative": 8 },
-    "ui-ux-design": { "minPositive": 8, "minNegative": 8 },
-    "ui-ux-systems": { "minPositive": 8, "minNegative": 8 }
+    "art-2d": {
+      "minPositive": 8,
+      "minNegative": 8
+    },
+    "ui-ux-design": {
+      "minPositive": 8,
+      "minNegative": 8
+    },
+    "ui-ux-systems": {
+      "minPositive": 8,
+      "minNegative": 8
+    }
   }
 }

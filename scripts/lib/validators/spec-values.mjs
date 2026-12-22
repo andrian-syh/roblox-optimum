@@ -30,6 +30,18 @@ export function readChoice(spec, field, allowed, fallback, findings) {
 }
 
 /**
+ * Returns the first present field's value when it is a real boolean, or undefined when absent or
+ * after recording an invalid-value finding, so the string "false" never reads as true.
+ */
+export function readBoolean(spec, fields, findings) {
+  const field = fields.find((name) => spec[name] !== undefined && spec[name] !== null);
+  if (field === undefined) return undefined;
+  if (typeof spec[field] === "boolean") return spec[field];
+  findings.push(invalidValue(field, spec[field], "true or false"));
+  return undefined;
+}
+
+/**
  * Builds the finding for a field that is present but cannot be checked.
  */
 export function invalidValue(field, value, expected) {

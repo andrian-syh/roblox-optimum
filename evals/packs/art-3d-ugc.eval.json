@@ -1,6 +1,9 @@
 {
   "pack": "art-3d-ugc",
-  "skills": ["art-world", "ugc-3d"],
+  "skills": [
+    "art-world",
+    "ugc-3d"
+  ],
   "agents": [],
   "connectedSkillChecks": [
     {
@@ -33,7 +36,9 @@
         "scale": 1,
         "textureSize": 1024,
         "collisionFidelity": "Box",
-        "assetIds": ["rbxassetid://123456789"]
+        "assetIds": [
+          "rbxassetid://123456789"
+        ]
       },
       "expect": {
         "isError": false,
@@ -75,7 +80,9 @@
       "expect": {
         "isError": false,
         "clean": false,
-        "findingCodes": ["missing-clothing-cage"]
+        "findingCodes": [
+          "missing-clothing-cage"
+        ]
       }
     },
     {
@@ -91,12 +98,81 @@
       "expect": {
         "isError": false,
         "clean": false,
-        "findingCodes": ["expensive-collision-fidelity"]
+        "findingCodes": [
+          "expensive-collision-fidelity"
+        ]
+      }
+    },
+    {
+      "id": "mesh-data-and-normals-flag",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "prop",
+        "triangles": 2400,
+        "materialCount": 3,
+        "uvSetCount": 2,
+        "bonesPerVertex": 6,
+        "normalMapConvention": "directx"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "minCount": 4,
+        "findingCodes": [
+          "multiple-materials",
+          "multiple-uv-sets",
+          "too-many-bone-influences",
+          "directx-normal-map"
+        ]
+      }
+    },
+    {
+      "id": "dynamic-head-requires-facs-and-body-cap",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "body-part",
+        "bodyPart": "head",
+        "triangles": 4200,
+        "facsPoses": [
+          "JawDrop",
+          "Pucker"
+        ]
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "triangle-budget-exceeded",
+          "missing-facs-pose"
+        ]
+      }
+    },
+    {
+      "id": "string-booleans-are-not-trusted",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "layered-clothing",
+        "triangles": 3000,
+        "innerCage": "false",
+        "outerCage": "false"
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "invalid-value"
+        ]
       }
     }
   ],
   "triggerExpectations": {
-    "art-world": { "minPositive": 8, "minNegative": 8 },
-    "ugc-3d": { "minPositive": 8, "minNegative": 8 }
+    "art-world": {
+      "minPositive": 8,
+      "minNegative": 8
+    },
+    "ugc-3d": {
+      "minPositive": 8,
+      "minNegative": 8
+    }
   }
 }

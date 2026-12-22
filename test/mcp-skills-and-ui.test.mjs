@@ -126,7 +126,7 @@ test("check_asset_spec and check_ui_spec MCP tools return content and structured
   assert.equal(uiRes.isError, false);
   assert.equal(uiRes.structuredContent.clean, false);
   assert.ok(uiRes.structuredContent.count >= 3);
-  assert.match(uiRes.content[0].text, /48x48/);
+  assert.match(uiRes.content[0].text, /44px touch floor/);
 });
 
 test("all 6 role packs and 14 skills expose valid MCP entries and connected skill URIs", () => {

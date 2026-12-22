@@ -1,6 +1,6 @@
 /**
- * Unit tests for 3D and UGC asset specification validation (triangle caps, stud scale,
- * PBR texture resolution, layered clothing cages, collision fidelity, and asset URIs).
+ * Unit tests for 3D, avatar, and world asset spec validation: triangle caps, scale, textures,
+ * mesh data, cages, collision fidelity, FACS poses, and asset URIs.
  */
 
 import assert from "node:assert/strict";
@@ -68,6 +68,13 @@ test("handles boundary triangle counts, dynamic precise collisions, and invalid 
   assert.equal(checkAssetSpec({ kind: "accessory", triangles: 4000 }).clean, true);
   assert.equal(checkAssetSpec({ kind: "accessory", triangles: 4001 }).findings[0].code, "triangle-budget-exceeded");
   assert.equal(checkAssetSpec({ kind: "prop", triangles: 10000, textureSize: 512 }).clean, true);
+  const prop = (spec) => checkAssetSpec({ kind: "prop", ...spec }).findings[0];
+  assert.deepEqual([prop({ triangles: 10001 }).code, prop({ triangles: 10001 }).severity], ["triangle-target-exceeded", "Advisory"]);
+  assert.equal(prop({ triangles: 20000 }).severity, "Advisory");
+  assert.deepEqual([prop({ triangles: 20001 }).code, prop({ triangles: 20001 }).severity], ["triangle-budget-exceeded", "Blocker"]);
+  assert.equal(checkAssetSpec({ kind: "prop", textureSize: 1024 }).clean, true);
+  assert.equal(prop({ textureSize: 2048 }).severity, "Advisory");
+  assert.equal(checkAssetSpec({ kind: "accessory", textureSize: 2048 }).findings[0].severity, "Advisory");
   assert.equal(
     checkAssetSpec({ kind: "prop", collisionFidelity: "PreciseConvexDecomposition", dynamic: true }).findings[0].code,
     "expensive-collision-fidelity",
@@ -80,4 +87,47 @@ test("present but unusable asset values are reported instead of passing as clean
   }
   assert.doesNotThrow(() => checkAssetSpec({ kind: Object.create(null) }));
   assert.equal(checkAssetSpec({ kind: "Prop", triangles: 9000, textureSize: 512 }).clean, true);
+});
+
+test("Marketplace avatar textures, body part caps, and FACS poses follow the Roblox specs", () => {
+  const first = (spec) => checkAssetSpec(spec).findings[0];
+  assert.equal(checkAssetSpec({ kind: "accessory", marketplace: true, textureSize: 2048 }).findings[0].severity, "Advisory");
+  assert.deepEqual([first({ kind: "accessory", marketplace: true, textureSize: 2049 }).code, first({ kind: "accessory", marketplace: true, textureSize: 2049 }).severity], ["marketplace-texture-too-large", "Blocker"]);
+  assert.equal(checkAssetSpec({ kind: "body-part", bodyPart: "head", triangles: 4000 }).clean, true);
+  assert.equal(checkAssetSpec({ kind: "body-part", bodyPart: "arm", triangles: 1248 }).clean, true);
+  assert.equal(first({ kind: "body-part", bodyPart: "arm", triangles: 1249 }).code, "triangle-budget-exceeded");
+  assert.equal(first({ kind: "body-part", bodyPart: "torso", triangles: 1751 }).code, "triangle-budget-exceeded");
+  assert.equal(first({ kind: "body-part", triangles: 900 }).code, "missing-body-part");
+
+  const poses = ["LeftEyeClosed", "RightEyeClosed", "EyesLookDown", "JawDrop", "Pucker", "LeftLipCornerPuller", "RightLipCornerPuller", "ChinRaiser", "ChinRaiserUpperLip", "LeftCheekRaiser", "RightCheekRaiser", "LeftInnerBrowRaiser", "RightInnerBrowRaiser", "LeftLipCornerDown", "RightLipCornerDown", "LeftLowerLipDepressor", "RightLowerLipDepressor"];
+  assert.equal(checkAssetSpec({ kind: "body-part", bodyPart: "head", facsPoses: poses }).clean, true);
+  const missing = first({ kind: "body-part", bodyPart: "head", facsPoses: poses.slice(1) });
+  assert.deepEqual([missing.code, missing.severity], ["missing-facs-pose", "Blocker"]);
+  assert.match(missing.message, /LeftEyeClosed/);
+  assert.equal(first({ facsPoses: "JawDrop" }).code, "invalid-value");
+});
+
+test("mesh data fields catch extra materials, UV sets, bone influences, and DirectX normals", () => {
+  const first = (spec) => checkAssetSpec({ kind: "prop", ...spec }).findings[0];
+  assert.equal(checkAssetSpec({ kind: "prop", materialCount: 1, uvSetCount: 1, bonesPerVertex: 4, normalMapConvention: "OpenGL", alphaMode: "TintMask" }).clean, true);
+  assert.equal(first({ materialCount: 2 }).code, "multiple-materials");
+  assert.equal(first({ uvSetCount: 2 }).code, "multiple-uv-sets");
+  assert.deepEqual([first({ bonesPerVertex: 5 }).code, first({ bonesPerVertex: 5 }).severity], ["too-many-bone-influences", "Blocker"]);
+  assert.equal(first({ normalMapConvention: "DirectX" }).code, "directx-normal-map");
+  assert.equal(first({ alphaMode: "Cutout" }).code, "invalid-value");
+});
+
+test("collision, cage, and URI inputs reject strings that only look valid", () => {
+  const codes = (spec) => checkAssetSpec(spec).findings.map((f) => f.code);
+  assert.deepEqual(codes({ kind: "layered-clothing", innerCage: "false", outerCage: true }), ["invalid-value"]);
+  assert.ok(codes({ kind: "layered-clothing", innerCage: true, outerCage: false }).includes("missing-clothing-cage"));
+  assert.deepEqual(codes({ collisionFidelity: "scalable" }), ["removed-collision-fidelity"]);
+  assert.deepEqual(codes({ collisionFidelity: "Banana" }), ["invalid-value"]);
+  assert.deepEqual(codes({ collisionFidelity: "PreciseConvexDecomposition", dynamic: "false" }), ["invalid-value"]);
+  assert.deepEqual(codes({ collisionFidelity: "PreciseConvexDecomposition", dynamic: false }), []);
+  assert.deepEqual(codes({ assetIds: "rbxassetid://1" }), ["invalid-value"]);
+  assert.deepEqual(codes({ assetIds: ["http://example.com/a.png"] }), ["invalid-asset-uri"]);
+  assert.deepEqual(codes({ scaleUnit: 5 }), ["invalid-value"]);
+  assert.deepEqual(codes({ triangles: 12.5 }), ["invalid-triangle-count"]);
+  assert.deepEqual(codes({}), ["nothing-to-check"]);
 });
