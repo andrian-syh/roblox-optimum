@@ -32,7 +32,7 @@ Available single packs: `roblox-optimum-core`, `roblox-optimum-engineering`, `ro
 claude plugin list
 ```
 
-Expected output lists `roblox-optimum@roblox-optimum` at `2.1.0` with status `enabled`. Invoke any skill as `/roblox-optimum:eng-luau`, `/roblox-optimum:ugc-3d`, or `/roblox-optimum:data-analytics`.
+Expected output lists `roblox-optimum@roblox-optimum` at the current release with status `enabled`. Invoke any skill as `/roblox-optimum:eng-luau`, `/roblox-optimum:ugc-3d`, or `/roblox-optimum:data-analytics`.
 
 ### Update
 
@@ -84,7 +84,7 @@ agy plugin install https://github.com/andrian-syh/roblox-optimum
 agy plugin list --json
 ```
 
-Expected output shows `roblox-optimum` (`2.1.0`, `enabled`) with 14 skills, `scout` (`flash`) and `auditor` (`pro`) read-only subagents, glob-scoped `rules/roblox-luau.md`, `hooks.json`, and MCP server `ro` (`check_luau` eager). Calling `get_standards` renders `ui://roblox-optimum/inspector.html` (with the interactive Quick Check tab) in App 2.0 `aux_pane` and sidebar `global` view, and plain text on CLI and IDE surfaces.
+Expected output shows `roblox-optimum` at the current release (`enabled`) with 14 skills, `scout` (`flash`) and `auditor` (`pro`) read-only subagents, glob-scoped `rules/roblox-luau.md`, `hooks.json`, and MCP server `ro` (`check_luau` eager). Calling `get_standards` renders `ui://roblox-optimum/inspector.html` (with the interactive Quick Check tab) in App 2.0 `aux_pane` and sidebar `global` view, and plain text on CLI and IDE surfaces.
 
 ### Update
 

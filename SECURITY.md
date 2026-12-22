@@ -8,7 +8,7 @@ This document describes current repository behavior. Published npm or marketplac
 | :--- | :--- | :--- |
 | `roblox-optimum` CLI, `roblox-mcp`, `roblox-studio-mcp-antigravity`, `scripts/opencode-plugin.mjs` | `2.1.x` | Yes |
 | Role packs and harness adapters (`core` through `growth-pm`) | `2.1.x` | Yes |
-| `1.x` releases and loose-file installer builds | `< 2.0.0` | No. Upgrade to `2.0.x`. |
+| `1.x` releases and loose-file installer builds | `< 2.0.0` | No. Upgrade to the supported line above. |
 
 Target response policy for private security reports:
 
