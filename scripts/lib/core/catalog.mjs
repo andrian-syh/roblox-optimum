@@ -495,7 +495,7 @@ const BUILTIN_DEPRECATED = [
     [String.raw`${S("PhysicsService")}:CollisionGroupContainsPart\s*\(`, "PhysicsService:CollisionGroupContainsPart()", "a comparison with BasePart.CollisionGroup", "currency/engine-physics-world.md"],
     [String.raw`${S("MarketplaceService")}:GetProductInfo\s*\(`, "MarketplaceService:GetProductInfo()", "MarketplaceService:GetProductInfoAsync(), wrapped in pcall", "currency/cloud-data-publishing.md"],
     [String.raw`${S("MarketplaceService")}:PlayerOwnsAsset\s*\(`, "MarketplaceService:PlayerOwnsAsset()", "MarketplaceService:PlayerOwnsAssetAsync(), wrapped in pcall", "currency/cloud-data-publishing.md"],
-    [String.raw`${S("MarketplaceService")}:PlayerOwnsBundle\s*\(`, "MarketplaceService:PlayerOwnsBundle()", "MarketplaceService:PlayerOwnsBundleAsync(), wrapped in pcall", "currency/cloud-data-publishing.md"],
+    [String.raw`${S("MarketplaceService")}:PlayerOwnsBundle\s*\(`, "MarketplaceService:PlayerOwnsBundle()", "MarketplaceService:PlayerOwnsBundleAsync() on the server, wrapped in pcall", "currency/cloud-data-publishing.md"],
     [String.raw`:(?:GetHumanoidDescriptionFrom(?:UserId|OutfitId)|CreateHumanoidModelFrom(?:UserId|Description))\s*\(`, "Players:GetHumanoidDescriptionFrom*() / CreateHumanoidModelFrom*()", "the same method with the Async suffix, wrapped in pcall", "currency/engine-physics-world.md"],
     [String.raw`${S("Players")}:(?:playerFromCharacter|getPlayers|players)\s*\(`, "Players:playerFromCharacter() / getPlayers() / players()", "Players:GetPlayerFromCharacter() or Players:GetPlayers()", "currency/luau-runtime-task.md"],
     [String.raw`:LoadCharacterBlocking\s*\(`, "Player:LoadCharacterBlocking()", "Player:LoadCharacterAsync()", "currency/engine-physics-world.md"],

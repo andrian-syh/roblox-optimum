@@ -1,6 +1,6 @@
 # API currency: cloud, data, and publishing
 
-Snapshot: 10 December 2026. Engine dump 750, Creator Hub docs, OpenAPI `openapi.json` (935 paths), and Studio 745 probes.
+Snapshot: 10 December 2026. Engine dump 750, Creator Hub docs, OpenAPI `openapi.json`, and Studio 745 probes. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs.
 
 ## Settled [GA] cloud and data features
 
@@ -10,6 +10,9 @@ Snapshot: 10 December 2026. Engine dump 750, Creator Hub docs, OpenAPI `openapi.
 
 | Area | Status | Notes |
 | :--- | :--- | :--- |
+| `GetProductInfoAsync` `ProductId` | Changes 21 January 2027 | No longer set for `Enum.InfoType.Asset` (the default) or `GamePass`; use the id you passed in. Developer products are unaffected ([DevForum](https://devforum.roblox.com/t/5027794)). |
+| `PlayerOwnsBundleAsync` from the client | Changes 15 January 2027 | A check on another player respects inventory privacy and can fail with HTTP 403; check on the server and wrap it in `pcall` ([DevForum](https://devforum.roblox.com/t/5034023)). |
+| Pre-roll ads and `Player.Presence` | Rolling out 15 December 2026 | Mobile players in free games may watch an ad before joining; games that need join changes get ads from 15 February 2027. Start rounds, matching, and tutorials only once `Player.Presence` is `Connected` ([DevForum](https://devforum.roblox.com/t/5032249)). |
 | Pass free trials (`GetPassOwnershipAsync`) | **[GA]** 2 December 2026 | Returns `Owned`, `Active`, `StartTime`/`EndTime`. `PromptGamePassPurchaseFinished` fires on trial start; no event on end. |
 | `DataModel.ServerRegion` | **[GA]** 19 November 2026 | Server-only uppercase IATA code (`IAD`, `SYD`), empty on clients. Replaces IP geolocation via `HttpService`. |
 | `TeleportOptions.ReservedServerId`, `.VipServerId` | **[GA]** | v740 (28 October 2026). GUID string via `HttpService:GenerateGUID(false)` or stored `game.PrivateServerId`. Set at most one; handle `TeleportInitFailed`. |
@@ -20,15 +23,14 @@ Snapshot: 10 December 2026. Engine dump 750, Creator Hub docs, OpenAPI `openapi.
 | `Transaction Refunded` webhook | Live 23 September 2026 | Refunds and chargebacks (not subscriptions). |
 | Cross-game ban lists (`BanAsync` `BanListIds`) | Launch 29 January 2027 | [DevForum](https://devforum.roblox.com/t/4984348). No per-game override. |
 | 16+ Content May Vary and Playtest/Early Testers | Announced 12 October 2026 | [DevForum](https://devforum.roblox.com/t/4930524). One confirmation question reaches 16+ as Content May Vary when nothing is age-restricted; publish states Playtest and Public; up to 10 early testers. |
-| Kids and Select audience tiers and IARC Australia | Global 16 June 2026; AU 26 January 2027 | New games start 16+ until 100 unique plays by highly engaged age-checked users within 60 days, evaluated hourly in Creator Hub > Publish Settings > Manage Audience (lowered from 250 on 19 November 2026). Expedited review fee: one-time, refundable, 50,000 Robux per game (docs win over older staff figure of 100,000). |
+| Kids and Select audience tiers and IARC Australia | Global 16 June 2026; AU 2 February 2027 | New games start 16+ until 100 unique plays by highly engaged age-checked users within 60 days, evaluated hourly in Creator Hub > Publish Settings > Manage Audience (lowered from 250 on 19 November 2026). Expedited review fee: one-time, refundable, 50,000 Robux per game. |
 | Paid random items | Clarified 26 May 2026 | Per-item odds before purchase; numeric disclosure of luck boosts and pity. |
 | Advertising Integrations Viewability API | Effective 1 March 2027 (moved from 1 January 2027) | Revenue share requires Viewability Tracking API and 5-business-day registration. |
-| Search ads | Documented 8 November 2026 | Visits campaigns, up to 10 exact-match keywords per ad set, second-price auction weighted by query relevance, 13+ and all regions. |
-| DevEx rates | Rechecked 10 December 2026 | 0.0038 USD per Earned Robux (since 5 September 2025); 0.0054 for eligible developer products, passes, subscriptions, and private servers bought by U.S. players age-verified 18+. |
+| Ads Manager placement | Rechecked 22 December 2026 | Campaigns show automatically on Home and in search results; keyword targeting is no longer documented. Goals: All plays, Only longer plays (Beta), Earnings, and Roblox Kids and Select. |
+| DevEx rates | Rechecked 10 December 2026 | 0.0038 USD per Earned Robux (since 5 September 2025); 0.0054 for eligible developer products, passes, subscriptions, and private servers bought by U.S. players age-verified 18+, and Paid Access bought in Robux since 21 September 2026 (staff post; the docs list omits it). `Player:PromptAgeCheck()` asks for an age check. |
 | Promotional Text | Beta for all creators (3 November 2026) | Creator Hub, Game details ([DevForum](https://devforum.roblox.com/t/4973915)). |
 | Game Issues & Appeals | Live (2 November 2026) | Creations > Game > Safety; shared IP alone triggers no action ([DevForum](https://devforum.roblox.com/t/4972565)). |
 | Roblox Plus private servers | Since 24 September 2026 | Grants one free private server per game, not unlimited ([DevForum](https://devforum.roblox.com/t/4739922)). |
-| Retention benchmark | Third-party summary (Aug 2025 to Jul 2026) | Games > 1M MAU: median D1 10.3%, D7 1.6%, D30 0.5%; top 1% D1 22.2%. |
 | `PlayerDataService` records | Removed v748 | Do not write `Player:GetData`, `PlayerDataRecord`, `GetRecordAsync`. |
 
 ## Studio MCP and Open Cloud tooling snapshot
@@ -36,7 +38,7 @@ Snapshot: 10 December 2026. Engine dump 750, Creator Hub docs, OpenAPI `openapi.
 Official built-in Studio MCP server (`create.roblox.com/docs/studio/mcp`). Some live tools are missing from that list, so the connected tool schemas decide what exists. Headless Studio (Early Access, 18 December 2026, [DevForum](https://devforum.roblox.com/t/5038555)) runs StudioMCP with `--headless` and no window, one place per process, on the `ZHeadlessDaemon` channel at build `0.752.400.7521754` or later. Every call carries `studio_id` since 19 August 2026; `list_roblox_studios` returns `universeId`, and `get_best_practices`, `list_plugin_guis`, `capture_plugin_gui` are live but undocumented. Connected tool schemas always override this snapshot.
 
 - **Probed in Studio 745:** each `execute_luau` call creates its own undo recording (`ChangeHistoryService:Undo()` reverts it); in Play, runtime `LocalScript`s added under `StarterPlayerScripts` do not run, while those under `PlayerGui` do.
-- **`open_cloud_invoke` and MCP Permissions:** Safe, Balanced (default), Full access, Custom across 9 sections (5 high-impact); grants are per game and per person for external clients only; Studio-managed token holds only scopes enabled for the current game; `openapi.json` has 935 paths with `x-roblox-scopes` and `x-roblox-stability`. Legacy APIs such as badges are grantable since 3 December 2026; `universe-datastores.control:*`, `universe-datastores.objects:create`, and analytics alerts remain non-grantable. DataStore and MemoryStore operations route through `execute_luau` with Enable Studio Access to API Services; Connect to the internet gates `HttpService`; uploads are permanent. Private-experience probe (3 November 2026): denials, upload folders, silent messaging publish, and `open_cloud_invoke` DataStore refusal matched docs; `Edit` DataModel refused `DataStoreService` (verify with Studio API access on).
+- **`open_cloud_invoke` and MCP Permissions:** Safe, Balanced (default), Full access, Custom across 9 sections (5 high-impact); grants are per game and per person for external clients only; Studio-managed token holds only scopes enabled for the current game; `openapi.json` carries `x-roblox-scopes` and `x-roblox-stability` per operation. Legacy APIs such as badges are grantable since 3 December 2026; `universe-datastores.control:*`, `universe-datastores.objects:create`, and analytics alerts remain non-grantable. DataStore and MemoryStore operations route through `execute_luau` with Enable Studio Access to API Services; Connect to the internet gates `HttpService`; uploads are permanent. Private-experience probe (3 November 2026): denials, upload folders, silent messaging publish, and `open_cloud_invoke` DataStore refusal matched docs; `Edit` DataModel refused `DataStoreService` (verify with Studio API access on).
 
 ## Deprecated cloud, data, and social APIs
 

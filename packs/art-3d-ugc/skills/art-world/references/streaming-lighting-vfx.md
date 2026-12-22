@@ -36,7 +36,7 @@ Avoid placing dozens of NPCs or props inside one giant container `Model`, which 
 | Effect type | Limit or behavior | Performance rule |
 | :--- | :--- | :--- |
 | `ParticleEmitter` | Max 400 particles/sec desktop, **100/sec mobile**; max `Lifetime` 20s | Large rain/snow areas need a grid of emitters; avoid mutating emitter properties every frame |
-| Flipbook particles | `2x2`, `4x4`, `8x8` layouts, max 30 FPS | Low-memory mobile devices auto-disable flipbooks; ensure base alpha silhouette remains readable |
+| Flipbook particles | `2x2`, `4x4`, `8x8`, or `Custom` (`FlipbookSizeX`, `FlipbookSizeY`) layouts, max 30 FPS | Low-memory mobile devices auto-disable flipbooks; ensure base alpha silhouette remains readable |
 | Fill-rate & blending | Screen pixel coverage drives GPU cost | Minimize stacked transparent particles; use `LightEmission = 1` for additive glow in dark scenes |
 | `Beam` and `Trail` | Quality scales with user Graphics Quality | Always verify look at both lowest and highest Editor Quality Level in Studio |
 | `Highlight` | **255 concurrent instances** client-wide | Excess `Highlight` instances are silently ignored; pool or scope highlights to active targets |

@@ -1,6 +1,6 @@
 # API currency: engine, physics, and world
 
-Snapshot: 10 December 2026. Engine and API dump 750 (Studio `0.750.0.7502041` in the `MaximumADHD/Roblox-Client-Tracker` mirror's `version.txt`); release notes 746 and weekly notes through 2 November 2026; Studio probes on build 745.
+Snapshot: 10 December 2026. Engine and API dump 750 (Studio `0.750.0.7502041` in the `MaximumADHD/Roblox-Client-Tracker` mirror's `version.txt`); release notes 746 and weekly notes through 2 November 2026; Studio probes on build 745. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs.
 
 ## Which source settles what
 
@@ -64,7 +64,7 @@ The documentation site lags the engine, so a member missing from a reference pag
 
 ## Settled [GA] engine features
 
-`Instance:QueryDescendants()`; `EditableMesh` and `EditableImage` (parallel-safe, no ID or 13+ requirement); Character Controller Library (`ControllerManager`, `AvatarAbilities`, `StarterPlayer.LuaCharacterController`; `Humanoid` is not deprecated); Animation Graphs; Extended Services; `SceneAnalysisService`; Studio Performance Simulator (graphics quality and memory only, not CPU or GPU speed); streaming (`ModelStreamingMode`, `RequestStreamAroundAsync`, `ModelStreamingBehavior`, `StreamingIntegrityMode`, `StreamOutBehavior`); `Workspace:ApplyRecommendedStreamingSettings()` (plugin); `Workspace.PhysicsSteppingMethod` (`Default` is `Adaptive`); `ImprovedPhysicsReplication`; `RunService:BindToAnimation()`/`BindToAnimationParallel()`; `WorldRoot` collision groups (`CollisionGroupSetCollidable`, not `SetCollisionGroupsCollidable`); `EnableSLIMAvatars`, `FrustumStreaming` (`Default` behaves like `Disabled`); Studio Script Sync, `InstanceFileSyncService` (`PluginSecurity`), Rojo `syncback`; Studio saves `MeshContent`, `TextureContent`, `ImageContent` (Rojo 7.7.1+; legacy names keep working, never a finding).
+`Instance:QueryDescendants()`; custom terrain materials (up to 62; scripts create them with `Terrain:SetMaterialSlot()` and paint them in any place, while editing them in Studio needs Expanded Terrain on `Workspace`); `EditableMesh` and `EditableImage` (parallel-safe, no ID or 13+ requirement); Character Controller Library (`ControllerManager`, `AvatarAbilities`, `StarterPlayer.LuaCharacterController`; `Humanoid` is not deprecated); Animation Graphs; Extended Services; `SceneAnalysisService`; Studio Performance Simulator (graphics quality and memory only, not CPU or GPU speed); streaming (`ModelStreamingMode`, `RequestStreamAroundAsync`, `ModelStreamingBehavior`, `StreamingIntegrityMode`, `StreamOutBehavior`); `Workspace:ApplyRecommendedStreamingSettings()` (plugin); `Workspace.PhysicsSteppingMethod` (`Default` is `Adaptive`); `ImprovedPhysicsReplication`; `RunService:BindToAnimation()`/`BindToAnimationParallel()`; `WorldRoot` collision groups (`CollisionGroupSetCollidable`, not `SetCollisionGroupsCollidable`); `EnableSLIMAvatars`, `FrustumStreaming` (`Default` behaves like `Disabled`); Studio Script Sync, `InstanceFileSyncService` (`PluginSecurity`), Rojo `syncback`; Studio saves `MeshContent`, `TextureContent`, `ImageContent` (Rojo 7.7.1+; legacy names keep working, never a finding).
 
 ## Transitional engine and physics items
 
@@ -80,7 +80,7 @@ The documentation site lags the engine, so a member missing from a reference pag
 | `GeometryService:NegateAsync`/`SeparateAsync`, `Humanoid:GetCanCollideOnDeath`, `SocialService:PromptRateExperienceAsync`, `TeleportOptions.ForcePublicServer` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on them. |
 | Place settings scripts cannot write | **[GA]** | Studio only: `PhysicsSteppingMethod`, `EnableSLIMAvatars`, `AuthorityMode` (readable since v746). `PluginOrOpenCloud`: `StreamingMinRadius`, `StreamingTargetRadius`, `StreamingIntegrityMode`, `StreamOutBehavior`, `PredictiveStreamingMode`, `StarterPlayer.CreateDefaultPlayerModule`, `Lighting.LightingStyle`, `PrioritizeLightingQuality`, `RenderFidelity`, `SmoothingAngle`, `CollisionFidelity`, `FluidFidelity`, `Model.LevelOfDetail`, `FallHeightEnabled`, `FallenPartsDestroyHeight`. `StreamingEnabled` and `LuauTypeCheckMode` say `None` but stay place settings. |
 
-Undocumented or unconfirmed engine items (nothing to write yet): `ViewportCamera` (v734; Studio upgrades a `Camera` pasted under a `ViewportFrame`), `AudioWindSynthesizer` (v734), `UIBlur` (v742), terrain water flow (v735), `Stats:GetMemoryUsageMb*Filtered` (v742), Acoustic Occlusion and Reverb. `ScriptDebuggerService` is **[Beta]** (programmatic breakpoints).
+Undocumented or unconfirmed engine items (nothing to write yet): `ViewportCamera` (v734; Studio upgrades a `Camera` pasted under a `ViewportFrame`), `AudioWindSynthesizer` (v734), terrain water flow (v735), `Stats:GetMemoryUsageMb*Filtered` (v742), Acoustic Occlusion and Reverb. `ScriptDebuggerService` is **[Beta]** (programmatic breakpoints).
 
 ## Deprecated and removed world APIs
 

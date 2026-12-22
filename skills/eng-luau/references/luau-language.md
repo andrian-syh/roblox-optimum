@@ -62,9 +62,10 @@ Reached **[GA] general release** ([DevForum announcement](https://devforum.roblo
 
 - **Generalized iteration:** `for k, v in t do`: no `pairs`/`ipairs` needed. (`pairs`/`ipairs` still work and are not deprecated; never flag either style, just prefer the direct form in new code.)
 - **String interpolation:** `` `Hello {player.Name}` `` over concatenation chains.
+- **Conditional bindings:** `if local x = f() then` and `while local job = table.remove(queue) do` bind one name and test it for truthiness (`const` works too).
 - `continue`, compound assignment (`+=`, `-=`, `*=`, `..=`), floor division (`//`), and `if x then a else b` expressions are standard Luau: use them where they read better.
 - **`table.freeze` constant tables.** Module-level config/constant tables should be frozen at declaration: writes then error at the mutation site instead of silently corrupting shared state. Freezing is *shallow* (nested tables need their own freeze) and checkable with `table.isfrozen`. Don't freeze tables that legitimately mutate.
-- **Yielding inside iterators** is supported: a custom iterator function may now yield, so generator-style iteration over paged or async sources no longer has to be rewritten as a manual loop. The yield still costs a frame like any other: do not put one inside a hot loop, and the re-validate-after-yield rule (Non-Negotiable #7) applies to every iteration that yields, not just to the loop as a whole.
+- **Yielding inside iterators** is supported: a custom iterator function may now yield, so generator-style iteration over paged or async sources no longer has to be rewritten as a manual loop. Metamethods, including `__iter`, still cannot yield. The yield still costs a frame like any other: do not put one inside a hot loop, and the re-validate-after-yield rule (Non-Negotiable #7) applies to every iteration that yields, not just to the loop as a whole.
 
 ### `const` bindings
 
@@ -123,7 +124,6 @@ Confirmed available per [currency/luau-runtime-task.md](currency/luau-runtime-ta
 
 - **Immediately invoked lambdas are now inlined**: the `(function() ... end)()` idiom no longer carries a call-overhead penalty, so use it freely where it improves scoping.
 - **Refinements survive loops**: a narrowed type stays narrowed across loop iterations, removing a common source of spurious "possibly nil" errors.
-- Improved inference for function arguments passed as table literals, and a `math.round` fix for negative zero.
 - **Generic function bodies are checked strictly now, and this breaks code that used to pass.** Analysis was previously too permissive inside the body of a generic function, so a body could use a generic parameter in ways the signature never promised. The canonical case:
 
   ```lua
@@ -136,5 +136,5 @@ Confirmed available per [currency/luau-runtime-task.md](currency/luau-runtime-ta
   `T` is chosen by the caller, so the body cannot assume it admits `nil`. The fix is to say what the body actually needs: `f: (T?) -> T` if `nil` is legitimate, or a non-generic signature if the function only ever handles one type. **This is a corrected false negative, not a regression:** the old behavior let unsound code through. A place that upgrades its engine can see fresh errors in untouched scripts for this reason ([false-positives.md](false-positives.md)).
 - **Deprecation warnings now fire through unions and intersections.** A deprecated member reached on a type like `A | B` or `A & B` used to pass the linter silently. Expect previously quiet scripts to start reporting real deprecations.
 
-Not applicable to Studio work, despite appearing in Luau release notes: the embedder **C API** additions (`lua_memorydump`, `lua_callhook`, and similar) and **double-precision vector** builds (a VM build-time option). Do not recommend these for a Roblox project. `require` accepts an Instance or a string path: `./` and `../` resolve from the calling script, `@self/` from the script itself, and `@game/` from the DataModel root. A `.config` ModuleScript adds custom aliases ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)). An experience opted into `PlayerScriptsUseInputActionSystem` can also `require("@rbx/PlayerModule")`.
+`require` accepts an Instance or a string path: `./` and `../` resolve from the calling script, `@self/` from the script itself, and `@game/` from the DataModel root. A `.config` ModuleScript adds custom aliases ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)). An experience opted into `PlayerScriptsUseInputActionSystem` can also `require("@rbx/PlayerModule")`.
 

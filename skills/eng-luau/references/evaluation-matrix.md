@@ -97,7 +97,7 @@ Evaluate systems against concrete, falsifiable technical indicators rather than 
 | **1** | Polling loops (`while task.wait() do`) used for state detection; table/closure allocations inside `RunService.Heartbeat` or `RenderStepped`; frame time regularly exceeds 16.67 ms. |
 | **2** | Heavy per-frame spatial queries without caching; string concatenation (`..`) inside loops; `FindFirstChild` or property indexing repeated across hot paths. |
 | **3** | Event-driven architecture replaces polling; references hoisted to VARIABLES; AI targeting and proximity scans throttled to 5 to 10 Hz with staggered execution. |
-| **4** | Zero per-frame GC allocations in hot loops; reuse of `RaycastParams`/`OverlapParams`; usage of `table.create` and `table.clear` for reusable buffers; `--!native` and `--!optimize 2` only on compute-heavy modules a profile pointed at. |
+| **4** | Zero per-frame GC allocations in hot loops; reuse of `RaycastParams`/`OverlapParams`; usage of `table.create` and `table.clear` for reusable buffers; `--!native` only on compute-heavy modules a profile pointed at. |
 | **5** | Compute-heavy algorithms offloaded to Parallel Luau via `Actor` model with structured ReadParallel/Serial phases; SIMD-optimized `vector` library usage; gameplay frame time well within low-end device ceilings. Reference: [performance.md](performance.md) & [device-performance.md](device-performance.md). |
 
 ---

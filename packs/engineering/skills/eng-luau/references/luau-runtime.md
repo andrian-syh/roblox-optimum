@@ -60,16 +60,15 @@ Directives are comments beginning with `!` on the first lines of a script, and t
 |---|---|
 | `--!strict` / `--!nonstrict` / `--!nocheck` | Type-checking mode. Opt-in only; never added on this skill's initiative ([style-rules.md](style-rules.md)) |
 | `--!native` | Native code generation for the whole script |
-| `--!optimize 0` / `1` / `2` | Bytecode optimization level: disabled, baseline, enhanced. Pair `2` with `--!native` in compute-heavy modules |
+| `--!optimize 0` / `1` / `2` | Bytecode optimization level: disabled, baseline, enhanced. Live games default to `2` and Studio testing to `1`; leave the default |
 | `--!nolint` | Suppresses lint warnings. A blunt instrument: prefer fixing the warning, and never add it to silence a real one |
 
 Studio also bolds the word after `TODO` in a comment, which makes `-- TODO fix the respawn race` findable. That is a marker, not prose commentary: the in-body comment ban still holds for delivered code ([section-layout.md](section-layout.md#in-body-comments-banned-self-documenting-code-instead)).
 
 ### `@native` and native codegen
 
-- **Native codegen can be switched off by Roblox.** Staff disabled it while fixing issues ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)), so the attributes then compile nothing. Keep them in existing code and never remove them as a fix; do not claim or benchmark a native speedup until it is restored.
+- **Native codegen can be switched off by Roblox.** Staff disabled it while fixing issues ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)), so the attributes then compile nothing. Native code runs only in server scripts and in client scripts on Android devices. Keep them in existing code and never remove them as a fix; do not claim or benchmark a native speedup until it is restored.
 - `--!native` for whole compute-heavy ModuleScripts, per [performance.md](performance.md#cpu): don't scatter it; it costs memory.
-- `--!optimize 2` instructs the compiler to apply maximum bytecode optimizations (inlining, constant folding, register allocation). Pair `--!native` with `--!optimize 2` in modules dedicated to heavy mathematical simulation, custom pathfinding, or batch raycast calculations.
 - The `@native` **function attribute** compiles just one function natively, finer-grained than the whole-script directive; prefer it when a single hot function qualifies. Because it is not recursive, a hot closure defined *inside* an `@native` function is not itself native; hoist it or annotate it separately.
 - **Where it pays:** functions called repeatedly, doing math over tables and `buffer`s. Top-level code that runs once gains nothing, and a script dominated by engine API calls gains little.
 - **Where it compiles badly:** `getfenv`/`setfenv` (banned here anyway), unannotated parameters, and built-ins handed non-numeric arguments. **Annotate argument types**, `Vector3` especially, or the compiler guesses and pays for the check.

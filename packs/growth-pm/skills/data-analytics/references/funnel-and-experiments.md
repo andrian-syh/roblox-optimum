@@ -31,6 +31,8 @@ Use Open Cloud (`universe.analytics:read` API key scope; Tier `R` read call unde
 
 ## Experiments and ConfigService readouts
 
+Experiment results break down by player segment (age bracket, gender, new or returning, spender status), each with its own lift and significance; custom metrics have no segments yet.
+
 - **Design constraints:** max `2` variants + `1` control (`3` balanced variants for matchmaking, 1 matchmaking experiment at a time); duration `14` to `60` days; schedule/allocation locks once started; never assign two active experiments to one config key.
 - **Enrollment discipline:** players enter an experiment the instant `GetValue()` runs on a `ConfigService:GetConfigForPlayerAsync(player)` snapshot (`GetConfigAsync()` does NOT enroll). Call `GetValue()` right before the feature boundary so unreached players do not dilute statistical power.
 - **Validity checks:**

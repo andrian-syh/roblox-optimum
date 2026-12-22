@@ -31,6 +31,11 @@ Corrected Open Cloud tiers, checker reference pointers, and Luau and engine fact
 - Corrected the announcement date of the 16+ Content May Vary path and dropped the Studio MCP tool counts.
 - Updated Studio MCP guidance: agents read and request permissions with `get_permissions` and `request_permission_change`, `Edit` changes made during a playtest persist, and publishing on request needs confirmation and `universe:publish`.
 - Updated Team Test and Network Simulator guidance and added headless Studio (Early Access).
+- Recorded the 2027 platform changes: `GetProductInfoAsync` drops `ProductId` for assets and passes (21 January), client bundle ownership checks respect inventory privacy (15 January), IARC ratings in Australia (2 February), and pre-roll ads with `Player.Presence` (15 February).
+- Recorded `if local` and `while local` as a modern idiom, `SerializationService:SerializeValue`, the documented `buffer` vector functions, custom terrain materials, `UIBlur` as Studio Beta, and the native codegen ETA and platforms.
+- Replaced Search Ads keyword guidance, which Roblox no longer documents, with the current Ads Manager goals and placement, and added scheduled notifications and experiment segments.
+- Advised always passing a frequency to `BindToSimulation`, whose documented default is now 60 Hz.
+- Removed advice to add `--!optimize 2`, which live games already use by default, and dropped notes that gave no action: embedder C APIs, compiler trivia, an unsourced retention benchmark, and an outdated fee figure.
 
 ## [2.1.0] - 2026-12-19
 
