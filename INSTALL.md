@@ -3,14 +3,16 @@
 ## Prerequisites
 
 - **Node.js 22 or later** on `PATH` (`node --version`).
-- **Claude Code 2.1.295 or later**, for the Claude Code plugin (`claude --version`). Version 2.1.323 and later refuse to load the plugin on an older client.
-- **Git**, optional, only needed for local Git pre-commit hooks.
 - **Roblox Studio**, optional, only needed when connecting an agent to Studio through Studio MCP.
 
 <details>
-<summary><strong>Claude Code</strong> (CLI, Desktop, VS Code extension, and JetBrains plugin)</summary>
+<summary><strong>Claude Code</strong></summary>
+
+Works in the Claude Code CLI, Desktop, the VS Code extension, and the JetBrains plugin.
 
 ### Install
+
+The plugin needs Claude Code 2.1.295 or later (`claude --version`). From 2.1.323, Claude Code declines to load a plugin that needs a newer client.
 
 Add the marketplace once, then install the unified bundle (all six role packs, 14 skills, both subagents, hooks, and MCP server):
 
@@ -60,12 +62,14 @@ To pause without removing files, run `claude plugin disable roblox-optimum`.
   - `lintMode` (`standard` default, `hazards-only`, or `off`) for post-write Luau lint; Open Cloud `PreToolUse` safety checks always stay active.
   - `offlineMode` (`false` default, or `true`) to disable background GitHub API dump sync.
 - `.lsp.json` integrates `luau-lsp` (`restartOnCrash: false`, `maxRestarts: 0`) when installed on `PATH`.
-- **Desktop note:** Claude Desktop offers plugins in local and SSH sessions, each with its own plugin cache; install in each environment where you edit Roblox files. WSL sessions in Desktop have no plugins, so run the `claude` CLI inside WSL instead.
+- **Desktop note:** Claude Desktop supports plugins in local and SSH sessions, and each keeps its own plugin cache, so install in every environment where you edit Roblox files. Desktop WSL sessions do not load plugins; run the `claude` CLI inside WSL instead.
 
 </details>
 
 <details>
-<summary><strong>Google Antigravity</strong> (App 2.0, CLI <code>agy</code>, Panel/ACP extensions, and IDE)</summary>
+<summary><strong>Google Antigravity</strong></summary>
+
+Works in Antigravity App 2.0, the `agy` CLI, Panel and ACP extensions, and the IDE.
 
 ### Install
 
@@ -76,8 +80,8 @@ agy plugin install https://github.com/andrian-syh/roblox-optimum
 ```
 
 - **Workspace-only team install (Antigravity App and IDE):** clone this repository into `.agents/plugins/roblox-optimum` inside your project.
-- **Antigravity CLI (`agy`) and ACP IDE extensions:** use `/plugin`, `/mcp`, and `/agents` in CLI sessions. `scout` and `auditor` are subagents (`mainAgent: false`): the main agent delegates to them, and they read files only, with no shell, edit, or MCP tools. ACP clients (`agy acp` for VS Code, JetBrains IDEs, Android Studio, Zed, and Xcode) automatically load global (`~/.gemini/config/plugins/`) and workspace (`.agents/plugins/`) installs with identical hooks and MCP tools.
-- **Per-project settings (`.roblox-optimum.json`):** set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` in your workspace root; Open Cloud `PreToolUse` protection always stays active (`force_ask` on every Tier W and Tier X write, even after an Always Allow grant, and `deny` on break-glass calls).
+- **Antigravity CLI (`agy`) and ACP IDE extensions:** use `/plugin`, `/mcp`, and `/agents` in CLI sessions. `scout` and `auditor` are subagents (`mainAgent: false`) that the main agent delegates to. They can read and search files but have no shell, edit, or MCP tools. ACP clients (`agy acp` for VS Code, JetBrains IDEs, Android Studio, Zed, and Xcode) automatically load global (`~/.gemini/config/plugins/`) and workspace (`.agents/plugins/`) installs with identical hooks and MCP tools.
+- **Per-project settings (`.roblox-optimum.json`):** set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` in your workspace root; Open Cloud `PreToolUse` protection always stays active: every Tier W and Tier X write asks with `force_ask`, which an Always Allow grant cannot skip, and break-glass calls are denied.
 
 ### Verify
 
@@ -89,7 +93,7 @@ Expected output shows `roblox-optimum` at the current release (`enabled`) with 1
 
 ### Update
 
-Antigravity has no update command. Run the install command again; it replaces the installed copy. Close the Antigravity app or `agy hub` first, because the MCP servers run from the plugin folder.
+Run the install command again to update; it replaces the installed copy. Close the Antigravity app and `agy hub` first, because the MCP servers run from the plugin folder and hold its files open.
 
 ```bash
 agy plugin install https://github.com/andrian-syh/roblox-optimum
@@ -123,7 +127,9 @@ Antigravity sends a `server/discover` (`2026-07-28`) probe at startup that Roblo
 </details>
 
 <details>
-<summary><strong>OpenAI Codex</strong> (CLI, Desktop App, IDE extensions, and Cloud)</summary>
+<summary><strong>OpenAI Codex</strong></summary>
+
+Works in the Codex CLI, the Desktop App, IDE extensions, and Codex Cloud.
 
 ### Install
 
@@ -174,7 +180,9 @@ default_tools_approval_mode = "writes"
 </details>
 
 <details>
-<summary><strong>OpenCode V2</strong> (CLI, TUI, and Desktop)</summary>
+<summary><strong>OpenCode V2</strong></summary>
+
+Works in the OpenCode CLI, TUI, and Desktop.
 
 ### Install
 
@@ -188,9 +196,9 @@ You can also install directly from GitHub: `opencode plugin add 'github:andrian-
 
 ### Skills, subagents, and MCP server
 
-- **Skills:** The plugin registers all 14 skills when OpenCode starts. Open one with `@eng-luau` or the `/skills` dialog; OpenCode does not list skills in the `/` command menu. A skill you define yourself with the same ID takes precedence.
-- **Read-only subagents:** The plugin also registers `scout` and `auditor`. Their rules deny everything except `read`, `glob`, and `grep`, ask before reading `.env` files, and let `auditor` load `eng-review` and call `check_luau` and `explain_finding`. If you copied `scout.md` or `auditor.md` into `~/.config/opencode/agents/` for an earlier release, delete those copies, or they replace the registered agents.
-- **MCP server:** Add the local stdio server `ro` to `~/.config/opencode/opencode.json`, as in the generated `dist/opencode/opencode.json`: `"mcp": { "servers": { "ro": { "type": "local", "command": ["npx", "-y", "-p", "roblox-optimum", "roblox-mcp"], "codemode": false } } }`. `codemode: false` exposes `check_luau` directly to the model.
+- **Skills:** The plugin registers all 14 skills when OpenCode starts. Open one with `@eng-luau` or the `/skills` dialog; skills do not appear in the `/` command menu. If you define a skill with the same ID, yours is used.
+- **Read-only subagents:** The plugin also registers `scout` and `auditor`. Both may only `read`, `glob`, and `grep`, and they ask before reading `.env` files. `auditor` can also load `eng-review` and call `check_luau` and `explain_finding`. Delete any `scout.md` or `auditor.md` copied into `~/.config/opencode/agents/` for an earlier release; a copy there takes the place of the registered agent.
+- **MCP server:** Add the local stdio server `ro` to `~/.config/opencode/opencode.json` (the same block as the generated `dist/opencode/opencode.json`): `"mcp": { "servers": { "ro": { "type": "local", "command": ["npx", "-y", "-p", "roblox-optimum", "roblox-mcp"], "codemode": false } } }`. `codemode: false` exposes `check_luau` directly to the model.
 - **Desktop inspector (`mcp_apps`):** Enable the `mcp_apps` flag in OpenCode Desktop to render `ui://roblox-optimum/inspector.html` when calling `get_standards`; TUI and CLI sessions receive text and structured JSON output.
 - **LSP note:** OpenCode V2 removed runtime LSP execution and ignores `lsp` config blocks at runtime. Post-write `execute.after` hooks and the `check_luau` MCP tool provide deterministic Luau diagnostics instead.
 - **Per-project settings (`.roblox-optimum.json`):** Set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` at the workspace root. `execute.before` blocks irreversible Tier X, break-glass `deny`, and internal errors fail-closed by throwing `Error`; `permission.evaluate` upgrades allowed Tier W calls carrying Open Cloud metadata to `ask`.
@@ -206,7 +214,9 @@ Expected output lists `roblox-optimum` loaded from `scripts/opencode-plugin.mjs`
 </details>
 
 <details>
-<summary><strong>Cline, Cursor, Windsurf, Gemini CLI, and Zed</strong> (Tier-2 portable)</summary>
+<summary><strong>Cline, Cursor, Windsurf, Gemini CLI, and Zed</strong></summary>
+
+These Tier-2 hosts load the portable files rather than a dedicated plugin.
 
 ### Install
 
@@ -241,7 +251,9 @@ npx skills remove andrian-syh/roblox-optimum -g
 </details>
 
 <details>
-<summary><strong>CLI static checker only</strong> (no AI harness required)</summary>
+<summary><strong>CLI static checker only</strong></summary>
+
+Needs no AI harness.
 
 ### Install or run directly
 
@@ -273,7 +285,7 @@ npx roblox-optimum sync
 
 ## Git pre-commit hook and CI
 
-Run staged Luau validation before commits in `.git/hooks/pre-commit`:
+With Git installed, run staged Luau validation before commits in `.git/hooks/pre-commit`:
 
 ```bash
 #!/bin/sh

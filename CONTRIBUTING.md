@@ -32,7 +32,7 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 Contributions must preserve every repository safety boundary:
 
 - Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
-- Keep both subagents (`scout` and `auditor`) strictly read-only with least-privilege tool allowlists (`commandExecutionPolicy: sandbox` and `inheritMcp: true` in Antigravity; `mode: subagent` with `edit`/`shell` denied in OpenCode V2).
+- Keep both subagents (`scout` and `auditor`) read-only on every host: no shell, edit, or inherited MCP tools in Antigravity, and a ruleset that starts with a blanket deny in OpenCode V2.
 - Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
 - Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
 

@@ -4,7 +4,7 @@ description: "Produces 2D UI sprites, 9-slice frames, badges, pass icons, Figma/
 license: MIT
 compatibility: "Figma, Canva, Roblox Studio 9-Slice Editor, Open Cloud Assets API"
 metadata:
-  version: "2.1.1"
+  version: "2.1.2"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob"
 ---

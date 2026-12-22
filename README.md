@@ -115,7 +115,7 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 ```
 
 <details>
-<summary><strong>Other ways in</strong>: single role packs, Tier-2 portable hosts, Studio MCP bridge, update, and uninstall</summary>
+<summary><strong>Other ways in</strong></summary>
 
 - Install the unified `roblox-optimum` bundle for all 14 skills, 2 read-only subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
 - Portable Tier-2 hosts (Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.

@@ -6,15 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Fixed
+## [2.1.2] - 2026-12-22
 
-- The `auditor` agent now preloads `eng-review` when installed from the engineering pack.
-- The Open Cloud guard hook blocks the call when the check crashes or times out.
-- INSTALL.md no longer says Claude Desktop offers plugins in WSL sessions.
+Fixed Claude Code pack installs and OpenCode skills, and made the OpenCode and Antigravity subagents read-only.
 
 ### Changed
 
-- The Claude Code plugin and pack entries declare `engines["claude-code"]` `>=2.1.295`.
+- Declared `engines["claude-code"]` `>=2.1.295` in the Claude Code plugin and every pack entry.
+- Registered the OpenCode `scout` and `auditor` subagents from the plugin, so their files no longer need copying.
+- Let the OpenCode `auditor` call `check_luau` and `explain_finding`.
+- Read `.roblox-optimum.json` from `CLAUDE_PROJECT_DIR` in `classify_open_cloud_call` when Claude Code sets it.
+- Dropped the `instructions` and `skills` paths from `dist/opencode/opencode.json`; they resolved from the project.
+- Stopped generating the `dist/antigravity/.agents/` discovery presets, which nothing read.
+
+### Fixed
+
+- Preloaded `eng-review` into the `auditor` agent when it is installed from the engineering pack.
+- Blocked an Open Cloud call in Claude Code when the guard hook crashes or times out.
+- Registered the 14 skills in OpenCode, which does not scan plugin packages for them.
+- Limited the OpenCode `scout` and `auditor` to reads, and asked before they read `.env` files.
+- Removed `run_command` and inherited MCP servers from the Antigravity `scout` and `auditor`.
+- Asked before every Antigravity Open Cloud write with `force_ask`, which an Always Allow grant cannot skip.
+- Corrected INSTALL.md: Claude Desktop has no plugins in WSL sessions, and Antigravity updates by reinstalling.
 
 ## [2.1.1] - 2026-12-22
 
@@ -944,7 +957,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/andrian-syh/roblox-optimum/compare/v1.22.0...v2.0.0
