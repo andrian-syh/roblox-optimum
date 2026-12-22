@@ -6,6 +6,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-22
+
+Expanded the 2D, UI, and 3D art skills with recipes, and stopped the asset and UI validators from misreading input.
+
+### Added
+
+- Added UI visual language, engine-drawn chrome, typography and text, responsive layout, and input references.
+- Added screen recipes for HUDs, shops, gacha with policy-compliant odds, anti-scam trades, RPG, and system screens.
+- Added a UI motion kit, a virtualized inventory grid, and an edge-case matrix with a UI checking order.
+- Added icon and thumbnail guidance, split from the sprite and atlas reference.
+- Added 3D style recipes (low-poly, smooth, studs, semi-realistic, toon, neon, voxel) for any asset type.
+- Added references for modeling and materials, avatar bodies and dynamic heads, terrain and foliage, and lighting.
+- Added map metrics, genre layouts, and CSG guidance to the building reference.
+- Added `check_asset_spec` fields for materials, UV sets, bone influences, normal maps, alpha mode, and Marketplace use.
+- Added the `body-part` asset kind with per-part triangle caps and a check for the 17 dynamic head FACS poses.
+- Added `check_ui_spec` checks for `ScreenInsets`, inactive text, text size, world UI distance, and Reduce Motion.
+
+### Changed
+
+- Set the mobile touch floor in `check_ui_spec` to 44 px (48 preferred), with the WCAG spacing exception below 24.
+- Made `check_ui_spec` gamepad focus and `TextScaled` findings advisory, since no standard backs them as errors.
+- Raised the `check_asset_spec` prop cap to the 20,000-triangle engine limit, with 10,000 as an advisory target.
+- Made textures above 1024 px advisory, and blocked only Marketplace avatar textures above 2048 px.
+- Replaced `GetLastInputType` guidance with `UserInputService.PreferredInput`, including `MicroGamepad`.
+- Marked `UIGradient` types and per-corner `UICorner` as released, and `HapticEffect` as the haptics API.
+- Fixed the Blender FBX export function to embed textures, write tangents, and bake animation only on request.
+
+### Fixed
+
+- Rejected string booleans, unknown platforms, out-of-range contrast, and lone colors in `check_ui_spec`.
+- Rejected string booleans such as "false" for cages and `dynamic` in `check_asset_spec`.
+- Rejected unknown `collisionFidelity` values and matched `Scalable` in any letter case.
+- Reported specs with nothing to check in both validators, and accepted only `rbxassetid://` references.
+- Fixed overlapping `countUp` calls on one label ending on a stale number.
+- Stopped the UI read-back from reporting scrolled list rows as off screen.
+- Corrected the large-text WCAG criterion, the disabled-text contrast source, and rigid accessory attachments.
+- Removed unsourced UI image size advice and the claim that `check_asset_spec` reads `.project.json`.
+
 ## [2.1.2] - 2026-12-22
 
 Fixed Claude Code pack installs and OpenCode skills, and made the OpenCode and Antigravity subagents read-only.
@@ -957,7 +995,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.0.0...v2.1.0

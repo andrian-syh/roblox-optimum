@@ -4,7 +4,7 @@ description: "Produces Roblox 3D assets in any style (low-poly, smooth stylized,
 license: MIT
 compatibility: "Blender 3.x/4.x (blender-mcp, bpy), Substance 3D Painter, Roblox Studio 3D Importer, Avatar Setup"
 metadata:
-  version: "2.1.2"
+  version: "2.1.3"
   pack: "art-3d-ugc"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---

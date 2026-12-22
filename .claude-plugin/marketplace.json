@@ -34,7 +34,7 @@
     },
     {
       "name": "roblox-optimum-core",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/core",
       "description": "Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
       "author": {
@@ -96,7 +96,7 @@
     },
     {
       "name": "roblox-optimum-art-3d-ugc",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/art-3d-ugc",
       "description": "Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, and spatial audio.",
       "author": {
@@ -129,7 +129,7 @@
     },
     {
       "name": "roblox-optimum-design-economy",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/design-economy",
       "description": "Core loops, retention pacing, sink and faucet economy math, regional pricing, and PolicyService compliance.",
       "author": {
@@ -158,7 +158,7 @@
     },
     {
       "name": "roblox-optimum-engineering",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/engineering",
       "description": "Luau standards, security and leak code review, state-ownership debugging, and read-only architecture auditor.",
       "author": {
@@ -207,7 +207,7 @@
     },
     {
       "name": "roblox-optimum-growth-pm",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/growth-pm",
       "description": "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
       "author": {
@@ -236,7 +236,7 @@
     },
     {
       "name": "roblox-optimum-ui-2d",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "source": "./packs/ui-2d",
       "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
       "author": {
