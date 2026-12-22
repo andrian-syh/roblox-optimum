@@ -25,6 +25,10 @@ Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, a
 
 ### Changed
 
+- Read Claude Code marketplace entries and agent lists from each `pack.json`, so a new pack or agent is never left out.
+- Read each subagent's cost tier from its own `effort` and `maxTurns`, and refused an agent that declares neither.
+- Required an adapter's `hook` facet to match its `handleHook`.
+- Recognized Open Cloud calls in every host payload shape, including wrapped and string arguments.
 - Made `--check` exit 2 for a file it cannot read or a flag it does not know, and accepted `--format=<name>`.
 - Loaded the synced API overlay at the CLI, MCP server, and OpenCode entry points instead of on import.
 - Updated Studio MCP guidance for the permission tools, `Edit` changes during a playtest, and publishing.

@@ -5,6 +5,7 @@
 
 import { join } from "node:path";
 
+import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 
@@ -20,14 +21,10 @@ function antigravityStep(text) {
  */
 export function transformAgent(rawText) {
   const { fields, body } = parseFrontmatter(rawText);
-  const cleanedBody = body
-    .replaceAll("${CLAUDE_PLUGIN_ROOT}/", "")
-    .replaceAll("roblox-optimum:code-review", "eng-review")
-    .replaceAll("roblox-optimum:eng-review", "eng-review")
-    .trimStart();
+  const cleanedBody = cleanAgentBody(body).trimStart();
 
   const name = String(fields.name ?? "agent");
-  const model = name === "scout" ? "flash" : "pro";
+  const model = agentTier(fields).fast ? "flash" : "pro";
 
   const header = [
     "---",

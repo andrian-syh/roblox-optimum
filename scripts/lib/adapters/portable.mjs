@@ -3,22 +3,10 @@
  * `mcp.json` manifests with zero host-specific keys or hook scripts.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
-import { CODEX_OPENAI_EXTENSION } from "./codex.mjs";
+import { CODEX_OPENAI_EXTENSION, collectSkillFiles } from "./shared/manifest.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
-
-function collectSkillFiles(dir, out = [], base = dir) {
-  if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir).sort()) {
-    if (name === "evals") continue;
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) collectSkillFiles(full, out, base);
-    else out.push({ rel: relative(base, full), content: readFileSync(full, "utf8") });
-  }
-  return out;
-}
 
 function compileArtifacts(catalog) {
   const pluginJson = {

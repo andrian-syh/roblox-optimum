@@ -11,7 +11,8 @@ import { pathToFileURL } from "node:url";
 
 import { buildPacks } from "./build-packs.mjs";
 import { ADAPTER_IDS, getAdapter } from "./lib/adapters/registry.mjs";
-import { loadOverlayOnce, overlayPath, SKIP_REASON } from "./lib/core/catalog.mjs";
+import { SKIP_REASON } from "./lib/core/catalog.mjs";
+import { loadOverlayOnce, overlayPath } from "./lib/core/overlay.mjs";
 import { syncCurrency } from "./lib/core/currency-sync.mjs";
 import { runHook, targetsFromPayload } from "./lib/core/hooks-handler.mjs";
 import { HOME_PAGE, PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";

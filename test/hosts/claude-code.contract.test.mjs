@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import claudeAdapter from "../../scripts/lib/adapters/claude-code.mjs";
-import { cacheDir, overlayPath } from "../../scripts/lib/core/catalog.mjs";
+import { cacheDir, overlayPath } from "../../scripts/lib/core/overlay.mjs";
 import { readLiveCurrencyResource, triggerBackgroundSyncIfStale, writeAtomic } from "../../scripts/lib/core/currency-sync.mjs";
 import { runHook } from "../../scripts/lib/core/hooks-handler.mjs";
 import { PACKAGE_ROOT, pluginDataDir } from "../../scripts/lib/core/project.mjs";

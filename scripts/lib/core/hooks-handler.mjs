@@ -8,7 +8,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } fr
 import { isAbsolute, join, resolve } from "node:path";
 
 import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
-import { CLI_SCRIPT, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
+import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
+
+export { guardStdoutPipe };
 import { formatReport } from "./report.mjs";
 import { checkFile, inspect, inspectHazardsOnly } from "../validators/luau.mjs";
 import { decide } from "../validators/open-cloud.mjs";
@@ -94,19 +96,24 @@ export function blocksCall(reply) {
 }
 
 /**
+ * Returns the called tool's name and arguments for every host shape, looking through an
+ * Antigravity `call_mcp_tool` wrapper and arguments sent as a JSON string.
+ */
+export function unwrapToolCall(payload) {
+  const toolName = String(payload?.tool_name ?? payload?.toolCall?.name ?? "");
+  const args = parseArgsObject(payload?.tool_input ?? payload?.toolCall?.args ?? payload?.toolArgs);
+  if (toolName === "call_mcp_tool" && args?.ToolName) {
+    return { name: String(args.ToolName), args: parseArgsObject(args.Arguments) ?? {} };
+  }
+  if (args?.Arguments && typeof args.Arguments === "object") return { name: toolName, args: args.Arguments };
+  return { name: toolName, args };
+}
+
+/**
  * Extracts Studio MCP source from multi_edit or execute_luau payloads when present.
  */
 export function studioSourceFromPayload(payload) {
-  const toolName = String(payload?.tool_name ?? payload?.toolCall?.name ?? "");
-  let effectiveName = toolName;
-  let args = parseArgsObject(payload?.tool_input ?? payload?.toolCall?.args ?? payload?.toolArgs);
-
-  if (toolName === "call_mcp_tool" && args?.ToolName) {
-    effectiveName = String(args.ToolName);
-    args = parseArgsObject(args.Arguments) ?? {};
-  } else if (args?.Arguments && typeof args.Arguments === "object") {
-    args = args.Arguments;
-  }
+  const { name: effectiveName, args } = unwrapToolCall(payload);
 
   const isMultiEdit = /(?:^|__|_)(?:multi_edit)$/.test(effectiveName);
   const isExecuteLuau = /(?:^|__|_)(?:execute_luau)$/.test(effectiveName);
@@ -131,17 +138,9 @@ export function studioSourceFromPayload(payload) {
  * Extracts Open Cloud arguments and matching state from Claude or Antigravity hook payloads.
  */
 export function openCloudInputFromPayload(payload) {
-  const toolName = String(payload?.tool_name ?? payload?.toolCall?.name ?? "");
-  if (toolName === "call_mcp_tool") {
-    if (payload?.toolCall?.args?.ToolName !== "open_cloud_invoke") return { matched: false, input: null };
-    return { matched: true, input: parseArgsObject(payload.toolCall.args.Arguments) };
-  }
-  if (/open_cloud_invoke$/.test(toolName)) {
-    const raw = payload?.toolCall?.args?.Arguments ?? payload?.toolCall?.args ?? payload?.tool_input ?? payload?.input;
-    return { matched: true, input: parseArgsObject(raw) };
-  }
-  if (payload?.toolCall !== undefined) return { matched: false, input: null };
-  if (toolName !== "") return { matched: false, input: null };
+  const { name, args } = unwrapToolCall(payload);
+  if (/open_cloud_invoke$/.test(name)) return { matched: true, input: args ?? parseArgsObject(payload?.input) };
+  if (name !== "" || payload?.toolCall !== undefined) return { matched: false, input: null };
   return { matched: true, input: parseArgsObject(payload?.tool_input) };
 }
 
@@ -317,17 +316,6 @@ export function evaluateWritePayload(payload) {
   }
 
   return { checkedPaths, reports };
-}
-
-/**
- * Installs a broken-pipe guard on stdout so EPIPE never crashes a hook process.
- */
-export function guardStdoutPipe() {
-  if (process.stdout.__roEpipeGuarded) return;
-  process.stdout.__roEpipeGuarded = true;
-  process.stdout.on("error", (err) => {
-    if (err?.code === "EPIPE") process.exit(0);
-  });
 }
 
 /**

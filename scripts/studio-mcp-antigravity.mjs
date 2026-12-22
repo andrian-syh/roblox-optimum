@@ -11,7 +11,7 @@ import { readdirSync, statSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { ranAsScript } from "./lib/core/project.mjs";
+import { guardStdoutPipe, ranAsScript } from "./lib/core/project.mjs";
 import { decide } from "./lib/validators/open-cloud.mjs";
 
 /** The method Antigravity probes with, which no MCP server implements. */
@@ -100,9 +100,7 @@ export function interception(line) {
  * interleave. Exits with the server's status, or 1 when there is no server to start.
  */
 function run() {
-  process.stdout.on("error", (err) => {
-    if (err?.code === "EPIPE") process.exit(0);
-  });
+  guardStdoutPipe();
   const exe = findStudioMcp();
   if (exe === null) {
     process.stderr.write(

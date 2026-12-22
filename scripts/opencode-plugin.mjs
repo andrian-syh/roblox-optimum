@@ -4,7 +4,7 @@
  */
 
 import { applyOpenCodeResult } from "./lib/adapters/opencode.mjs";
-import { loadOverlayOnce } from "./lib/core/catalog.mjs";
+import { loadOverlayOnce } from "./lib/core/overlay.mjs";
 import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
 import {
   COMPACT_POINTER,

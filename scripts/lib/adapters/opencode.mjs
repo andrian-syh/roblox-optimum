@@ -5,6 +5,7 @@
 
 import { join } from "node:path";
 
+import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 
 /**
@@ -14,12 +15,8 @@ export function transformAgentToOpenCode(rawText) {
   const { fields, body } = parseFrontmatter(rawText);
   const name = String(fields.name ?? "agent");
   const description = String(fields.description ?? "");
-  const steps = name === "scout" ? 15 : 30;
-  const cleanedBody = body
-    .replaceAll("${CLAUDE_PLUGIN_ROOT}/", "")
-    .replaceAll("roblox-optimum:code-review", "eng-review")
-    .replaceAll("roblox-optimum:eng-review", "eng-review")
-    .trimStart();
+  const steps = agentTier(fields).maxTurns;
+  const cleanedBody = cleanAgentBody(body).trimStart();
 
   const header = [
     "---",

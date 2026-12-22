@@ -126,7 +126,7 @@ function driftedSkills(version, root = ROOT) {
  */
 export function pinned(root = ROOT) {
   return walk(root)
-    .filter((full) => !/(?:CHANGELOG\.md|check-versions\.mjs|audit\.mjs)$/i.test(full))
+    .filter((full) => !/(?:CHANGELOG\.md|check-versions\.mjs|audit\.mjs|[\\/]audit[\\/][^\\/]+\.mjs)$/i.test(full))
     .filter((full) => !/[\\/]test[\\/]/.test(full))
     .filter((full) => {
       try {

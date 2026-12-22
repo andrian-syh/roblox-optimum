@@ -24,7 +24,8 @@ import { syncRules } from "../scripts/sync-rules.mjs";
 import antigravityAdapter, { transformAgent } from "../scripts/lib/adapters/antigravity.mjs";
 import claudeAdapter from "../scripts/lib/adapters/claude-code.mjs";
 import { ADAPTERS, ADAPTER_IDS, getAdapter } from "../scripts/lib/adapters/registry.mjs";
-import { applyOverlay, DEPRECATED, EXPLANATIONS } from "../scripts/lib/core/catalog.mjs";
+import { DEPRECATED, EXPLANATIONS } from "../scripts/lib/core/catalog.mjs";
+import { applyOverlay } from "../scripts/lib/core/overlay.mjs";
 import {
   attemptedRecently,
   extractUnambiguousDeprecations,

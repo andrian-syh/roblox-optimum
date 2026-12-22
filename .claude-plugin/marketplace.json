@@ -89,6 +89,62 @@
       }
     },
     {
+      "name": "roblox-optimum-art-3d-ugc",
+      "version": "2.1.1",
+      "source": "./packs/art-3d-ugc",
+      "description": "Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, and spatial audio.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox 3D UGC accessories, layered clothing, and world art",
+        "signals": {
+          "cli": [
+            "blender"
+          ],
+          "filesRead": [
+            "*.fbx",
+            "*.gltf",
+            "*.glb"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
+    },
+    {
+      "name": "roblox-optimum-design-economy",
+      "version": "2.1.1",
+      "source": "./packs/design-economy",
+      "description": "Core loops, retention pacing, sink and faucet economy math, regional pricing, and PolicyService compliance.",
+      "author": {
+        "name": "andrian-syh",
+        "url": "https://github.com/andrian-syh"
+      },
+      "homepage": "https://github.com/andrian-syh/roblox-optimum",
+      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
+      "license": "MIT",
+      "category": "productivity",
+      "relevance": {
+        "topic": "Roblox game loops, economy math, and monetization policy",
+        "signals": {
+          "filesRead": [
+            "*.luau",
+            "*.project.json"
+          ]
+        }
+      },
+      "dependencies": [
+        "roblox-optimum-core"
+      ]
+    },
+    {
       "name": "roblox-optimum-engineering",
       "version": "2.1.1",
       "source": "./packs/engineering",
@@ -135,10 +191,10 @@
       }
     },
     {
-      "name": "roblox-optimum-art-3d-ugc",
+      "name": "roblox-optimum-growth-pm",
       "version": "2.1.1",
-      "source": "./packs/art-3d-ugc",
-      "description": "Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, and spatial audio.",
+      "source": "./packs/growth-pm",
+      "description": "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
       "author": {
         "name": "andrian-syh",
         "url": "https://github.com/andrian-syh"
@@ -148,15 +204,11 @@
       "license": "MIT",
       "category": "productivity",
       "relevance": {
-        "topic": "Roblox 3D UGC accessories, layered clothing, and world art",
+        "topic": "Roblox publishing, discovery analytics, and milestone production",
         "signals": {
-          "cli": [
-            "blender"
-          ],
           "filesRead": [
-            "*.fbx",
-            "*.gltf",
-            "*.glb"
+            "*.project.json",
+            "*.md"
           ]
         }
       },
@@ -184,58 +236,6 @@
             "*.luau",
             "*.svg",
             "*.png"
-          ]
-        }
-      },
-      "dependencies": [
-        "roblox-optimum-core"
-      ]
-    },
-    {
-      "name": "roblox-optimum-design-economy",
-      "version": "2.1.1",
-      "source": "./packs/design-economy",
-      "description": "Core loops, retention pacing, sink and faucet economy math, regional pricing, and PolicyService compliance.",
-      "author": {
-        "name": "andrian-syh",
-        "url": "https://github.com/andrian-syh"
-      },
-      "homepage": "https://github.com/andrian-syh/roblox-optimum",
-      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
-      "license": "MIT",
-      "category": "productivity",
-      "relevance": {
-        "topic": "Roblox game loops, economy math, and monetization policy",
-        "signals": {
-          "filesRead": [
-            "*.luau",
-            "*.project.json"
-          ]
-        }
-      },
-      "dependencies": [
-        "roblox-optimum-core"
-      ]
-    },
-    {
-      "name": "roblox-optimum-growth-pm",
-      "version": "2.1.1",
-      "source": "./packs/growth-pm",
-      "description": "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
-      "author": {
-        "name": "andrian-syh",
-        "url": "https://github.com/andrian-syh"
-      },
-      "homepage": "https://github.com/andrian-syh/roblox-optimum",
-      "repository": "https://github.com/andrian-syh/roblox-optimum.git",
-      "license": "MIT",
-      "category": "productivity",
-      "relevance": {
-        "topic": "Roblox publishing, discovery analytics, and milestone production",
-        "signals": {
-          "filesRead": [
-            "*.project.json",
-            "*.md"
           ]
         }
       },

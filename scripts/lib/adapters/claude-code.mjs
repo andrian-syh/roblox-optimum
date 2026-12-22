@@ -3,15 +3,10 @@
  * `.lsp.json`, and `hooks/hooks.json`, and formats structured JSON hook replies.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
-
-const AUTHOR = {
-  name: "andrian-syh",
-  url: "https://github.com/andrian-syh",
-};
+import { AUTHOR, collectSkillFiles } from "./shared/manifest.mjs";
 
 const USER_CONFIG = {
   supervision: {
@@ -38,97 +33,36 @@ const USER_CONFIG = {
   },
 };
 
-const ALL_PACK_SPECS = [
-  {
-    pack: "core",
-    name: "roblox-optimum-core",
-    description: "Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
-    relevance: {
-      topic: "Roblox Studio MCP, sync toolchains, and Open Cloud",
-      signals: {
-        cli: ["rojo", "argon", "azul"],
-        filesRead: ["*.project.json", "sourcemap.json"],
-      },
-    },
-    dependencies: [],
-  },
-  {
-    pack: "engineering",
-    name: "roblox-optimum-engineering",
-    description: "Luau standards, security and leak code review, state-ownership debugging, and read-only architecture auditor.",
-    relevance: {
-      topic: "Roblox Luau engineering, security review, and debugging",
-      signals: {
-        cli: ["luau-lsp", "selene", "stylua", "wally"],
-        filesRead: ["*.luau", "*.lua", "wally.toml"],
-      },
-    },
-    dependencies: ["roblox-optimum-core"],
-  },
-  {
-    pack: "art-3d-ugc",
-    name: "roblox-optimum-art-3d-ugc",
-    description: "Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, and spatial audio.",
-    relevance: {
-      topic: "Roblox 3D UGC accessories, layered clothing, and world art",
-      signals: {
-        cli: ["blender"],
-        filesRead: ["*.fbx", "*.gltf", "*.glb"],
-      },
-    },
-    dependencies: ["roblox-optimum-core"],
-  },
-  {
-    pack: "ui-2d",
-    name: "roblox-optimum-ui-2d",
-    description: "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
-    relevance: {
-      topic: "Roblox 2D UI systems, accessibility, and HUD icons",
-      signals: {
-        filesRead: ["*.luau", "*.svg", "*.png"],
-      },
-    },
-    dependencies: ["roblox-optimum-core"],
-  },
-  {
-    pack: "design-economy",
-    name: "roblox-optimum-design-economy",
-    description: "Core loops, retention pacing, sink and faucet economy math, regional pricing, and PolicyService compliance.",
-    relevance: {
-      topic: "Roblox game loops, economy math, and monetization policy",
-      signals: {
-        filesRead: ["*.luau", "*.project.json"],
-      },
-    },
-    dependencies: ["roblox-optimum-core"],
-  },
-  {
-    pack: "growth-pm",
-    name: "roblox-optimum-growth-pm",
-    description: "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
-    relevance: {
-      topic: "Roblox publishing, discovery analytics, and milestone production",
-      signals: {
-        filesRead: ["*.project.json", "*.md"],
-      },
-    },
-    dependencies: ["roblox-optimum-core"],
-  },
-];
+/**
+ * Lists the packs that publish a marketplace entry, packs without dependencies first, so the
+ * marketplace follows pack.json instead of a list kept here by hand.
+ */
+function marketplacePacks(catalog) {
+  return (catalog?.packs ?? [])
+    .filter((pack) => pack.meta?.marketplace)
+    .sort((a, b) => (a.meta.marketplace.dependencies?.length ?? 0) - (b.meta.marketplace.dependencies?.length ?? 0) || a.name.localeCompare(b.name));
+}
 
-function collectPackFiles(dir, out = [], base = dir) {
-  if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir).sort()) {
-    if (name === "evals") continue;
-    const full = join(dir, name);
-    if (statSync(full).isDirectory()) collectPackFiles(full, out, base);
-    else out.push({ rel: relative(base, full), content: readFileSync(full, "utf8") });
-  }
-  return out;
+/**
+ * Builds the fields a pack's marketplace entry and its dist plugin share, from its pack.json.
+ */
+function packPluginFields(pack) {
+  const spec = pack.meta.marketplace;
+  const fields = {
+    name: `roblox-optimum-${pack.name}`,
+    version: VERSION,
+    description: spec.description,
+    author: AUTHOR,
+    homepage: HOME_PAGE,
+    repository: `${HOME_PAGE}.git`,
+    license: "MIT",
+  };
+  const options = (spec.userConfig ?? []).filter((key) => key in USER_CONFIG);
+  const userConfig = options.length > 0 ? Object.fromEntries(options.map((key) => [key, USER_CONFIG[key]])) : undefined;
+  return { fields, spec, userConfig };
 }
 
 function compileArtifacts(catalog) {
-  const packMap = new Map((catalog?.packs ?? []).map((p) => [p.name, p]));
   const artifacts = [];
 
   const pluginJson = {
@@ -142,7 +76,7 @@ function compileArtifacts(catalog) {
     repository: `${HOME_PAGE}.git`,
     license: "MIT",
     keywords: ["roblox", "luau", "best-practices", "code-review", "game-development", "mcp"],
-    agents: ["./packs/core/agents/scout.md", "./packs/engineering/agents/auditor.md"],
+    agents: (catalog?.agents ?? []).map((agent) => `./packs/${agent.pack}/agents/${agent.fileName}`),
     network: {
       hosts: ["raw.githubusercontent.com", "api.github.com"],
     },
@@ -167,22 +101,22 @@ function compileArtifacts(catalog) {
           },
         },
       },
-      ...ALL_PACK_SPECS.map((spec) => {
+      ...marketplacePacks(catalog).map((pack) => {
+        const { fields, spec, userConfig } = packPluginFields(pack);
         const entry = {
-          name: spec.name,
-          version: VERSION,
-          source: `./packs/${spec.pack}`,
-          description: spec.description,
-          author: AUTHOR,
-          homepage: HOME_PAGE,
-          repository: `${HOME_PAGE}.git`,
-          license: "MIT",
+          name: fields.name,
+          version: fields.version,
+          source: `./packs/${pack.name}`,
+          description: fields.description,
+          author: fields.author,
+          homepage: fields.homepage,
+          repository: fields.repository,
+          license: fields.license,
           category: "productivity",
           relevance: spec.relevance,
           dependencies: spec.dependencies,
         };
-        if (spec.pack === "core") entry.userConfig = USER_CONFIG;
-        else if (spec.pack === "engineering") entry.userConfig = { supervision: USER_CONFIG.supervision };
+        if (userConfig) entry.userConfig = userConfig;
         return entry;
       }),
     ],
@@ -321,33 +255,22 @@ function compileArtifacts(catalog) {
     { path: join("hooks", "hooks.json"), content: `${JSON.stringify(hooksJson, null, 2)}\n` },
   );
 
-  for (const spec of ALL_PACK_SPECS) {
-    const pack = packMap.get(spec.pack);
-    if (!pack) continue;
-    const packOut = join("dist", "claude-code", spec.pack);
-    const packPlugin = {
-      name: spec.name,
-      version: VERSION,
-      description: spec.description,
-      author: AUTHOR,
-      homepage: HOME_PAGE,
-      repository: `${HOME_PAGE}.git`,
-      license: "MIT",
-      dependencies: spec.dependencies,
-    };
-    if (spec.pack === "core") packPlugin.userConfig = USER_CONFIG;
-    else if (spec.pack === "engineering") packPlugin.userConfig = { supervision: USER_CONFIG.supervision };
+  for (const pack of marketplacePacks(catalog)) {
+    const { fields, spec, userConfig } = packPluginFields(pack);
+    const packOut = join("dist", "claude-code", pack.name);
+    const packPlugin = { ...fields, dependencies: spec.dependencies };
+    if (userConfig) packPlugin.userConfig = userConfig;
     artifacts.push({
       path: join(packOut, ".claude-plugin", "plugin.json"),
       content: `${JSON.stringify(packPlugin, null, 2)}\n`,
     });
     for (const skill of pack.skills) {
-      for (const file of collectPackFiles(skill.dir)) {
+      for (const file of collectSkillFiles(skill.dir)) {
         artifacts.push({ path: join(packOut, "skills", skill.name, file.rel), content: file.content });
       }
     }
     for (const agent of pack.agents) {
-      const packAgent = agent.raw.replaceAll("roblox-optimum:eng-review", `${spec.name}:eng-review`);
+      const packAgent = agent.raw.replaceAll("roblox-optimum:eng-review", `${fields.name}:eng-review`);
       artifacts.push({ path: join(packOut, "agents", agent.fileName), content: packAgent });
     }
   }

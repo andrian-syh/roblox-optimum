@@ -47,3 +47,16 @@ test("execute_luau reads its code field and is never a fragment", () => {
   assert.equal(studio.source, "print(1)");
   assert.equal(studio.fragment, false);
 });
+
+test("Open Cloud calls are found in every host shape, including wrapped and string arguments", async () => {
+  const { openCloudInputFromPayload } = await import("../scripts/lib/core/hooks-handler.mjs");
+  const call = { method: "DELETE", endpoint: "/cloud/v2/universes/1" };
+  const shapes = [
+    { tool_name: "mcp__Roblox_Studio__open_cloud_invoke", tool_input: call },
+    { tool_name: "call_mcp_tool", tool_input: { ToolName: "open_cloud_invoke", Arguments: call } },
+    { toolCall: { name: "call_mcp_tool", args: JSON.stringify({ ToolName: "open_cloud_invoke", Arguments: JSON.stringify(call) }) } },
+  ];
+  for (const payload of shapes) assert.deepEqual(openCloudInputFromPayload(payload), { matched: true, input: call }, JSON.stringify(payload));
+  assert.equal(openCloudInputFromPayload({ toolCall: { name: "call_mcp_tool", args: { ToolName: "execute_luau", Arguments: {} } } }).matched, false);
+  assert.equal(openCloudInputFromPayload({ tool_name: "Write", tool_input: {} }).matched, false);
+});

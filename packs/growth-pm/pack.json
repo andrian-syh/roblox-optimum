@@ -2,8 +2,35 @@
   "name": "growth-pm",
   "version": "2.1.1",
   "description": "Roblox store listing, age-tier compliance, Recommended for You discovery, Open Cloud analytics triage, experiments, G0-G3 stage gates, QA sign-off, and LiveOps incident runbooks.",
-  "tags": ["growth-pm", "publishing", "analytics", "production", "liveops"],
-  "skills": ["growth-publishing", "data-analytics", "pm-production"],
+  "tags": [
+    "growth-pm",
+    "publishing",
+    "analytics",
+    "production",
+    "liveops"
+  ],
+  "skills": [
+    "growth-publishing",
+    "data-analytics",
+    "pm-production"
+  ],
   "agents": [],
-  "dependencies": ["core"]
+  "dependencies": [
+    "core"
+  ],
+  "marketplace": {
+    "description": "Store listing, audience tiers, discovery signals, analytics triage, and milestone release gates.",
+    "relevance": {
+      "topic": "Roblox publishing, discovery analytics, and milestone production",
+      "signals": {
+        "filesRead": [
+          "*.project.json",
+          "*.md"
+        ]
+      }
+    },
+    "dependencies": [
+      "roblox-optimum-core"
+    ]
+  }
 }

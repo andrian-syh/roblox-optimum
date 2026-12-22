@@ -2,7 +2,39 @@
   "name": "core",
   "version": "2.1.1",
   "description": "Studio MCP safety, sync toolchains, Open Cloud tiers, multi-client verification, and read-only scout subagent.",
-  "tags": ["core", "studio-ops", "sync", "open-cloud"],
-  "skills": ["studio-ops"],
-  "agents": ["scout"]
+  "tags": [
+    "core",
+    "studio-ops",
+    "sync",
+    "open-cloud"
+  ],
+  "skills": [
+    "studio-ops"
+  ],
+  "agents": [
+    "scout"
+  ],
+  "marketplace": {
+    "description": "Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
+    "relevance": {
+      "topic": "Roblox Studio MCP, sync toolchains, and Open Cloud",
+      "signals": {
+        "cli": [
+          "rojo",
+          "argon",
+          "azul"
+        ],
+        "filesRead": [
+          "*.project.json",
+          "sourcemap.json"
+        ]
+      }
+    },
+    "dependencies": [],
+    "userConfig": [
+      "supervision",
+      "lintMode",
+      "offlineMode"
+    ]
+  }
 }

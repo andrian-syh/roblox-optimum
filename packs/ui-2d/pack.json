@@ -2,8 +2,37 @@
   "name": "ui-2d",
   "version": "2.1.1",
   "description": "Cross-platform Roblox UX ergonomics, WCAG accessibility, native StyleSheet design tokens, Fusion/React-Lua state patterns, 2D sprite atlases, 9-slice, and high-CTR thumbnails.",
-  "tags": ["ui-2d", "ui", "ux", "accessibility", "stylesheets", "art-2d"],
-  "skills": ["ui-ux-design", "ui-ux-systems", "art-2d"],
+  "tags": [
+    "ui-2d",
+    "ui",
+    "ux",
+    "accessibility",
+    "stylesheets",
+    "art-2d"
+  ],
+  "skills": [
+    "ui-ux-design",
+    "ui-ux-systems",
+    "art-2d"
+  ],
   "agents": [],
-  "dependencies": ["core"]
+  "dependencies": [
+    "core"
+  ],
+  "marketplace": {
+    "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
+    "relevance": {
+      "topic": "Roblox 2D UI systems, accessibility, and HUD icons",
+      "signals": {
+        "filesRead": [
+          "*.luau",
+          "*.svg",
+          "*.png"
+        ]
+      }
+    },
+    "dependencies": [
+      "roblox-optimum-core"
+    ]
+  }
 }

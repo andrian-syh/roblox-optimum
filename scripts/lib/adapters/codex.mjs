@@ -5,36 +5,10 @@
 
 import { join } from "node:path";
 
+import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
+import { AUTHOR, CODEX_OPENAI_EXTENSION } from "./shared/manifest.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
-
-export const CODEX_OPENAI_EXTENSION = {
-  interface: {
-    displayName: "Roblox Optimum",
-    shortDescription: "Roblox and Luau AI standards",
-    longDescription:
-      "Role-focused Roblox and Luau standards paired with deterministic validators for Luau, 3D/UGC assets, UI accessibility, and Open Cloud safety.",
-    developerName: "andrian-syh",
-    category: "Developer Tools",
-    capabilities: ["Read", "Write", "Interactive"],
-    websiteURL: HOME_PAGE,
-    composerIcon: "./assets/logo.svg",
-    logo: "./assets/logo.svg",
-    defaultPrompt: [
-      "Review my Roblox script for exploits, memory leaks, and deprecated APIs",
-      "Audit this Roblox project and score its systems",
-      "Diagnose why leaderstats reset or remotes fire twice",
-    ],
-  },
-  hooks: "./hooks/codex-hooks.json",
-  onboardingSkill: "./skills/studio-ops/SKILL.md",
-  requires_local_executor: true,
-};
-
-const AUTHOR = {
-  name: "andrian-syh",
-  url: "https://github.com/andrian-syh",
-};
 
 const NICKNAMES = {
   scout: ["Roblox Scout", "Code Locator"],
@@ -55,13 +29,9 @@ export function transformAgentToToml(rawText) {
   const { fields, body } = parseFrontmatter(rawText);
   const name = String(fields.name ?? "agent");
   const description = String(fields.description ?? "");
-  const effort = name === "scout" ? "low" : "high";
+  const { effort } = agentTier(fields);
   const nicknames = NICKNAMES[name] ?? [name];
-  const instructions = body
-    .replaceAll("${CLAUDE_PLUGIN_ROOT}/", "")
-    .replaceAll("roblox-optimum:code-review", "eng-review")
-    .replaceAll("roblox-optimum:eng-review", "eng-review")
-    .trim();
+  const instructions = cleanAgentBody(body).trim();
 
   return [
     `name = ${JSON.stringify(name)}`,

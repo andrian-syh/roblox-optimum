@@ -7,15 +7,8 @@ import { existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } fr
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 
-import {
-  applyOverlay,
-  builtinDeprecatedNames,
-  cacheDir,
-  overlayEntries,
-  overlayPath,
-  readOverlay,
-  serviceReceiverPattern,
-} from "./catalog.mjs";
+import { builtinDeprecatedNames, serviceReceiverPattern } from "./catalog.mjs";
+import { applyOverlay, cacheDir, overlayEntries, overlayPath, readOverlay } from "./overlay.mjs";
 import { readProjectConfig } from "./project.mjs";
 
 const TRACKER_BASE = "https://raw.githubusercontent.com/MaximumADHD/Roblox-Client-Tracker/roblox";

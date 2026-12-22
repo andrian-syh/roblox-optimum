@@ -6,7 +6,8 @@
 export const ADAPTER_ID = /^[a-z0-9-]+$/;
 
 /**
- * Validates that an adapter module exports an id matching its filename, name, and compile().
+ * Validates that an adapter module exports an id matching its filename, name, and compile(),
+ * and that its declared facets match what it implements.
  */
 export function validateAdapter(adapter, fileName) {
   if (!adapter || typeof adapter !== "object" || Array.isArray(adapter)) {
@@ -36,6 +37,12 @@ export function validateAdapter(adapter, fileName) {
       if (!["manifest", "hook", "subagent", "mcp"].includes(key)) {
         throw new Error(`${fileName}: unknown facet "${key}"`);
       }
+      if (typeof adapter.facets[key] !== "boolean") {
+        throw new Error(`${fileName}: facet "${key}" must be true or false`);
+      }
+    }
+    if (Boolean(adapter.facets.hook) !== (typeof adapter.handleHook === "function")) {
+      throw new Error(`${fileName}: facet "hook" must be true exactly when the adapter exports handleHook`);
     }
   }
   return adapter;

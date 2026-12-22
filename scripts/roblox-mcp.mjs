@@ -9,10 +9,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS, keyFor, loadOverlayOnce } from "./lib/core/catalog.mjs";
+import { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS, keyFor } from "./lib/core/catalog.mjs";
+import { loadOverlayOnce } from "./lib/core/overlay.mjs";
 import { readLiveCurrencyResource } from "./lib/core/currency-sync.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
-import { HOME_PAGE, PACKAGE_ROOT, ranAsScript, REFERENCE_BASE, VERSION } from "./lib/core/project.mjs";
+import { guardStdoutPipe, HOME_PAGE, PACKAGE_ROOT, ranAsScript, REFERENCE_BASE, VERSION } from "./lib/core/project.mjs";
 import {
   GET_STANDARDS_UI_META,
   INSPECTOR_MIME_TYPE,
@@ -574,9 +575,7 @@ function send(message) {
 }
 
 function serve() {
-  process.stdout.on("error", (err) => {
-    if (err?.code === "EPIPE") process.exit(0);
-  });
+  guardStdoutPipe();
   const lines = createInterface({ input: process.stdin });
 
   lines.on("line", (line) => {

@@ -101,7 +101,7 @@ test("opencode adapter is auto-discovered and emits valid V2 dist/opencode artif
   }
 
   const transformed = transformAgentToOpenCode(
-    "---\nname: scout\ndescription: Finds Luau\n---\nUse ${CLAUDE_PLUGIN_ROOT}/skills/x roblox-optimum:code-review\n",
+    "---\nname: scout\ndescription: Finds Luau\neffort: low\nmaxTurns: 15\n---\nUse ${CLAUDE_PLUGIN_ROOT}/skills/x roblox-optimum:code-review\n",
   );
   assert.ok(transformed.includes("eng-review"));
   assert.equal(transformed.includes("CLAUDE_PLUGIN_ROOT"), false);

@@ -50,6 +50,18 @@ export function readJson(file) {
 }
 
 /**
+ * Installs a broken-pipe guard on stdout so a reader that closes early (EPIPE) ends the
+ * process quietly instead of crashing it.
+ */
+export function guardStdoutPipe() {
+  if (process.stdout.__roEpipeGuarded) return;
+  process.stdout.__roEpipeGuarded = true;
+  process.stdout.on("error", (err) => {
+    if (err?.code === "EPIPE") process.exit(0);
+  });
+}
+
+/**
  * Reads optional `.roblox-optimum.json` project settings, returning `{}` when absent or invalid.
  */
 export function readProjectConfig(root) {

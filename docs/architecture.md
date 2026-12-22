@@ -16,7 +16,7 @@ Core modules never import from `scripts/lib/adapters/`. Every adapter implements
 
 ## Ports and adapters
 
-Adding native hook or manifest support for another host requires one adapter module under `scripts/lib/adapters/` and one contract test under `test/hosts/`. Each adapter uses four optional facets (`manifest`, `hook`, `subagent`, `mcp`) instead of a monolithic profile object.
+Adding native hook or manifest support for another host requires one adapter module under `scripts/lib/adapters/` and one contract test under `test/hosts/`. Each adapter declares four optional facets (`manifest`, `hook`, `subagent`, `mcp`) instead of a monolithic profile object, and the contract rejects a `hook` facet that does not match an exported `handleHook`. Code two adapters need goes in `scripts/lib/adapters/shared/`, which the registry never loads as an adapter. An adapter answers the `open-cloud-error` event with an asking or blocking verdict; any other reply falls back to asking. Pack metadata such as marketplace entries lives in each `packs/<pack>/pack.json`, never in an adapter.
 
 Hosts that support `AGENTS.md`, six-field `SKILL.md` skills, and stdio MCP servers use the `portable` adapter directly without host-specific adapter code.
 

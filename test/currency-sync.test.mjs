@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { overlayPath, readOverlay } from "../scripts/lib/core/catalog.mjs";
+import { overlayPath, readOverlay } from "../scripts/lib/core/overlay.mjs";
 import { attemptedRecently, offlineRequested, syncCurrency } from "../scripts/lib/core/currency-sync.mjs";
 
 const realFetch = globalThis.fetch;
