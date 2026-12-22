@@ -345,6 +345,15 @@ function fail(body) {
 /**
  * Executes one MCP tool call and returns `{ content, structuredContent?, isError }`.
  */
+/**
+ * The project whose `.roblox-optimum.json` lists dev universes. Claude Code passes it to stdio
+ * servers as `CLAUDE_PROJECT_DIR`; other hosts start the server in the project folder.
+ */
+function projectRoot() {
+  const dir = process.env.CLAUDE_PROJECT_DIR;
+  return typeof dir === "string" && dir.trim() !== "" ? dir : process.cwd();
+}
+
 export function runTool(name, args) {
   const given = args ?? {};
 
@@ -396,7 +405,7 @@ export function runTool(name, args) {
     }
 
     const { tier, reason } = classify(given.method, given.endpoint, given);
-    const verdict = decide(given, process.cwd());
+    const verdict = decide(given, projectRoot());
     const structuredContent = { tier, reason, decision: verdict?.decision ?? "allow" };
     return {
       ...text(verdict?.reason ?? `${given.method.toUpperCase()} ${given.endpoint} ${reason}: tier R, send it.`),

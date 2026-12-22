@@ -88,7 +88,7 @@ npm test
 npm run eval:fast
 node scripts/sync-rules.mjs --check
 node scripts/build-packs.mjs --check
-claude plugin validate .
+claude plugin validate --strict .
 agy plugin validate --json .
 ```
 

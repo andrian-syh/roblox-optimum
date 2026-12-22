@@ -4,13 +4,14 @@
  */
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { EXPLANATIONS, HAZARDS, builtinDeprecatedNames } from "../scripts/lib/core/catalog.mjs";
 import { inspect } from "../scripts/lib/validators/luau.mjs";
-import { MODERN_PROTOCOL, PACKAGE_ROOT, PROTOCOL, TOOLS, answer, handle, invariantCard, keyFor, uncovered } from "../scripts/roblox-mcp.mjs";
+import { MODERN_PROTOCOL, PACKAGE_ROOT, PROTOCOL, TOOLS, answer, handle, invariantCard, keyFor, runTool, uncovered } from "../scripts/roblox-mcp.mjs";
 
 test("roblox-mcp", async (t) => {
   const checks = [];
@@ -319,4 +320,21 @@ test("roblox-mcp", async (t) => {
   );
 
   for (const [label, passed] of checks) await t.test(label, () => assert.ok(passed));
+});
+
+test("classify_open_cloud_call reads dev universes from CLAUDE_PROJECT_DIR, then the working folder", () => {
+  const root = mkdtempSync(join(tmpdir(), "ro-mcp-"));
+  const saved = process.env.CLAUDE_PROJECT_DIR;
+  const call = () => runTool("classify_open_cloud_call", { method: "POST", endpoint: "/cloud/v2/universes/42:publishMessage" }).content[0].text;
+  try {
+    writeFileSync(join(root, ".roblox-optimum.json"), JSON.stringify({ openCloud: { devUniverses: [42] } }));
+    process.env.CLAUDE_PROJECT_DIR = root;
+    assert.match(call(), /dev universe 42/);
+    process.env.CLAUDE_PROJECT_DIR = "  ";
+    assert.match(call(), /treated as production/);
+  } finally {
+    if (saved === undefined) delete process.env.CLAUDE_PROJECT_DIR;
+    else process.env.CLAUDE_PROJECT_DIR = saved;
+    rmSync(root, { recursive: true, force: true });
+  }
 });
