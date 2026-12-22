@@ -4,13 +4,26 @@
  * `dist/`, or verifies zero drift in `--check` mode.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 
 import { ADAPTERS, getAdapter } from "./lib/adapters/registry.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";
+
+/** Directories every file of which a full build generates, so a file the build no longer makes is stale. */
+const OWNED_DIRS = ["agents", "dist"];
+
+function listFiles(dir, found = []) {
+  if (!existsSync(dir)) return found;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) listFiles(full, found);
+    else found.push(full);
+  }
+  return found;
+}
 
 /**
  * Compiles all packs for the selected adapters (or all registered adapters) and writes or checks files.
@@ -23,18 +36,22 @@ export function buildPacks({ root = PACKAGE_ROOT, outRoot = root, target = null,
   }
 
   const drifted = [];
+  const stale = [];
   const hasDist = existsSync(join(outRoot, "dist"));
+  const generated = new Set();
   let written = 0;
 
   for (const adapter of selected) {
     const artifacts = adapter.compile(catalog, outRoot);
     for (const { path: relPath, content } of artifacts) {
+      const posixPath = relPath.split("\\").join("/");
+      generated.add(posixPath);
       const full = join(outRoot, relPath);
       const normalized = content.replace(/\r\n/g, "\n");
       if (check) {
         if (!hasDist && (relPath.startsWith("dist/") || relPath.startsWith("dist\\"))) continue;
         const current = existsSync(full) ? readFileSync(full, "utf8").replace(/\r\n/g, "\n") : null;
-        if (current !== normalized) drifted.push(relPath);
+        if (current !== normalized) drifted.push(posixPath);
         continue;
       }
       mkdirSync(dirname(full), { recursive: true });
@@ -43,7 +60,18 @@ export function buildPacks({ root = PACKAGE_ROOT, outRoot = root, target = null,
     }
   }
 
-  return { drifted, written, targets: selected.map((a) => a.id) };
+  if (!target) {
+    for (const dir of OWNED_DIRS) {
+      for (const file of listFiles(join(outRoot, dir))) {
+        const rel = relative(outRoot, file).split("\\").join("/");
+        if (generated.has(rel)) continue;
+        stale.push(rel);
+        if (!check) rmSync(file);
+      }
+    }
+  }
+
+  return { drifted: check ? [...drifted, ...stale] : drifted, stale, written, targets: selected.map((a) => a.id) };
 }
 
 if (ranAsScript(import.meta.url)) {
@@ -62,7 +90,7 @@ if (ranAsScript(import.meta.url)) {
   }
 
   try {
-    const { drifted, written, targets } = buildPacks({ target: values.target ?? null, check: values.check });
+    const { drifted, stale, written, targets } = buildPacks({ target: values.target ?? null, check: values.check });
     if (values.check) {
       if (drifted.length > 0) {
         process.stderr.write(
@@ -74,7 +102,8 @@ if (ranAsScript(import.meta.url)) {
       }
       process.stdout.write(`build-packs: all artifacts current for ${targets.join(", ")}\n`);
     } else {
-      process.stdout.write(`build-packs: wrote ${written} artifact(s) for ${targets.join(", ")}\n`);
+      const removed = stale.length > 0 ? `, removed ${stale.length} stale file(s)` : "";
+      process.stdout.write(`build-packs: wrote ${written} artifact(s)${removed} for ${targets.join(", ")}\n`);
     }
   } catch (err) {
     process.stderr.write(`build-packs: ${err.message}\n`);

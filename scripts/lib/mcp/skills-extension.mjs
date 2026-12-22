@@ -98,7 +98,8 @@ export function listSkillResources(root = PACKAGE_ROOT) {
 }
 
 /**
- * Reads a `skill://roblox-optimum/<pack>/<skill>` or reference URI safely without traversal.
+ * Reads a `skill://roblox-optimum/<pack>/<skill>` URI or one of its listed reference files,
+ * refusing traversal and any file the skill does not list, such as its evals.
  */
 export function readSkillResource(root = PACKAGE_ROOT, uri = "") {
   if (typeof uri !== "string" || !uri.startsWith(SKILL_URI_PREFIX)) return null;
@@ -117,6 +118,7 @@ export function readSkillResource(root = PACKAGE_ROOT, uri = "") {
   }
 
   const rel = sub.join("/");
+  if (!entry.references.includes(rel)) return null;
   const full = resolve(entry.dir, rel);
   if (!full.startsWith(entry.dir) || !existsSync(full) || statSync(full).isDirectory()) return null;
   return { uri, mimeType: "text/markdown", text: readFileSync(full, "utf8") };

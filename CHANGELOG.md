@@ -25,6 +25,8 @@ Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, a
 
 ### Changed
 
+- Made `--check` exit 2 for a file it cannot read or a flag it does not know, and accepted `--format=<name>`.
+- Loaded the synced API overlay at the CLI, MCP server, and OpenCode entry points instead of on import.
 - Updated Studio MCP guidance for the permission tools, `Edit` changes during a playtest, and publishing.
 - Updated Team Test and Network Simulator guidance.
 - Replaced Search Ads keyword guidance with the current Ads Manager goals and placement.
@@ -32,6 +34,11 @@ Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, a
 
 ### Fixed
 
+- Reported and removed generated files a build no longer makes, and reported drift paths with forward slashes.
+- Stopped the build on a missing `packs/`, an invalid `pack.json`, a skill without `SKILL.md`, or a duplicate skill.
+- Kept `audit.mjs` running past an unreadable file, and checked dynamic `import()` of adapters from core modules.
+- Served only a skill's listed references over MCP, never its evals.
+- Gave the inspector its own CSP and ignored messages from frames other than its host.
 - Paired Luau blocks in one pass that understands if-expressions, so frozen loops and yielding callbacks are caught.
 - Lexed strings and nested templates inside string interpolation, and `\z` in templates, so they never read as code.
 - Counted a comment as a section header only when the section name is all it says.

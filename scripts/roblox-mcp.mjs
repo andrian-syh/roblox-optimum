@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS, keyFor } from "./lib/core/catalog.mjs";
+import { CONTEXT_ERRORS, DEPRECATED, EXPLANATIONS, HAZARDS, keyFor, loadOverlayOnce } from "./lib/core/catalog.mjs";
 import { readLiveCurrencyResource } from "./lib/core/currency-sync.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { HOME_PAGE, PACKAGE_ROOT, ranAsScript, REFERENCE_BASE, VERSION } from "./lib/core/project.mjs";
@@ -602,6 +602,7 @@ function serve() {
 }
 
 if (ranAsScript(import.meta.url)) {
+  loadOverlayOnce();
   if (process.argv[2] === undefined) serve();
   else {
     process.stderr.write(

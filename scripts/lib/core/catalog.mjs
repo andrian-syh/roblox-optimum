@@ -816,4 +816,14 @@ export function applyOverlay(overlay = readOverlay()) {
   return added;
 }
 
-applyOverlay();
+let overlayLoaded = false;
+
+/**
+ * Merges the cached live overlay once per process. Entry points call it, so importing the
+ * catalog never depends on the machine's cache.
+ */
+export function loadOverlayOnce() {
+  if (overlayLoaded) return 0;
+  overlayLoaded = true;
+  return applyOverlay();
+}

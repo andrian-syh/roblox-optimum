@@ -7,10 +7,11 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { buildPacks } from "./build-packs.mjs";
 import { ADAPTER_IDS, getAdapter } from "./lib/adapters/registry.mjs";
-import { overlayPath, SKIP_REASON } from "./lib/core/catalog.mjs";
+import { loadOverlayOnce, overlayPath, SKIP_REASON } from "./lib/core/catalog.mjs";
 import { syncCurrency } from "./lib/core/currency-sync.mjs";
 import { runHook, targetsFromPayload } from "./lib/core/hooks-handler.mjs";
 import { HOME_PAGE, PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";
@@ -41,7 +42,7 @@ Usage:
   roblox-optimum --selftest          Run the repository test suite from a checkout.
   roblox-optimum --help              Show this text.
 
-Exit codes: 0 clean, 1 findings (--check), 2 findings for an agent or usage error.
+Exit codes: 0 clean, 1 findings (--check), 2 findings for an agent, a usage error, or a file --check cannot read.
 Set ROBLOX_OPTIMUM=off to disable checks without uninstalling.
 
 Standards: ${HOME_PAGE}
@@ -50,9 +51,15 @@ Standards: ${HOME_PAGE}
 function runCheck(args) {
   if (process.env.ROBLOX_OPTIMUM === "off") return 0;
 
+  const inline = args.find((a) => a.startsWith("--format="));
   const at = args.indexOf("--format");
-  const format = at === -1 ? "text" : args[at + 1];
-  const paths = at === -1 ? args : args.filter((_, i) => i !== at && i !== at + 1);
+  const format = inline ? inline.slice("--format=".length) : at === -1 ? "text" : args[at + 1];
+  const paths = args.filter((a, i) => a !== inline && (at === -1 || (i !== at && i !== at + 1)));
+  const unknown = paths.find((a) => a.startsWith("--"));
+  if (unknown !== undefined) {
+    process.stderr.write(`roblox-optimum --check does not take ${unknown}.\n\n${USAGE}`);
+    return 2;
+  }
 
   if (!FORMATS.includes(format)) {
     process.stderr.write(`roblox-optimum: --format takes one of ${FORMATS.join(", ")}, not ${format ?? "nothing"}\n`);
@@ -65,10 +72,13 @@ function runCheck(args) {
 
   const results = checkBatch(paths);
   const reports = results.filter((r) => r.status === "problems");
+  const unreadable = results.filter((r) => r.status === "unreadable");
+  const exitCode = unreadable.length > 0 ? 2 : reports.length > 0 ? 1 : 0;
+  for (const r of unreadable) process.stderr.write(`roblox-optimum: cannot read ${r.path}\n`);
 
   if (format !== "text") {
     process.stdout.write(format === "json" ? formatJson(results) : formatSarif(results));
-    return reports.length > 0 ? 1 : 0;
+    return exitCode;
   }
 
   const suppressed = results.reduce((sum, r) => sum + (r.suppressed ?? 0), 0);
@@ -78,7 +88,7 @@ function runCheck(args) {
 
   if (reports.length > 0) {
     process.stderr.write(formatReport(reports));
-    return 1;
+    return exitCode;
   }
 
   if (!results.some((r) => r.status === "clean")) {
@@ -86,7 +96,7 @@ function runCheck(args) {
     process.stderr.write(`roblox-optimum checked no files.\n${why}\n`);
   }
 
-  return 0;
+  return exitCode;
 }
 
 async function runSync(args) {
@@ -132,13 +142,14 @@ function runSelftest() {
     return 2;
   }
   return (
-    spawnSync(process.execPath, ["--test", join(tests, "*.test.mjs"), join(tests, "hosts", "*.test.mjs")], {
+    spawnSync(process.execPath, ["--import", pathToFileURL(join(tests, "setup.mjs")).href, "--test", join(tests, "*.test.mjs"), join(tests, "hosts", "*.test.mjs")], {
       stdio: "inherit",
     }).status ?? 1
   );
 }
 
 if (ranAsScript(import.meta.url)) {
+  loadOverlayOnce();
   const args = process.argv.slice(2);
   const at = args.indexOf("--hook");
   const host = at === -1 ? undefined : args[at + 1];

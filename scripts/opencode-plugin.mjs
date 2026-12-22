@@ -4,6 +4,7 @@
  */
 
 import { applyOpenCodeResult } from "./lib/adapters/opencode.mjs";
+import { loadOverlayOnce } from "./lib/core/catalog.mjs";
 import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
 import {
   COMPACT_POINTER,
@@ -48,6 +49,7 @@ export function createOpenCodePlugin() {
     id: "roblox-optimum",
     async setup(ctx) {
       if (process.env.ROBLOX_OPTIMUM === "off") return;
+      loadOverlayOnce();
       const root =
         typeof ctx?.location?.directory === "string" ? ctx.location.directory : process.cwd();
 

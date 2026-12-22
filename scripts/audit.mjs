@@ -4,7 +4,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, posix, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ALLOWED_SKILL_KEYS, parseFrontmatter } from "./lib/core/pack-loader.mjs";
@@ -65,6 +65,26 @@ function readJson(file) {
   }
 }
 
+const textCache = new Map();
+
+/**
+ * Reads a text file once per run, recording an unreadable file as a problem instead of
+ * crashing the gate and losing every problem found so far.
+ */
+function readText(file) {
+  const full = isAbsolute(file) ? file : join(ROOT, file);
+  if (!textCache.has(full)) {
+    let text = "";
+    try {
+      text = readFileSync(full, "utf8");
+    } catch (err) {
+      problems.push(`${relative(ROOT, full)} could not be read: ${err.code ?? err.message}`);
+    }
+    textCache.set(full, text);
+  }
+  return textCache.get(full);
+}
+
 function walk(dir, match, found = []) {
   if (!existsSync(dir)) return found;
   for (const entry of readdirSync(dir)) {
@@ -110,7 +130,7 @@ function auditPackageAndManifests() {
   if (!existsSync(ocPluginPath)) {
     problems.push("scripts/opencode-plugin.mjs is missing");
   } else {
-    const ocSrc = readFileSync(ocPluginPath, "utf8");
+    const ocSrc = readText(ocPluginPath);
     for (const match of ocSrc.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
       const spec = match[1];
       if (!spec.startsWith("node:") && !spec.startsWith(".")) {
@@ -281,7 +301,7 @@ function auditPackageAndManifests() {
 
   const logoPath = join(ROOT, "assets", "logo.svg");
   if (existsSync(logoPath)) {
-    const svg = readFileSync(logoPath, "utf8");
+    const svg = readText(logoPath);
     const vb = /viewBox="\s*0\s+0\s+(\d+)\s+(\d+)\s*"/.exec(svg);
     if (!vb || Number(vb[1]) !== Number(vb[2]) || Number(vb[1]) < 48) {
       problems.push("assets/logo.svg must have a square viewBox of at least 48x48");
@@ -443,7 +463,7 @@ function auditPacksAndSkills() {
     for (const skillName of skillDirs) {
       skillCount++;
       const skillFile = join(skillsDir, skillName, "SKILL.md");
-      const raw = readFileSync(skillFile, "utf8");
+      const raw = readText(skillFile);
       const bytes = statSync(skillFile).size;
       const lines = raw.split(/\r?\n/).length;
       const { fields, body } = parseFrontmatter(raw);
@@ -497,7 +517,7 @@ function auditPacksAndSkills() {
       }
       const leaf = posix.basename(refPath.split(/[\\/]/).join("/"));
       const reachable = packSkillBodies.some((s) => s.includes(leaf)) ||
-        walk(join(packPath, "skills"), /\.md$/).some((other) => other !== refPath && readFileSync(other, "utf8").includes(leaf));
+        walk(join(packPath, "skills"), /\.md$/).some((other) => other !== refPath && readText(other).includes(leaf));
       if (!reachable) {
         problems.push(`${relative(ROOT, refPath)}: no skill or reference in pack ${packName} links to this file`);
       }
@@ -522,7 +542,7 @@ function anchorsOf(path, cache = new Map()) {
   const seen = new Map();
   const anchors = new Set();
   let fenced = false;
-  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
+  for (const line of readText(path).split(/\r?\n/)) {
     if (/^\s*```/.test(line)) fenced = !fenced;
     const heading = !fenced && /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
     if (!heading) continue;
@@ -549,7 +569,7 @@ function auditLinksAndDates() {
   const files = [...walk(join(ROOT, "packs"), /\.md$/), ...walk(join(ROOT, "docs"), /\.md$/), ...rootDocs];
 
   for (const path of files) {
-    const text = readFileSync(path, "utf8");
+    const text = readText(path);
     for (const m of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
       const [target, anchor] = m[1].split("#");
       if (/^(https?:|mailto:|skill:|roblox-optimum:|customization:)/.test(m[1])) continue;
@@ -568,7 +588,7 @@ function auditLinksAndDates() {
   for (const path of walk(join(ROOT, "packs"), /\.md$/)) {
     const rel = relative(ROOT, path).split("\\").join("/");
     if (rel.includes("/references/currency/")) continue;
-    const lines = readFileSync(path, "utf8").split(/\r?\n/);
+    const lines = readText(path).split(/\r?\n/);
     for (const [idx, line] of lines.entries()) {
       const year = /\b20(?:2[0-9]|3[0-9]|4[0-7])\b/.exec(line);
       if (year) problems.push(`${rel}:${idx + 1}: carries year ${year[0]} outside currency shards`);
@@ -595,14 +615,14 @@ function auditRulesAndCardSync() {
   }
 
   const ruleText = existsSync(join(ROOT, "rules", "roblox-luau.md"))
-    ? readFileSync(join(ROOT, "rules", "roblox-luau.md"), "utf8")
+    ? readText(join(ROOT, "rules", "roblox-luau.md"))
     : "";
   const ruleFm = parseFrontmatter(ruleText).fields;
   if (ruleFm.trigger !== "glob" || typeof ruleFm.globs !== "string" || !ruleFm.globs.includes("*.luau")) {
     problems.push("rules/roblox-luau.md must declare trigger: glob and comma-separated globs including *.luau");
   }
 
-  const agentsText = readFileSync(join(ROOT, "AGENTS.md"), "utf8");
+  const agentsText = readText(join(ROOT, "AGENTS.md"));
   for (const [k, line] of agentsText.split(/\r?\n/).entries()) {
     const found = /`((?:skills|scripts|agents|hooks|packs)\/[^`]*)`/.exec(line);
     if (found) problems.push(`AGENTS.md:${k + 1}: names ${found[1]}, which ships to projects without it`);
@@ -610,7 +630,7 @@ function auditRulesAndCardSync() {
 
   const card = (file) =>
     /```text\r?\n(ROBLOX LUAU SKILL - INVARIANT CARD[\s\S]*?)\r?\n```/
-      .exec(readFileSync(join(ROOT, file), "utf8"))?.[1]
+      .exec(readText(file))?.[1]
       .replace(/\r/g, "");
 
   const rootCard = card("AGENTS.md");
@@ -625,15 +645,15 @@ function auditRulesAndCardSync() {
 }
 
 function auditDependencyInversion() {
-  for (const area of ["core", "validators", "mcp"]) {
+  for (const area of ["core", "validators", "mcp", "prose"]) {
     for (const file of walk(join(ROOT, "scripts", "lib", area), /\.mjs$/)) {
-      const code = readFileSync(file, "utf8");
-      if (/from\s+["'][^"']*adapters\//.test(code)) {
-        problems.push(`${relative(ROOT, file)}: core/${area} module must not import from adapters/`);
+      const code = readText(file);
+      if (/(?:\bfrom\s+|\bimport\s*\(\s*)["'][^"']*adapters\//.test(code)) {
+        problems.push(`${relative(ROOT, file)}: a ${area} module must not import from adapters/`);
       }
     }
   }
-  notes.push("SOLID dependency inversion verified (core, validators, mcp do not import adapters)");
+  notes.push("SOLID dependency inversion verified (core, validators, mcp, prose do not import adapters)");
 }
 
 function auditProseQuality() {
@@ -655,7 +675,7 @@ function auditProseQuality() {
 
   let issueCount = 0;
   for (const file of targets) {
-    const hits = auditProse(readFileSync(file, "utf8"), relative(ROOT, file));
+    const hits = auditProse(readText(file), relative(ROOT, file));
     for (const hit of hits) {
       issueCount++;
       problems.push(`${relative(ROOT, file)}:${hit.line}: [${hit.rule}] ${hit.message}`);
@@ -665,7 +685,7 @@ function auditProseQuality() {
   for (const file of [...walk(join(ROOT, "scripts"), /\.mjs$/), ...walk(join(ROOT, "test"), /\.mjs$/)]) {
     const rel = relative(ROOT, file).split("\\").join("/");
     if (rel === "scripts/lib/prose/prose-audit.mjs" || rel === "test/prose-audit.test.mjs") continue;
-    const text = readFileSync(file, "utf8");
+    const text = readText(file);
     if (/\b(?:biji\s+kopi|aturan\s+baku)\b/i.test(text)) {
       problems.push(`${rel}: contains forbidden informal term`);
     }
@@ -701,7 +721,7 @@ function auditComments() {
   let blocks = 0;
   for (const path of [...walk(join(ROOT, "scripts"), /\.mjs$/), ...walk(join(ROOT, "test"), /\.mjs$/)]) {
     const name = relative(ROOT, path);
-    const lines = readFileSync(path, "utf8").split("\n");
+    const lines = readText(path).split("\n");
     lines.forEach((line, index) => {
       if (/^\s*\/\//.test(line) || (TRAILING.test(line) && !line.includes("-- //"))) {
         problems.push(`${name}:${index + 1}: a line comment; put it in a block above, or rename`);
@@ -721,12 +741,12 @@ function auditComments() {
  */
 function auditTagsAndForumLinks() {
   const legendFile = join(ROOT, "packs", "engineering", "skills", "eng-luau", "references", "currency", "engine-physics-world.md");
-  const legend = new Set([...readFileSync(legendFile, "utf8").matchAll(/^\| \*\*\[([^\]]+)\]\*\* \|/gm)].map((m) => m[1]));
+  const legend = new Set([...readText(legendFile).matchAll(/^\| \*\*\[([^\]]+)\]\*\* \|/gm)].map((m) => m[1]));
   if (legend.size === 0) problems.push("currency legend in engine-physics-world.md defines no maturity tags");
   let tags = 0;
   for (const path of walk(join(ROOT, "packs"), /\.md$/)) {
     const rel = relative(ROOT, path).split("\\").join("/");
-    const text = readFileSync(path, "utf8");
+    const text = readText(path);
     const local = new Set([...text.matchAll(/^Labels:.*$/gm)].flatMap((m) => [...m[0].matchAll(/\*\*\[([^\]]+)\]\*\*/g)].map((t) => t[1])));
     for (const [idx, line] of text.split(/\r?\n/).entries()) {
       for (const m of line.matchAll(/\*\*\[([A-Za-z][A-Za-z ]*)\]/g)) {
@@ -747,7 +767,7 @@ function auditTagsAndForumLinks() {
  */
 function auditChangelog() {
   const version = readJson("package.json")?.version;
-  const text = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+  const text = readText(join(ROOT, "CHANGELOG.md"));
   const start = text.indexOf(`## [${version}]`);
   if (start < 0) {
     problems.push(`CHANGELOG.md has no section for ${version}`);

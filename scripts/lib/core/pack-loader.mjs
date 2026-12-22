@@ -87,11 +87,13 @@ export function hashDirectory(dir) {
 }
 
 /**
- * Loads all packs, skills, and subagents from `packs/` into a canonical catalog.
+ * Loads all packs, skills, and subagents from `packs/` into a canonical catalog, throwing with
+ * the offending path when a pack is malformed rather than skipping it.
  */
 export function loadPacks(root = PACKAGE_ROOT) {
   const packsRoot = join(root, "packs");
-  if (!existsSync(packsRoot)) return { packs: [], skills: [], agents: [], byUri: new Map() };
+  if (!existsSync(packsRoot)) throw new Error(`no packs/ directory under ${root}`);
+  const skillOwners = new Map();
 
   const packs = [];
   const skills = [];
@@ -103,7 +105,14 @@ export function loadPacks(root = PACKAGE_ROOT) {
     if (!statSync(packDir).isDirectory()) continue;
 
     const metaPath = join(packDir, "pack.json");
-    const packMeta = existsSync(metaPath) ? readJson(metaPath) : { name: packName };
+    let packMeta = { name: packName };
+    if (existsSync(metaPath)) {
+      try {
+        packMeta = readJson(metaPath);
+      } catch (err) {
+        throw new Error(`${metaPath} is not valid JSON: ${err.message}`);
+      }
+    }
     const packSkills = [];
     const packAgents = [];
 
@@ -112,7 +121,12 @@ export function loadPacks(root = PACKAGE_ROOT) {
       for (const skillName of readdirSync(skillsDir).sort()) {
         const skillDir = join(skillsDir, skillName);
         const skillFile = join(skillDir, "SKILL.md");
-        if (!existsSync(skillFile)) continue;
+        if (!statSync(skillDir).isDirectory()) continue;
+        if (!existsSync(skillFile)) throw new Error(`${skillDir} has no SKILL.md`);
+        if (skillOwners.has(skillName)) {
+          throw new Error(`skill "${skillName}" is defined in both packs/${skillOwners.get(skillName)} and packs/${packName}`);
+        }
+        skillOwners.set(skillName, packName);
         const raw = readFileSync(skillFile, "utf8");
         const { fields, body } = parseFrontmatter(raw);
         const uri = `skill://roblox-optimum/${packName}/${skillName}`;

@@ -52,7 +52,7 @@
     "!packs/*/skills/*/evals"
   ],
   "scripts": {
-    "test": "node scripts/check-versions.mjs && node scripts/audit.mjs && node --test \"test/*.test.mjs\" \"test/hosts/*.test.mjs\"",
+    "test": "node scripts/check-versions.mjs && node scripts/audit.mjs && node --import ./test/setup.mjs --test \"test/*.test.mjs\" \"test/hosts/*.test.mjs\"",
     "eval:fast": "node evals/run.mjs --fast",
     "build": "node scripts/build-packs.mjs",
     "sync": "node scripts/sync-rules.mjs",

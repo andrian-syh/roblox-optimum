@@ -201,3 +201,19 @@ test("all 6 role packs and 14 skills expose valid MCP entries and connected skil
   });
   assert.equal(unknown.error.code, -32602);
 });
+
+test("skill resources serve listed references only, never evals or other files", async () => {
+  const { readSkillResource } = await import("../scripts/lib/mcp/skills-extension.mjs");
+  const base = "skill://roblox-optimum/core/studio-ops/";
+  assert.ok(readSkillResource(undefined, `${base}references/open-cloud.md`));
+  for (const rel of ["evals/trigger-queries.json", "references/../SKILL.md", "SKILL.md"]) {
+    assert.equal(readSkillResource(undefined, base + rel), null, rel);
+  }
+});
+
+test("the inspector declares its own CSP and only listens to its host frame", async () => {
+  const { renderInspectorHtml } = await import("../scripts/lib/mcp/inspector-app.mjs");
+  const html = renderInspectorHtml("0.0.0");
+  assert.match(html, /Content-Security-Policy" content="default-src 'none'/);
+  assert.match(html, /event\.source !== window\.parent/);
+});

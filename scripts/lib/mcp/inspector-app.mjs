@@ -41,7 +41,7 @@ function escapeHtml(text) {
 }
 
 /**
- * Generates the single-file inline HTML/CSS/JS inspector adhering to default-src 'none' CSP.
+ * Generates the single-file inline HTML/CSS/JS inspector under its own default-src 'none' CSP.
  */
 export function renderInspectorHtml(version = VERSION) {
   const safeVersion = escapeHtml(version);
@@ -49,6 +49,7 @@ export function renderInspectorHtml(version = VERSION) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roblox Optimum Inspector</title>
 <style>
@@ -273,6 +274,7 @@ export function renderInspectorHtml(version = VERSION) {
   });
 
   window.addEventListener('message', function (event) {
+    if (event.source !== window.parent) return;
     var msg = event.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.method === 'ping' && msg.id !== undefined) {
