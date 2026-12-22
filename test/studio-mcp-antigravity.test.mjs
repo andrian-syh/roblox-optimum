@@ -43,3 +43,15 @@ test("studio-mcp-antigravity", async (t) => {
 
   for (const [label, passed] of checks) await t.test(label, () => assert.ok(passed));
 });
+
+test("the proxy refuses batches so no Open Cloud call slips past the deny gate inside one", () => {
+  const flush = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "open_cloud_invoke", arguments: { method: "POST", endpoint: "/cloud/v2/universes/1/memory-store:flush" } } };
+  const reply = JSON.parse(interception(JSON.stringify([flush])));
+  assert.equal(reply.error.code, -32600);
+  assert.match(interception(JSON.stringify(flush)), /isError/);
+});
+
+test("the proxy forwards a read even when its scopes are not strings", () => {
+  const read = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "open_cloud_invoke", arguments: { method: "GET", endpoint: "/cloud/v2/universes/1", scopes: [{}, 5] } } };
+  assert.equal(interception(JSON.stringify(read)), null);
+});

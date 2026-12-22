@@ -76,7 +76,7 @@ function withoutClosures(body) {
 function mayYieldOrLeave(body) {
   if (YIELDS.test(body) || EXITS.test(body)) return true;
 
-  const calls = body.matchAll(/([A-Za-z_]\w*(?:\s*[.:]\s*[A-Za-z_]\w*)*)\s*\(/g);
+  const calls = body.matchAll(/(?<![\w.:])([A-Za-z_]\w*(?:\s*[.:]\s*[A-Za-z_]\w*)*)\s*\(/g);
   for (const [, callee] of calls) {
     const name = callee.replace(/\s+/g, "");
     if (!NOT_CALLS.test(name) && !NEVER_YIELDS.test(name)) return true;

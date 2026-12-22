@@ -66,8 +66,17 @@ export function interception(line) {
     return null;
   }
 
+  if (Array.isArray(message)) {
+    return JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Batch requests are not supported" } });
+  }
+
   if (message?.method === "tools/call" && message.params?.name === "open_cloud_invoke") {
-    const verdict = decide(message.params.arguments, process.cwd());
+    let verdict;
+    try {
+      verdict = decide(message.params.arguments, process.cwd());
+    } catch {
+      verdict = { decision: "deny", reason: "roblox-optimum: Open Cloud safety check failed; call blocked." };
+    }
     if (verdict?.decision !== "deny") return null;
     return JSON.stringify({
       jsonrpc: "2.0",
@@ -87,9 +96,8 @@ export function interception(line) {
 }
 
 /**
- * Starts the real server and relays a session against it, answering the probe on its behalf.
- * Exits with the server's own status, or 1 when there is no server to start. The status is
- * set, not forced: forcing it drops what stdout still holds.
+ * Relays a session to the real server line by line, so its replies and the proxy's own never
+ * interleave. Exits with the server's status, or 1 when there is no server to start.
  */
 function run() {
   process.stdout.on("error", (err) => {
@@ -106,7 +114,8 @@ function run() {
   }
 
   const child = spawn(exe, process.argv.slice(2), { stdio: ["pipe", "pipe", "inherit"] });
-  child.stdout.pipe(process.stdout);
+  const send = (line) => process.stdout.write(line + "\n");
+  createInterface({ input: child.stdout, crlfDelay: Infinity }).on("line", send);
   child.on("close", (code) => {
     process.exitCode = code ?? 0;
     process.stdin.destroy();
@@ -123,7 +132,7 @@ function run() {
   createInterface({ input: process.stdin }).on("line", (line) => {
     const reply = interception(line);
     if (reply === null) child.stdin.write(line + "\n");
-    else if (reply !== "") process.stdout.write(reply + "\n");
+    else if (reply !== "") send(reply);
   });
 
   process.stdin.on("end", () => child.stdin.end());

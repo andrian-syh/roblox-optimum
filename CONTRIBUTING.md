@@ -40,7 +40,7 @@ Contributions must preserve every repository safety boundary:
 
 - Runtime code must use Node.js 22+ built-in modules only with zero npm runtime dependencies and zero install lifecycle scripts.
 - Keep `scripts/lib/core/`, `scripts/lib/validators/`, and `scripts/lib/mcp/` decoupled from `scripts/lib/adapters/` (enforced by `scripts/audit.mjs`).
-- Keep hooks fail-open on malformed input and `EPIPE`, isolate session state per conversation ID, and add zero tokens when edited code is clean.
+- Keep lint hooks fail-open on malformed input and `EPIPE`, keep the Open Cloud gate fail-closed (ask or deny) on malformed input and internal errors, isolate session state per conversation ID, and add zero tokens when edited code is clean.
 - Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
 - Evaluation cases under `evals/` must run offline via `npm run eval:fast` without billed API calls; live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
 

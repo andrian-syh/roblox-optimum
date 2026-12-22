@@ -167,6 +167,10 @@ function compileArtifacts(catalog) {
 }
 
 function handleHook(event, payload, helpers) {
+  if (event === "open-cloud-error") {
+    return { exitCode: 0, stdout: JSON.stringify({ decision: "force_ask", reason: helpers?.reason ?? "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it." }) };
+  }
+
   if (event === "disabled") {
     if (helpers?.hookMode === "open-cloud" || payload?.hookEventName === "PreToolUse") {
       return { exitCode: 0, stdout: '{"decision":"allow"}' };

@@ -221,7 +221,7 @@ test("Claude Code surfaces handle SessionStart, compact, PreToolUse, PostToolUse
         tool_name: "mcp__Roblox_Studio__multi_edit",
         tool_input: {
           path: "ServerScriptService/Main",
-          new_source: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal x = 1\n",
+          edits: [{ old_string: "", new_string: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal x = 1\n" }],
         },
       }),
     });

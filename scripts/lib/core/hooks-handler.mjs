@@ -77,6 +77,23 @@ function parseArgsObject(raw) {
 }
 
 /**
+ * Reports whether an adapter's reply to an Open Cloud error stops the call or asks the user,
+ * so an empty or allowing reply can never let an unchecked call through.
+ */
+export function blocksCall(reply) {
+  if (!reply || typeof reply !== "object") return false;
+  if (typeof reply.exitCode === "number" && reply.exitCode !== 0) return true;
+  let parsed;
+  try {
+    parsed = JSON.parse(String(reply.stdout ?? ""));
+  } catch {
+    return false;
+  }
+  const verdict = parsed?.hookSpecificOutput?.permissionDecision ?? parsed?.decision ?? parsed?.action;
+  return ["ask", "deny", "force_ask", "block"].includes(verdict);
+}
+
+/**
  * Extracts Studio MCP source from multi_edit or execute_luau payloads when present.
  */
 export function studioSourceFromPayload(payload) {
@@ -95,13 +112,16 @@ export function studioSourceFromPayload(payload) {
   const isExecuteLuau = /(?:^|__|_)(?:execute_luau)$/.test(effectiveName);
   if (!isMultiEdit && !isExecuteLuau) return null;
 
-  const source = args?.new_source ?? args?.source ?? args?.code ?? args?.script ?? "";
+  const edits = isMultiEdit && Array.isArray(args?.edits) ? args.edits.filter((e) => typeof e?.new_string === "string") : null;
+  const source = edits ? edits.map((e) => e.new_string).join("\n") : (args?.new_source ?? args?.source ?? args?.code ?? args?.script ?? "");
   if (typeof source !== "string" || source.trim() === "") return null;
+  const fragment = Boolean(edits) && !(edits.length === 1 && edits[0].old_string === "");
 
   const path = String(args?.path ?? args?.script_path ?? args?.file_path ?? (isExecuteLuau ? "Studio.execute_luau" : "Studio.multi_edit"));
   return {
     kind: isExecuteLuau ? "execute_luau" : "multi_edit",
     source,
+    fragment,
     path,
     runContext: typeof args?.runContext === "string" ? args.runContext : "",
   };
@@ -286,7 +306,7 @@ export function evaluateWritePayload(payload) {
   const studioServer = String(payload?.toolCall?.args?.ServerName ?? payload?.tool_name ?? "");
   if (studio && (isRobloxProject(root) || studio.kind === "execute_luau" || /roblox|studio/i.test(studioServer))) {
     const problems =
-      hazardsOnly || studio.kind === "execute_luau"
+      hazardsOnly || studio.kind === "execute_luau" || studio.fragment
         ? inspectHazardsOnly(studio.source, studio.path, studio.runContext)
         : inspect(studio.source, studio.path, studio.runContext);
     if (problems.length > 0) {
@@ -309,6 +329,27 @@ export function guardStdoutPipe() {
 }
 
 /**
+ * Builds the reply to an Open Cloud call the gate could not evaluate: the adapter's own
+ * blocking verdict when it gives one, otherwise an ask.
+ */
+function openCloudErrorReply(adapter, payload) {
+  const reason = "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it.";
+  if (adapter?.handleHook) {
+    try {
+      const reply = adapter.handleHook("open-cloud-error", payload, { reason });
+      if (blocksCall(reply)) return { exitCode: reply.exitCode ?? 0, stdout: reply.stdout ?? "", stderr: reply.stderr ?? "" };
+    } catch {}
+  }
+  return {
+    exitCode: 0,
+    stdout: JSON.stringify({
+      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason },
+    }),
+    stderr: "",
+  };
+}
+
+/**
  * Runs a hook mode against an injected adapter and stdin text, returning exit code and output.
  */
 export async function runHook({ mode = "post-tool-use", adapter = null, stdinText = null, sessionsDir = pluginDataDir("sessions") } = {}) {
@@ -319,10 +360,10 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
   try {
     payload = JSON.parse(raw || "{}");
   } catch {
-    return { exitCode: 0, stdout: "", stderr: "" };
+    payload = undefined;
   }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return { exitCode: 0, stdout: "", stderr: "" };
+    return mode === "open-cloud" ? openCloudErrorReply(adapter, {}) : { exitCode: 0, stdout: "", stderr: "" };
   }
 
   try {
@@ -402,25 +443,7 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
     if (reports.length === 0) return { exitCode: 0, stdout: "", stderr: "" };
     return { exitCode: 2, stdout: "", stderr: formatReport(reports) };
   } catch {
-    if (mode === "open-cloud") {
-      const reason = "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it.";
-      if (adapter?.handleHook) {
-        try {
-          const reply = adapter.handleHook("open-cloud-error", payload, { reason });
-          if (reply) return { exitCode: reply.exitCode ?? 0, stdout: reply.stdout ?? "", stderr: reply.stderr ?? "" };
-        } catch {}
-      }
-      if (adapter?.id === "antigravity") {
-        return { exitCode: 0, stdout: JSON.stringify({ decision: "force_ask", reason }), stderr: "" };
-      }
-      return {
-        exitCode: 0,
-        stdout: JSON.stringify({
-          hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason },
-        }),
-        stderr: "",
-      };
-    }
+    if (mode === "open-cloud") return openCloudErrorReply(adapter, payload);
     return { exitCode: 0, stdout: "", stderr: "" };
   }
 }

@@ -237,7 +237,7 @@ test("Antigravity App 2.0, CLI, Panel/ACP, and IDE surfaces follow session queue
             ToolName: "multi_edit",
             Arguments: {
               path: "ServerScriptService/Test",
-              new_source: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal a = 1\n",
+              edits: [{ old_string: "", new_string: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal a = 1\n" }],
             },
           },
         },

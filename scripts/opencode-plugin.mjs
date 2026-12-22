@@ -99,7 +99,10 @@ export function createOpenCodePlugin() {
             event.effect = "ask";
             event.message = verdict.reason;
           }
-        } catch {}
+        } catch {
+          event.effect = "ask";
+          event.message = "roblox-optimum: Open Cloud safety check encountered an internal error; verify this call before allowing it.";
+        }
       });
 
       await ctx?.tool?.hook?.("execute.after", (event) => {

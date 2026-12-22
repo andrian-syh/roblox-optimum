@@ -32,6 +32,13 @@ Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, a
 
 ### Fixed
 
+- Checked Luau written through Studio `multi_edit`, which sends `edits[].new_string`; partial edits skip layout rules.
+- Made service receiver patterns linear, so a long identifier no longer stalls a hook or `check_luau` for seconds.
+- Asked or blocked an Open Cloud call on malformed hook input, and required every adapter to answer internal errors.
+- Relayed Studio MCP output line by line in the Antigravity proxy, so its own replies never split a server line.
+- Refused JSON-RPC batches in the Antigravity proxy, so a denied Open Cloud call cannot hide inside one.
+- Ignored non-string Open Cloud scopes instead of crashing, and asked when the OpenCode permission check fails.
+- Read dev universes through the project config reader, so a byte order mark no longer marks them production.
 - Classified `POST /assets/v1/assets:multipartUpload` as X, because it creates a permanent asset.
 - Stopped `:read` scopes from raising a call to X, and treated `universe:publish` as high impact.
 - Read each declared Open Cloud scope on its own, so a joined scope string cannot hide a write scope.

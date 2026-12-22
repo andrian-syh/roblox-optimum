@@ -226,7 +226,7 @@ test("handleHook supports disabled, session, compact, open-cloud, error, and pos
       stdinText: JSON.stringify({
         cwd: dir,
         tool_name: "Roblox_Studio_multi_edit",
-        tool_input: { path: "ServerScriptService/Test.luau", new_source: "wait(1)\n" },
+        tool_input: { path: "ServerScriptService/Test.luau", edits: [{ old_string: "", new_string: "wait(1)\n" }] },
       }),
     });
     assert.equal(JSON.parse(studioPost.stdout).action, "append");
@@ -318,7 +318,7 @@ test("opencode-plugin default export satisfies V2 schema and enforces hooks in-p
     const studioEvent = {
       tool: "Roblox_Studio_multi_edit",
       status: "completed",
-      input: { path: "ServerScriptService/Main.luau", new_source: "wait(1)\n" },
+      input: { path: "ServerScriptService/Main.luau", edits: [{ old_string: "", new_string: "wait(1)\n" }] },
       result: { content: [{ type: "text", text: "updated" }] },
     };
     after(studioEvent);

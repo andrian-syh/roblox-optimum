@@ -166,7 +166,7 @@ test("Codex hooks handle SessionStart, compact, apply_patch, Studio MCP, and con
         hook_event_name: "PostToolUse",
         tool_name: "mcp__roblox-studio__multi_edit",
         cwd: dir,
-        tool_input: { path: "ServerScriptService/Test.server.luau", new_source: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal x = 1" },
+        tool_input: { path: "ServerScriptService/Test.server.luau", edits: [{ old_string: "", new_string: "-- // FUNCTIONS // --\nlocal function f() end\n-- // VARIABLES // --\nlocal x = 1" }] },
       }),
     });
     assert.ok(JSON.parse(multiEdit.stdout).hookSpecificOutput.additionalContext.includes("Section order"));

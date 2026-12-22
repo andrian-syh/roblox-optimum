@@ -10,8 +10,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { ADAPTERS } from "../scripts/lib/adapters/registry.mjs";
+import { blocksCall, runHook } from "../scripts/lib/core/hooks-handler.mjs";
+
 import { CLI_SCRIPT } from "../scripts/lib/core/project.mjs";
-import { classify, decide, universeOf } from "../scripts/lib/validators/open-cloud.mjs";
+import { classify, decide, devUniverses, universeOf } from "../scripts/lib/validators/open-cloud.mjs";
 
 const TIERS = [
   ["GET", "/cloud/v2/universes/1/data-stores", "R"],
@@ -197,4 +200,48 @@ test("the MCP tool returns the same tier offline, and refuses missing arguments"
   assert.equal(x.structuredContent.decision, "ask");
   assert.equal(runTool("classify_open_cloud_call", { method: "GET", endpoint: "/cloud/v2/universes/1" }).structuredContent.decision, "allow");
   assert.equal(runTool("classify_open_cloud_call", {}).isError, true);
+});
+
+test("every adapter answers an Open Cloud internal error by asking or blocking", () => {
+  for (const adapter of ADAPTERS) {
+    if (!adapter.handleHook) continue;
+    const reply = adapter.handleHook("open-cloud-error", {}, { reason: "internal error" });
+    assert.ok(blocksCall(reply), `${adapter.id} lets an unchecked Open Cloud call through`);
+  }
+});
+
+test("only an asking or blocking reply counts as a verdict on an Open Cloud error", () => {
+  for (const reply of [undefined, null, {}, { stdout: "" }, { stdout: "{}" }, { stdout: '{"decision":"allow"}' }, { stdout: "not json" }]) {
+    assert.equal(blocksCall(reply), false, JSON.stringify(reply));
+  }
+  for (const reply of [{ exitCode: 2 }, { stdout: '{"decision":"force_ask"}' }, { stdout: '{"action":"deny"}' }]) {
+    assert.equal(blocksCall(reply), true, JSON.stringify(reply));
+  }
+  assert.equal(blocksCall({ stdout: JSON.stringify({ hookSpecificOutput: { permissionDecision: "ask" } }) }), true);
+});
+
+test("the Open Cloud gate asks on malformed or non-object input for every adapter", async () => {
+  for (const adapter of [null, ...ADAPTERS]) {
+    for (const stdinText of ['{"tool_input":{"method":"DELETE"', "not json", "[1, 2]", "null"]) {
+      const reply = await runHook({ mode: "open-cloud", adapter, stdinText });
+      assert.ok(blocksCall(reply), `${adapter?.id ?? "no adapter"} allowed ${stdinText}`);
+    }
+  }
+});
+
+test("lint hooks stay silent on malformed input", async () => {
+  const reply = await runHook({ mode: "post-tool-use", stdinText: "not json" });
+  assert.deepEqual(reply, { exitCode: 0, stdout: "", stderr: "" });
+});
+
+test("dev universes come from the project config even with a byte order mark", () => {
+  const root = mkdtempSync(join(tmpdir(), "ro-bom-"));
+  try {
+    writeFileSync(join(root, ".roblox-optimum.json"), "\uFEFF" + JSON.stringify({ openCloud: { devUniverses: [42, "7", { bad: 1 }] } }));
+    assert.deepEqual(devUniverses(root), ["42", "7"]);
+    writeFileSync(join(root, ".roblox-optimum.json"), JSON.stringify({ openCloud: { devUniverses: "42" } }));
+    assert.deepEqual(devUniverses(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

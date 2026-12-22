@@ -39,12 +39,20 @@ export const BLOCK_WORDS = /\b(?:function|do|then|repeat|end|until|elseif)\b/g;
 export const LOOP_START = /\bwhile\s*(?:\(\s*)?(?:true|\d+)(?:\s*\))?\s*do\b|\brepeat\b/g;
 
 /**
+ * Builds a regex fragment matching one whole identifier that contains the fragment, without
+ * rescanning the identifier from every offset.
+ */
+export function wordContaining(fragment) {
+  return `(?<!\\w)(?=\\w*?${fragment})\\w+`;
+}
+
+/**
  * Builds a receiver-anchored regex fragment matching either a service-named variable or a
- * direct GetService call.
+ * direct GetService call, in time linear in the line length.
  */
 export function serviceReceiverPattern(className) {
   const mixed = className.replace(/^[A-Z]|(?<=[a-z0-9])[A-Z]/g, (ch) => `[${ch}${ch.toLowerCase()}]`);
-  return `(?:\\w*${mixed}\\w*|GetService\\s*\\([^)]*\\))`;
+  return `(?:${wordContaining(mixed)}|GetService\\s*\\([^()\\n]*\\))`;
 }
 
 const S = (className) => serviceReceiverPattern(className);
@@ -215,7 +223,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/engine-physics-world.md",
   },
   {
-    pattern: /(?:\w*[Cc]ontent[Pp]rovider\w*|GetService\s*\([^)]*\)):Preload\s*\(/,
+    pattern: new RegExp(String.raw`${S("ContentProvider")}:Preload\s*\(`),
     name: "ContentProvider:Preload()",
     replacement: "ContentProvider:PreloadAsync()",
     why:
@@ -225,7 +233,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/ui-input-audio.md",
   },
   {
-    pattern: /(?:\w*[Bb]adge[Ss]ervice\w*|GetService\s*\([^)]*\)):AwardBadge\s*\(/,
+    pattern: new RegExp(String.raw`${S("BadgeService")}:AwardBadge\s*\(`),
     name: "BadgeService:AwardBadge()",
     replacement: "BadgeService:AwardBadgeAsync()",
     why: "It is the pre-Async name for a web call, so it gives the caller no way to handle a failed award.",
@@ -233,7 +241,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/cloud-data-publishing.md",
   },
   {
-    pattern: /(?:\w*[Bb]adge[Ss]ervice\w*|GetService\s*\([^)]*\)):UserHasBadge\s*\(/,
+    pattern: new RegExp(String.raw`${S("BadgeService")}:UserHasBadge\s*\(`),
     name: "BadgeService:UserHasBadge()",
     replacement: "BadgeService:UserHasBadgeAsync()",
     why: "Same pre-Async name for a web call, with no way to tell a false answer from a failed request.",
@@ -326,7 +334,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/ui-input-audio.md",
   },
   {
-    pattern: /(?:\w*[Uu]ser[Ii]nput[Ss]ervice\w*|GetService\s*\([^)]*\))[:.](?:GetUserCFrame|UserCFrameChanged|UserHeadCFrame)\b/,
+    pattern: new RegExp(String.raw`${S("UserInputService")}[:.](?:GetUserCFrame|UserCFrameChanged|UserHeadCFrame)\b`),
     name: "UserInputService VR member",
     replacement: "VRService:GetUserCFrame() / VRService.UserCFrameChanged",
     why: "VR tracking properties and methods on UserInputService moved to VRService.",
@@ -350,7 +358,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/cloud-data-publishing.md",
   },
   {
-    pattern: /(?:\w*[Tt]eleport[Ss]ervice\w*|GetService\s*\([^)]*\)):ReserveServer\s*\(/,
+    pattern: new RegExp(String.raw`${S("TeleportService")}:ReserveServer\s*\(`),
     name: "TeleportService:ReserveServer()",
     replacement: "TeleportService:TeleportAsync() with TeleportOptions.ReservedServerId",
     why:
@@ -380,7 +388,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/ui-input-audio.md",
   },
   {
-    pattern: /(?:\w*[Cc]ollection[Ss]ervice\w*|GetService\s*\([^)]*\)):GetCollection\s*\(/,
+    pattern: new RegExp(String.raw`${S("CollectionService")}:GetCollection\s*\(`),
     name: "CollectionService:GetCollection()",
     replacement: "CollectionService:GetTagged()",
     why: "CollectionService:GetCollection() is deprecated in favor of GetTagged().",
@@ -531,7 +539,7 @@ const BUILTIN_DEPRECATED = [
     [String.raw`:FindPartsInRegion3(?:WithIgnoreList|WithWhiteList)?\s*\(`, "WorldRoot:FindPartsInRegion3*()", "WorldRoot:GetPartBoundsInBox() with OverlapParams", "currency/engine-physics-world.md"],
     [String.raw`:GetModel(?:CFrame|Size)\s*\(`, "Model:GetModelCFrame() / GetModelSize()", "Model:GetPivot() or Model:GetBoundingBox() / GetExtentsSize()", "currency/engine-physics-world.md"],
     [String.raw`[Cc]amera\s*:Interpolate\s*\(`, "Camera:Interpolate()", "TweenService on Camera.CFrame", "currency/engine-physics-world.md"],
-    [String.raw`\w*[Dd]ata[Ss]tore\w*:OnUpdate\s*\(`, "GlobalDataStore:OnUpdate()", "MessagingService to announce a change, then a read", "currency/cloud-data-publishing.md"],
+    [String.raw`${wordContaining("[Dd]ata[Ss]tore")}:OnUpdate\s*\(`, "GlobalDataStore:OnUpdate()", "MessagingService to announce a change, then a read", "currency/cloud-data-publishing.md"],
     [String.raw`\bFilteringEnabled\b`, "Workspace.FilteringEnabled", "nothing: filtering is always on, so treat every client as untrusted", "currency/engine-physics-world.md"],
     [String.raw`\bHitAndTouchDetectionMode\b`, "AvatarCollisionRules.HitAndTouchDetectionMode", "AvatarCollisionRules.TouchAndQueryDetectionMode", "currency/engine-physics-world.md"],
     [String.raw`\b(?:PromptPhoneBook|CanSendCallInviteAsync|CallInviteStateChanged|PhoneBookPromptClosed|OnCallInviteInvoked)\b`, "SocialService call invites and phone book", "nothing: Roblox lists no replacement, so remove the flow", "currency/cloud-data-publishing.md"],
