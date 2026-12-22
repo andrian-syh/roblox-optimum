@@ -14,6 +14,7 @@
               "claude-code"
             ],
             "timeout": 10,
+            "onFailure": "block",
             "statusMessage": "Checking Open Cloud safety tier..."
           }
         ]

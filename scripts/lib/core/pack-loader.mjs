@@ -187,5 +187,34 @@ export function loadPacks(root = PACKAGE_ROOT) {
     });
   }
 
+  for (const agent of agents) checkAgentSkills(agent, packs, skillOwners);
+
   return { packs, skills, agents, byUri };
+}
+
+/**
+ * Hosts skip an unresolved `skills:` entry with only a debug-log warning, so a wrong name
+ * ships an agent without its review rules. A plugin-qualified name breaks the per-pack
+ * install, whose namespace differs; a bare name resolves in both installs.
+ */
+function checkAgentSkills(agent, packs, skillOwners) {
+  const raw = agent.frontmatter.skills;
+  if (raw === undefined) return;
+  let listed;
+  try {
+    listed = JSON.parse(raw);
+  } catch {
+    listed = null;
+  }
+  if (!Array.isArray(listed)) throw new Error(`${agent.file}: skills must be a JSON-style list such as ["eng-review"]`);
+  const pack = packs.find((p) => p.name === agent.pack);
+  const reachable = new Set([agent.pack, ...(Array.isArray(pack?.meta.dependencies) ? pack.meta.dependencies : [])]);
+  for (const name of listed) {
+    if (typeof name !== "string" || name.includes(":")) {
+      throw new Error(`${agent.file}: skill "${name}" must be a bare skill name, not plugin-qualified`);
+    }
+    if (!reachable.has(skillOwners.get(name))) {
+      throw new Error(`${agent.file}: skill "${name}" is not in packs/${agent.pack} or its dependencies`);
+    }
+  }
 }

@@ -32,6 +32,22 @@ test("a valid pack loads", () => {
   withRoot((root) => skill(root, "core", "demo"), (root) => assert.equal(loadPacks(root).skills.length, 1));
 });
 
+test("an agent skill must be bare and reachable from its pack install", () => {
+  const agent = (root, pack, skills) => {
+    mkdirSync(join(root, "packs", pack, "agents"), { recursive: true });
+    writeFileSync(join(root, "packs", pack, "agents", "a.md"), `---\nname: a\ndescription: d\nskills: ${skills}\n---\n\nBody.\n`);
+  };
+  const deps = (root, pack, list) => {
+    mkdirSync(join(root, "packs", pack), { recursive: true });
+    writeFileSync(join(root, "packs", pack, "pack.json"), JSON.stringify({ name: pack, dependencies: list }));
+  };
+  withRoot((root) => { skill(root, "engineering", "demo"); agent(root, "engineering", '["demo"]'); }, (root) => assert.equal(loadPacks(root).agents.length, 1));
+  withRoot((root) => { skill(root, "core", "demo"); deps(root, "engineering", ["core"]); agent(root, "engineering", '["demo"]'); }, (root) => assert.equal(loadPacks(root).agents.length, 1));
+  withRoot((root) => { skill(root, "engineering", "demo"); agent(root, "engineering", '["roblox-optimum:demo"]'); }, (root) => assert.throws(() => loadPacks(root), /must be a bare skill name/));
+  withRoot((root) => { skill(root, "ui-2d", "demo"); agent(root, "engineering", '["demo"]'); }, (root) => assert.throws(() => loadPacks(root), /not in packs\/engineering or its dependencies/));
+  withRoot((root) => { agent(root, "engineering", '["missing"]'); }, (root) => assert.throws(() => loadPacks(root), /not in packs\/engineering/));
+});
+
 test("a missing packs directory, a bad pack.json, a skill without SKILL.md, and a duplicate skill all throw", () => {
   withRoot(() => {}, (root) => assert.throws(() => loadPacks(root), /no packs\/ directory/));
   withRoot(

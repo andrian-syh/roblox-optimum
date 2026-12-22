@@ -13,6 +13,13 @@ export function auditHooks() {
     if ("UserPromptSubmit" in (claudeHooks.hooks ?? {})) {
       problems.push("hooks/hooks.json must not register UserPromptSubmit");
     }
+    for (const entry of claudeHooks.hooks?.PreToolUse ?? []) {
+      for (const hook of entry.hooks ?? []) {
+        if (hook.onFailure !== "block") {
+          problems.push(`hooks/hooks.json PreToolUse guard (${entry.matcher}) must set onFailure: "block" so a crash or timeout does not allow the call`);
+        }
+      }
+    }
     for (const entries of Object.values(claudeHooks.hooks ?? {})) {
       for (const entry of entries) {
         for (const hook of entry.hooks ?? []) {

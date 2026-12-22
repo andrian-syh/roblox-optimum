@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The `auditor` agent now preloads `eng-review` when installed from the engineering pack.
+- The Open Cloud guard hook blocks the call when the check crashes or times out.
+- INSTALL.md no longer says Claude Desktop offers plugins in WSL sessions.
+
+### Changed
+
+- The Claude Code plugin and pack entries declare `engines["claude-code"]` `>=2.1.295`.
+
 ## [2.1.1] - 2026-12-22
 
 Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, and rechecked changed facts against engine 751.

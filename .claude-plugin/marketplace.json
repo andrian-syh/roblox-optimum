@@ -9,6 +9,9 @@
     {
       "name": "roblox-optimum",
       "source": "./",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "description": "Unified Roblox Optimum bundle covering all role skills, subagents, validators, and MCP tools",
       "category": "productivity",
       "relevance": {
@@ -41,6 +44,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox Studio MCP, sync toolchains, and Open Cloud",
@@ -100,6 +106,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox 3D UGC accessories, layered clothing, and world art",
@@ -130,6 +139,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox game loops, economy math, and monetization policy",
@@ -156,6 +168,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox Luau engineering, security review, and debugging",
@@ -202,6 +217,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox publishing, discovery analytics, and milestone production",
@@ -228,6 +246,9 @@
       "homepage": "https://github.com/andrian-syh/roblox-optimum",
       "repository": "https://github.com/andrian-syh/roblox-optimum.git",
       "license": "MIT",
+      "engines": {
+        "claude-code": ">=2.1.295"
+      },
       "category": "productivity",
       "relevance": {
         "topic": "Roblox 2D UI systems, accessibility, and HUD icons",

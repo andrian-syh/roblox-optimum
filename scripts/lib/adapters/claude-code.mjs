@@ -8,6 +8,13 @@ import { join } from "node:path";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 import { AUTHOR, collectSkillFiles } from "./shared/manifest.mjs";
 
+/**
+ * Oldest Claude Code with every feature the plugin uses: `onFailure` on the
+ * Open Cloud guard (2.1.295) and `userConfig` options (2.1.271). Clients from 2.1.323
+ * refuse to load the plugin below this range instead of running it without the guard.
+ */
+const CLAUDE_CODE_RANGE = ">=2.1.295";
+
 const USER_CONFIG = {
   supervision: {
     type: "string",
@@ -56,6 +63,7 @@ function packPluginFields(pack) {
     homepage: HOME_PAGE,
     repository: `${HOME_PAGE}.git`,
     license: "MIT",
+    engines: { "claude-code": CLAUDE_CODE_RANGE },
   };
   const options = (spec.userConfig ?? []).filter((key) => key in USER_CONFIG);
   const userConfig = options.length > 0 ? Object.fromEntries(options.map((key) => [key, USER_CONFIG[key]])) : undefined;
@@ -75,6 +83,7 @@ function compileArtifacts(catalog) {
     homepage: HOME_PAGE,
     repository: `${HOME_PAGE}.git`,
     license: "MIT",
+    engines: { "claude-code": CLAUDE_CODE_RANGE },
     keywords: ["roblox", "luau", "best-practices", "code-review", "game-development", "mcp"],
     agents: (catalog?.agents ?? []).map((agent) => `./packs/${agent.pack}/agents/${agent.fileName}`),
     network: {
@@ -91,6 +100,7 @@ function compileArtifacts(catalog) {
       {
         name: "roblox-optimum",
         source: "./",
+        engines: { "claude-code": CLAUDE_CODE_RANGE },
         description: "Unified Roblox Optimum bundle covering all role skills, subagents, validators, and MCP tools",
         category: "productivity",
         relevance: {
@@ -112,6 +122,7 @@ function compileArtifacts(catalog) {
           homepage: fields.homepage,
           repository: fields.repository,
           license: fields.license,
+          engines: fields.engines,
           category: "productivity",
           relevance: spec.relevance,
           dependencies: spec.dependencies,
@@ -157,6 +168,7 @@ function compileArtifacts(catalog) {
               command: "node",
               args: ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--open-cloud", "--hook", "claude-code"],
               timeout: 10,
+              onFailure: "block",
               statusMessage: "Checking Open Cloud safety tier...",
             },
           ],
@@ -270,8 +282,7 @@ function compileArtifacts(catalog) {
       }
     }
     for (const agent of pack.agents) {
-      const packAgent = agent.raw.replaceAll("roblox-optimum:eng-review", `${fields.name}:eng-review`);
-      artifacts.push({ path: join(packOut, "agents", agent.fileName), content: packAgent });
+      artifacts.push({ path: join(packOut, "agents", agent.fileName), content: agent.raw });
     }
   }
 

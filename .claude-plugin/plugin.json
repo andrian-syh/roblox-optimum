@@ -10,6 +10,9 @@
   "homepage": "https://github.com/andrian-syh/roblox-optimum",
   "repository": "https://github.com/andrian-syh/roblox-optimum.git",
   "license": "MIT",
+  "engines": {
+    "claude-code": ">=2.1.295"
+  },
   "keywords": [
     "roblox",
     "luau",

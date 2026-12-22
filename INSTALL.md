@@ -3,6 +3,7 @@
 ## Prerequisites
 
 - **Node.js 22 or later** on `PATH` (`node --version`).
+- **Claude Code 2.1.295 or later**, for the Claude Code plugin (`claude --version`). Version 2.1.323 and later refuse to load the plugin on an older client.
 - **Git**, optional, only needed for local Git pre-commit hooks.
 - **Roblox Studio**, optional, only needed when connecting an agent to Studio through Studio MCP.
 
@@ -59,7 +60,7 @@ To pause without removing files, run `claude plugin disable roblox-optimum`.
   - `lintMode` (`standard` default, `hazards-only`, or `off`) for post-write Luau lint; Open Cloud `PreToolUse` safety checks always stay active.
   - `offlineMode` (`false` default, or `true`) to disable background GitHub API dump sync.
 - `.lsp.json` integrates `luau-lsp` (`restartOnCrash: false`, `maxRestarts: 0`) when installed on `PATH`.
-- **Desktop WSL/SSH note:** Claude Desktop local sessions and WSL or SSH remote sessions maintain separate plugin caches. Install inside each environment where you edit Roblox files.
+- **Desktop note:** Claude Desktop offers plugins in local and SSH sessions, each with its own plugin cache; install in each environment where you edit Roblox files. WSL sessions in Desktop have no plugins, so run the `claude` CLI inside WSL instead.
 
 </details>
 
