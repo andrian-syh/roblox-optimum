@@ -1,9 +1,9 @@
 /**
- * Zero-dependency OpenCode V2 ESM server plugin exporting `{ id, setup }`
- * for fail-closed Open Cloud gating, post-write Luau lint, and compaction recall.
+ * Zero-dependency OpenCode V2 ESM server plugin exporting `{ id, setup }`: registers skills and
+ * subagents, gates Open Cloud fail-closed, lints Luau after writes, and restores compaction recall.
  */
 
-import { applyOpenCodeResult } from "./lib/adapters/opencode.mjs";
+import { applyOpenCodeResult, openCodeAgent } from "./lib/adapters/opencode.mjs";
 import { loadOverlayOnce } from "./lib/core/overlay.mjs";
 import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
 import {
@@ -11,7 +11,8 @@ import {
   evaluateWritePayload,
   openCloudInputFromPayload,
 } from "./lib/core/hooks-handler.mjs";
-import { CLI_SCRIPT, isRobloxProject } from "./lib/core/project.mjs";
+import { loadPacks } from "./lib/core/pack-loader.mjs";
+import { CLI_SCRIPT, PACKAGE_ROOT, isRobloxProject } from "./lib/core/project.mjs";
 import { formatReport } from "./lib/core/report.mjs";
 import { decide } from "./lib/validators/open-cloud.mjs";
 
@@ -42,6 +43,50 @@ function extractPermissionArgs(metadata) {
 }
 
 /**
+ * Registers the bundled skills and read-only subagents, because OpenCode does not scan
+ * plugin packages for them. An ID the user already defines is left alone, and one entry
+ * that fails to register does not stop the rest or the safety hooks.
+ */
+export async function registerContent(ctx, catalog = loadPacks(PACKAGE_ROOT)) {
+  const failed = [];
+  await ctx?.skill?.transform?.((editor) => {
+    for (const skill of catalog.skills) {
+      try {
+        if (editor.get(skill.name)) continue;
+        editor.add({
+          id: skill.name,
+          name: skill.name,
+          description: skill.description,
+          path: skill.file,
+          content: skill.body,
+        });
+      } catch (err) {
+        failed.push(`skill ${skill.name}: ${err.message}`);
+      }
+    }
+  });
+  await ctx?.agent?.transform?.((editor) => {
+    for (const entry of catalog.agents) {
+      try {
+        const agent = openCodeAgent(entry.raw, PACKAGE_ROOT);
+        if (editor.get(agent.id)) continue;
+        editor.update(agent.id, (target) => {
+          target.description = agent.description;
+          target.mode = "subagent";
+          target.steps = agent.steps;
+          target.system = agent.system;
+          target.permissions = agent.permissions;
+        });
+      } catch (err) {
+        failed.push(`agent ${entry.name}: ${err.message}`);
+      }
+    }
+  });
+  if (failed.length > 0) console.error(`roblox-optimum: could not register ${failed.join("; ")}`);
+  return failed;
+}
+
+/**
  * Creates a fresh OpenCode V2 plugin definition wired to roblox-optimum core validators.
  */
 export function createOpenCodePlugin() {
@@ -52,6 +97,12 @@ export function createOpenCodePlugin() {
       loadOverlayOnce();
       const root =
         typeof ctx?.location?.directory === "string" ? ctx.location.directory : process.cwd();
+
+      try {
+        await registerContent(ctx);
+      } catch (err) {
+        console.error(`roblox-optimum: skills and agents not registered: ${err.message}`);
+      }
 
       try {
         if (isRobloxProject(root)) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);

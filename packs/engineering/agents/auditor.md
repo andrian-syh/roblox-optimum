@@ -7,6 +7,7 @@ model: inherit
 effort: high
 maxTurns: 30
 skills: ["eng-review"]
+mcpTools: ["check_luau", "explain_finding"]
 ---
 
 You audit Roblox projects. Read widely and report concisely so the delegating conversation receives findings and evidence rather than raw file dumps.

@@ -8,43 +8,73 @@ import { join } from "node:path";
 import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 
+const rule = (action, resource, effect) => ({ action, resource, effect });
+
+function frontmatterList(value) {
+  try {
+    const list = JSON.parse(value ?? "[]");
+    return Array.isArray(list) ? list.filter((item) => typeof item === "string" && item !== "") : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Builds a read-only OpenCode V2 ruleset. The last matching rule wins: deny all first, then
+ * read tools, OpenCode's own `.env` asks, and the agent's `skills` and `mcpTools`.
+ */
+export function openCodeAgentPermissions(fields) {
+  return [
+    rule("*", "*", "deny"),
+    rule("read", "*", "allow"),
+    rule("glob", "*", "allow"),
+    rule("grep", "*", "allow"),
+    rule("read", "*.env", "ask"),
+    rule("read", "*.env.*", "ask"),
+    rule("read", "*.env.example", "allow"),
+    ...frontmatterList(fields?.skills).map((skill) => rule("skill", skill, "allow")),
+    ...frontmatterList(fields?.mcpTools).map((tool) => rule(`*_${tool}`, "*", "allow")),
+  ];
+}
+
+/**
+ * Reads a canonical agent into OpenCode V2 agent fields. `pluginRoot` makes reference paths
+ * absolute for plugin registration; without it they stay relative, as in the copied file.
+ */
+export function openCodeAgent(rawText, pluginRoot) {
+  const { fields, body } = parseFrontmatter(rawText);
+  const root = pluginRoot ? `${pluginRoot.split("\\").join("/")}/` : "";
+  return {
+    id: String(fields.name ?? "agent"),
+    description: String(fields.description ?? ""),
+    steps: agentTier(fields).maxTurns,
+    permissions: openCodeAgentPermissions(fields),
+    system: cleanAgentBody(String(body ?? "").replaceAll("${CLAUDE_PLUGIN_ROOT}/", root)).trimStart(),
+  };
+}
+
 /**
  * Converts a canonical subagent Markdown file into OpenCode V2 read-only subagent format.
  */
 export function transformAgentToOpenCode(rawText) {
-  const { fields, body } = parseFrontmatter(rawText);
-  const name = String(fields.name ?? "agent");
-  const description = String(fields.description ?? "");
-  const steps = agentTier(fields).maxTurns;
-  const cleanedBody = cleanAgentBody(body).trimStart();
-
+  const agent = openCodeAgent(rawText);
   const header = [
     "---",
-    `name: ${name}`,
-    `description: ${JSON.stringify(description)}`,
+    `name: ${agent.id}`,
+    `description: ${JSON.stringify(agent.description)}`,
     "mode: subagent",
-    `steps: ${steps}`,
+    `steps: ${agent.steps}`,
     "permissions:",
-    "  - action: read",
-    '    resource: "*"',
-    "    effect: allow",
-    "  - action: glob",
-    '    resource: "*"',
-    "    effect: allow",
-    "  - action: grep",
-    '    resource: "*"',
-    "    effect: allow",
-    "  - action: edit",
-    '    resource: "*"',
-    "    effect: deny",
-    "  - action: shell",
-    '    resource: "*"',
-    "    effect: deny",
+    ...agent.permissions.flatMap((r) => [
+      `  - action: ${JSON.stringify(r.action)}`,
+      `    resource: ${JSON.stringify(r.resource)}`,
+      `    effect: ${r.effect}`,
+    ]),
     "---",
     "",
   ].join("\n");
 
-  return `${header}${cleanedBody}`;
+  return `${header}${agent.system}`;
 }
 
 /**
@@ -71,8 +101,6 @@ function compileArtifacts(catalog) {
   const opencodeJson = {
     $schema: "https://opencode.ai/config.json",
     plugins: ["roblox-optimum"],
-    instructions: ["./node_modules/roblox-optimum/AGENTS.md"],
-    skills: ["./node_modules/roblox-optimum/skills"],
     mcp: {
       servers: {
         ro: {

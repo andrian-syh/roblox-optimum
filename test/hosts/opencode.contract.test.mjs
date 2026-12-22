@@ -5,18 +5,19 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, isAbsolute } from "node:path";
 import test from "node:test";
 
 import opencodeAdapter, {
   applyOpenCodeResult,
   transformAgentToOpenCode,
+  openCodeAgentPermissions,
 } from "../../scripts/lib/adapters/opencode.mjs";
 import { ADAPTER_IDS, getAdapter } from "../../scripts/lib/adapters/registry.mjs";
 import { COMPACT_POINTER, runHook } from "../../scripts/lib/core/hooks-handler.mjs";
 import { loadPacks } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
-import defaultPlugin, { createOpenCodePlugin } from "../../scripts/opencode-plugin.mjs";
+import defaultPlugin, { createOpenCodePlugin, registerContent } from "../../scripts/opencode-plugin.mjs";
 
 function makeTempProject() {
   const dir = mkdtempSync(join(tmpdir(), "ro-opencode-test-"));
@@ -92,8 +93,8 @@ test("opencode adapter is auto-discovered and emits valid V2 dist/opencode artif
     assert.ok(md.includes("mode: subagent\n"));
     assert.ok(md.includes(`steps: ${expectedSteps}\n`));
     assert.ok(md.includes("permissions:\n"));
-    assert.ok(md.includes("  - action: edit\n    resource: \"*\"\n    effect: deny"));
-    assert.ok(md.includes("  - action: shell\n    resource: \"*\"\n    effect: deny"));
+    assert.ok(md.includes('permissions:\n  - action: "*"\n    resource: "*"\n    effect: deny\n'), "blanket deny must be the first rule");
+    assert.equal(/action: "(?:edit|shell|\*_open_cloud_invoke)"\n[^\n]*\n    effect: allow/.test(md), false);
     assert.equal(/^tools:/m.test(md), false);
     assert.equal(/^permission:/m.test(md), false);
     assert.equal(/^maxSteps:/m.test(md), false);
@@ -385,4 +386,73 @@ test("opencode-plugin default export satisfies V2 schema and enforces hooks in-p
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+const lastMatch = (rules, action, resource) => {
+  const glob = (value, pattern) => new RegExp(`^${pattern.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(value);
+  return rules.findLast((r) => glob(action, r.action) && glob(resource, r.resource))?.effect;
+};
+
+test("agent rulesets stay read-only under OpenCode's last-match rule", () => {
+  const rules = openCodeAgentPermissions({ skills: '["eng-review"]', mcpTools: '["check_luau"]' });
+  assert.equal(lastMatch(rules, "read", "src/a.luau"), "allow");
+  assert.equal(lastMatch(rules, "read", ".env"), "ask");
+  assert.equal(lastMatch(rules, "read", "x.env.example"), "allow");
+  assert.equal(lastMatch(rules, "edit", "src/a.luau"), "deny");
+  assert.equal(lastMatch(rules, "shell", "rm -rf ."), "deny");
+  assert.equal(lastMatch(rules, "ro_check_luau", "*"), "allow");
+  assert.equal(lastMatch(rules, "ro_open_cloud_invoke", "*"), "deny");
+  assert.equal(lastMatch(rules, "skill", "eng-review"), "allow");
+  assert.equal(lastMatch(rules, "skill", "eng-luau"), "deny");
+  assert.equal(lastMatch(openCodeAgentPermissions({ skills: "not json" }), "skill", "eng-review"), "deny");
+});
+
+const editor = (seed = []) => {
+  const items = new Map(seed.map((item) => [item.id, item]));
+  return {
+    items,
+    get: (id) => items.get(id),
+    add: (item) => items.set(item.id, item),
+    update: (id, fn) => {
+      const item = items.get(id) ?? { id };
+      fn(item);
+      items.set(id, item);
+    },
+  };
+};
+
+test("the plugin registers every bundled skill and agent without replacing the user's", async () => {
+  const skills = editor([{ id: "eng-luau", content: "mine" }]);
+  const agents = editor();
+  const ctx = {
+    skill: { transform: async (fn) => fn(skills) },
+    agent: { transform: async (fn) => fn(agents) },
+  };
+  const catalog = loadPacks(PACKAGE_ROOT);
+  assert.deepEqual(await registerContent(ctx, catalog), []);
+  assert.equal(skills.items.size, catalog.skills.length);
+  assert.equal(skills.get("eng-luau").content, "mine");
+  for (const skill of catalog.skills.filter((s) => s.name !== "eng-luau")) {
+    const added = skills.get(skill.name);
+    assert.ok(isAbsolute(added.path) && added.path.endsWith("SKILL.md"));
+    assert.equal(added.content, skill.body);
+  }
+  const auditor = agents.get("auditor");
+  assert.equal(auditor.mode, "subagent");
+  assert.equal(auditor.steps, 30);
+  assert.equal(auditor.system.includes("CLAUDE_PLUGIN_ROOT"), false);
+  assert.ok(auditor.system.includes(`${PACKAGE_ROOT.split("\\").join("/")}/skills/eng-luau/references/false-positives.md`));
+  assert.equal(lastMatch(auditor.permissions, "edit", "a.luau"), "deny");
+  assert.ok(agents.get("scout"));
+});
+
+test("one broken entry does not stop the other registrations", async () => {
+  const skills = editor();
+  const ctx = { skill: { transform: async (fn) => fn(skills) }, agent: { transform: async (fn) => fn(editor()) } };
+  const catalog = loadPacks(PACKAGE_ROOT);
+  const broken = { ...catalog, skills: [{ name: "bad", get file() { throw new Error("boom"); } }, ...catalog.skills] };
+  const failed = await registerContent(ctx, broken);
+  assert.equal(failed.length, 1);
+  assert.equal(skills.items.size, catalog.skills.length);
+  assert.deepEqual(await registerContent({}, catalog), []);
 });
