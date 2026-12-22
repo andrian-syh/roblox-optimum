@@ -16,6 +16,7 @@ The documentation site lags the engine, so a member missing from a reference pag
 | :--- | :--- |
 | **[GA]** | Generally available. Safe as a default. |
 | **[Beta]** | Opt-in and may change. Document as an option, never as the default. |
+| **[Studio Beta]** | Works in Studio only; published games cannot use it. Never ship it. |
 | **[Undocumented]** | In the API dump with a known version, but no reference page yet. Usable. |
 | **[Verify]** | Confirm in the target place before relying on it. |
 | **[UNVERIFIED]** | Could not be confirmed. Treat with suspicion. |
@@ -73,11 +74,12 @@ The documentation site lags the engine, so a member missing from a reference pag
 | Avatar Joint Upgrade: R15 joints become `AnimationConstraint` | Forced on for R15 games 18 February 2027, no opt-out | Staff post 1 December 2026 ([DevForum](https://devforum.roblox.com/t/5011479)). Existing `Motor6D`s stay; R6 and standalone NPC rigs keep `Motor6D`s. Set `AnimationConstraint.Transform` in `RunService:BindToSimulation`. |
 | `PlayerCharacterDestroyBehavior` `Default` = `Enabled` | Rolling out from 11 November 2026 | [DevForum](https://devforum.roblox.com/t/4975616). `Player` destroyed 5 s after `PlayerRemoving`; character right after `CharacterRemoving`. `Disabled` is a temporary opt-out. |
 | `ControlState` and `StateSchema` | **[Undocumented]** | `PlayerControlState` added v735, removed v738. `ControlState` is constructible (`Owner`, `GetState`, `GetChangedState`, `SetField`, `UpdateFields`, `GetReplicationWeight`, `OnStateChanged`). `StateSchema` (`Add*Field`) is not constructible with `Instance.new`. |
-| `Workspace.ReplicationFrequency`, `ReplicationThroughput`, `Enum.ReplicationMode` | **[Undocumented]** | v742; weekly update of 5 October 2026 under `NextGenerationReplication`. |
+| `Workspace.ReplicationFrequency`, `ReplicationThroughput`, `Enum.ReplicationMode` | **[Verify]** | v742; reference pages now exist, but the weekly update of 5 October 2026 ties them to `NextGenerationReplication`, so confirm the place opts in. |
 | `Workspace.StreamingAdaptiveRadius` | **[Undocumented]** | v738. Reads and writes only from a plugin or Open Cloud (`PluginOrOpenCloud`) since v746. |
 | `WorldRoot:Simulate()`, `AutoSimulate`, `SimulationRate`, `GravityDirection`, `Wind`, `WindDirection` | **[Undocumented]**, gated | v737 to v738. Throws `lacking capability RobloxEngine`. Do not write them. |
 | `Player.PauseTeleports` | **[Undocumented]** | v738, an event, still `RobloxSecurity` at v745. |
-| `GeometryService:NegateAsync`/`SeparateAsync`, `Humanoid:GetCanCollideOnDeath`, `SocialService:PromptRateExperienceAsync`, `TeleportOptions.ForcePublicServer` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on them. |
+| `GeometryService:NegateAsync`/`SeparateAsync`, `SocialService:PromptRateExperienceAsync` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on them. |
+| `Humanoid:GetCanCollideOnDeath`, `TeleportOptions.ForcePublicServer` | **[GA]** | v747 to v748; reference pages now exist. |
 | Place settings scripts cannot write | **[GA]** | Studio only: `PhysicsSteppingMethod`, `EnableSLIMAvatars`, `AuthorityMode` (readable since v746). `PluginOrOpenCloud`: `StreamingMinRadius`, `StreamingTargetRadius`, `StreamingIntegrityMode`, `StreamOutBehavior`, `PredictiveStreamingMode`, `StarterPlayer.CreateDefaultPlayerModule`, `Lighting.LightingStyle`, `PrioritizeLightingQuality`, `RenderFidelity`, `SmoothingAngle`, `CollisionFidelity`, `FluidFidelity`, `Model.LevelOfDetail`, `FallHeightEnabled`, `FallenPartsDestroyHeight`. `StreamingEnabled` and `LuauTypeCheckMode` say `None` but stay place settings. |
 
 Undocumented or unconfirmed engine items (nothing to write yet): `ViewportCamera` (v734; Studio upgrades a `Camera` pasted under a `ViewportFrame`), `AudioWindSynthesizer` (v734), terrain water flow (v735), `Stats:GetMemoryUsageMb*Filtered` (v742), Acoustic Occlusion and Reverb. `ScriptDebuggerService` is **[Beta]** (programmatic breakpoints).

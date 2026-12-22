@@ -8,34 +8,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.1.1] - 2026-12-22
 
-Corrected Open Cloud tiers, checker reference pointers, and Luau and engine facts, and flagged more deprecated APIs, against the current docs and API dump.
+Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, and rechecked changed facts against engine 751.
 
 ### Added
 
-- Flagged the deprecated Luau globals `getfenv`, `setfenv`, `table.getn`, `table.foreach`, `table.foreachi`, and `collectgarbage`.
-- Flagged `BadgeService:CheckUserBadgesAsync()`, `MarketplaceService:PromptPremiumPurchase()`, `Players:GetCharacterAppearanceAsync()`, `PathfindingService:ComputeRawPathAsync()` and `ComputeSmoothPathAsync()`, `StarterGui.ResetPlayerGuiOnSpawn`, and `workspace.Terrain` cell calls, each with its current replacement.
+- Flagged the deprecated globals `getfenv`, `setfenv`, `collectgarbage`, and `table.getn`, `foreach`, `foreachi`.
+- Flagged `CheckUserBadgesAsync`, `PromptPremiumPurchase`, and `GetCharacterAppearanceAsync`.
+- Flagged `ComputeRawPathAsync`, `ComputeSmoothPathAsync`, `ResetPlayerGuiOnSpawn`, and `workspace.Terrain` cell calls.
+- Added a test that fails when a checker rule points at a page that does not name its member.
+- Recorded 2027 changes to `GetProductInfoAsync`, bundle ownership checks, IARC in Australia, and pre-roll ads.
+- Recorded `if local`, `SerializeValue`, `buffer` vector functions, custom terrain materials, and headless Studio.
+- Recorded the native codegen ETA and platforms, scheduled notifications, and experiment segments.
+- Recorded newly documented `TestService`, `AudioStreamReader`, `UIStroke`, and `ForcePublicServer` members.
+- Recorded DevEx rates for Paid Access, voice chat ID verification, and the `Custom` flipbook layout.
+- Added audit checks for maturity tags, DevForum link form, and CHANGELOG line length.
+
+### Changed
+
+- Updated Studio MCP guidance for the permission tools, `Edit` changes during a playtest, and publishing.
+- Updated Team Test and Network Simulator guidance.
+- Replaced Search Ads keyword guidance with the current Ads Manager goals and placement.
+- Advised passing a frequency to `BindToSimulation`, whose documented default is now 60 Hz.
 
 ### Fixed
 
-- Classified `POST /assets/v1/assets:multipartUpload` as X, because it creates a permanent asset like `POST /assets/v1/assets`.
-- Stopped `:read` scopes such as `game-pass:read` from raising a read to X; only write scopes raise the tier.
-- Added `universe:publish` to the high-impact scopes, so a call that declares it is X.
-- Classified Game Server API calls (`/game-runtime/...`) with their own reason instead of "is not a known call".
-- Matched Creator Store product writes on the documented `/cloud/v2/creator-store-products` path.
+- Classified `POST /assets/v1/assets:multipartUpload` as X, because it creates a permanent asset.
+- Stopped `:read` scopes from raising a call to X, and treated `universe:publish` as high impact.
+- Read each declared Open Cloud scope on its own, so a joined scope string cannot hide a write scope.
+- Classified unknown `/assets/v1/assets...` writes as X instead of W.
+- Caught deprecated globals called after the `..` operator, such as `"t" .. tick()`.
+- Gave Game Server API calls their own reason and matched the documented Creator Store product path.
 - Corrected the user restriction rate limit to 10 updates per 5 minutes for the same user.
-- Pointed every built-in checker rule at the reference page that names its member, and added a test that fails when a pointer drifts.
-- Corrected `require` in Roblox: `@self` and `@game` aliases work, and a `.config` ModuleScript adds custom aliases.
-- Corrected the type function globals, the `debug` library members, and `vector.create` taking three components.
-- Removed `ModerationService`, `AnimationPlayer`, and most of `BranchService` from the list of classes scripts cannot use.
-- Corrected `AudioEmitter` falloff to `SetDistanceAttenuation()`, SLIM world models to need no avatar setting, and `IsTenFootInterface()` to superseded rather than deprecated.
-- Corrected the announcement date of the 16+ Content May Vary path and dropped the Studio MCP tool counts.
-- Updated Studio MCP guidance: agents read and request permissions with `get_permissions` and `request_permission_change`, `Edit` changes made during a playtest persist, and publishing on request needs confirmation and `universe:publish`.
-- Updated Team Test and Network Simulator guidance and added headless Studio (Early Access).
-- Recorded the 2027 platform changes: `GetProductInfoAsync` drops `ProductId` for assets and passes (21 January), client bundle ownership checks respect inventory privacy (15 January), IARC ratings in Australia (2 February), and pre-roll ads with `Player.Presence` (15 February).
-- Recorded `if local` and `while local` as a modern idiom, `SerializationService:SerializeValue`, the documented `buffer` vector functions, custom terrain materials, `UIBlur` as Studio Beta, and the native codegen ETA and platforms.
-- Replaced Search Ads keyword guidance, which Roblox no longer documents, with the current Ads Manager goals and placement, and added scheduled notifications and experiment segments.
-- Advised always passing a frequency to `BindToSimulation`, whose documented default is now 60 Hz.
-- Removed advice to add `--!optimize 2`, which live games already use by default, and dropped notes that gave no action: embedder C APIs, compiler trivia, an unsourced retention benchmark, and an outdated fee figure.
+- Corrected `require` aliases, type function globals, `debug` members, and `vector.create` components.
+- Removed `ModerationService`, `AnimationPlayer`, and most of `BranchService` from the restricted classes.
+- Corrected `AudioEmitter` falloff, SLIM world models, and `IsTenFootInterface()` status.
+- Corrected the 16+ Content May Vary date, the IARC Australia date, and stale `buffer` and `UIBlur` status.
+
+### Removed
+
+- Removed advice to add `--!optimize 2`, which live games use by default.
+- Removed notes with no action or source: embedder C APIs, compiler trivia, a retention benchmark, and tool counts.
 
 ## [2.1.0] - 2026-12-19
 

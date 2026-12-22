@@ -7,7 +7,7 @@ MCP preflight, DataModel routing, irreversible operations, silent-failure read-b
 Run these four before the **first write or execute** of a session. Each is one cheap call that prevents an expensive mistake. The [session-start recipe](studio-mcp.md#recipes) is the short form.
 
 1. **Which Studio?** Enumerate connected instances with the listing tool. One client can hold several Studio windows at once, and the documented way to target one is the **`studio_id` argument on each call**, not a separate "set active" tool (some older builds exposed one). The default target may not be the place the user means. Confirm before the first write.
-2. **Which mode?** Query the Studio state. **Edit mode persists; play mode does not.** Never begin authoring work without knowing which one you are in.
+2. **Which mode?** Query the Studio state. **`Edit` changes persist; `Server` and `Client` changes are discarded when play stops.** Never begin authoring work without knowing which one you are in.
 3. **Does the target exist?** Before an edit, confirm the script path by reading or searching for it. Do not let an edit call be the thing that discovers a typo.
 4. **Is this destructive?** If the operation deletes, overwrites broadly, publishes, or saves, confirm with the user first.
 

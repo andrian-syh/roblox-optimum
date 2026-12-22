@@ -14,7 +14,7 @@ Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 75
 | Private class fields | Experimental upstream | Runtime in Luau 0.744. Not announced for Roblox Studio. |
 | `declare extern type` (replaces `declare class`) | **[Verify]** | Old spellings removed in Luau 0.727 (June 2026). Declaration files only. |
 | `export` values and cyclic requires (Luau Modularity) | **[Studio Beta]** 12 November 2026 | Studio only ([DevForum](https://devforum.roblox.com/t/4988432)). Keep `local M = {} ... return M` in shipping code. |
-| Native codegen (`--!native`, `@native`) | Disabled 8 December 2026 | Staff ETA (12 December): the 5 January 2027 release ([DevForum](https://devforum.roblox.com/t/5023237)). Recheck after that date. Keep attributes in existing code; do not claim speedups until restored. |
+| Native codegen (`--!native`, `@native`) | Disabled 8 December 2026 | Staff ETA (12 December 2026): the 5 January 2027 release ([DevForum](https://devforum.roblox.com/t/5023237)). Recheck after that date. Keep attributes in existing code; do not claim speedups until restored. |
 | Shared `self` type; exact table types | Rejected | RFC #193 (13 October 2026): per-method `self` annotations stay. RFC #11 closed unmerged. |
 | User-defined `type function`, `keyof`, `issubtypeof` | **[Verify]**, new solver | `issubtypeof` in Luau 0.724 (June 2026). |
 | `class` syntax | RFC merged only | RFC #191 behind `DebugLuauUserDefinedClasses` flags. Keep metatable OOP. |
@@ -24,7 +24,7 @@ Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 75
 | 64-bit integer type | Cancelled | RFC PR #269 withdrew it; Luau 0.747 removed the code. |
 | `buffer.readvectorf32x2`/`x3`, `buffer.writevectorf32x2`/`x3` | **[GA]** | Documented and checked in Studio 751; an `x2` read sets Z to 0. |
 | `DataModel.ServerLowMemoryWarning` | **[GA]** | Dump 745; live 2 November 2026 ([DevForum](https://devforum.roblox.com/t/4972486), titled `ServerMemoryWarning`; dump wins). Re-fires every 60 s. |
-| `TestService` suite runner (`RegisterSuite`, `RegisterTest`, `RunTestsAsync`, `TestSuite`, `TestCase`, `TestResult`) | **[Undocumented]**, moving | v741 to v745. `RegisterTest(testName, callback, options?)`, `TestCase:Require`/`Check(actual, expected, message?)` (old form `RequireLegacy`), `TestExecutionContext:Skip(reason)`. |
+| `TestService` suite runner (`RegisterSuite`, `RegisterTest`, `RunTestsAsync`, `TestSuite`, `TestCase`, `TestResult`) | **[GA]** | v741 to v745; reference pages now exist. `RegisterTest(testName, callback, options?)`, `TestCase:Require`/`Check(actual, expected, message?)` (old form `RequireLegacy`), `TestExecutionContext:Skip(reason)`. |
 | `CollectionService:CreateCollection(query, root?)`, `Collection` | **[Verify]**, not enabled | v734. Documented: `Enabled`, `ForEach`, `Destroy`, one-time `OnAdded`/`OnRemoved`/`OnHeartbeat`/`OnPreRender`/`OnPreAnimation`/`OnPreSimulation`/`OnPostSimulation`/`OnSimulate` (no `Root`, `Query`, `Id`, `GetSize`, `GetCount`). Studio 745 raises `Collections are not enabled`. Keep tag signals. |
 | `InstanceHandle` attributes | **[Beta]** 23 July 2026 | `InstanceHandle.new(instance?)`, `Get()`, `Wait(timeout?)`. Pass a timeout to `Wait`. |
 | Script capabilities (`Workspace.SandboxedInstanceMode = Experimental`) | **[Beta]** | Never a production default unasked. |

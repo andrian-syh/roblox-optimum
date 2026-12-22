@@ -171,7 +171,7 @@ Server cost is shared, but bandwidth is paid per client, and weak devices usuall
 - Send deltas rather than whole states, batch into one payload per tick, and use `UnreliableRemoteEvent` for loss-tolerant high-frequency data.
 - For bulk or high-frequency numeric data, `buffer` serialization is dramatically smaller than tables of numbers.
 - Hard ceilings for stores, messaging, and attributes: [limits-budgets.md](limits-budgets.md).
-- Verify under real conditions with Advanced Network Simulation at 100 to 200 ms with loss, not on localhost alone.
+- Verify under real conditions with the Network Simulator at 100 to 200 ms with loss, not on localhost alone.
 
 ## Memory on low-end devices
 

@@ -46,7 +46,7 @@ const WRITE_SCOPES = /:(?:write|publish|flush|delete|dequeue|discard|add|create|
 const REVERSIBLE = [
   [/\/data-stores\/.*\/entries|standard-datastores\/datastore\/entries/i, "writes a data store entry; record its version first"],
   [/ordered-data-stores\/.*\/entries/i, "writes an ordered data store entry"],
-  [/\/assets\/v1\/assets/i, "uploads or updates an asset"],
+  [/^\/assets\/v1\/assets\/\d+(?:[/:]|$)/i, "uploads or updates an asset"],
   [/\/instances\//i, "edits a place's scripts with no documented undo; GET the instance first as the backup"],
   [/\/configs?\b/i, "edits experience config"],
   [/thumbnails/i, "changes a thumbnail"],
@@ -100,7 +100,7 @@ export function classify(method, endpoint, { files, scopes } = {}) {
   const note = NOTES.find(([pattern]) => pattern.test(path));
   const result = note ? { ...base, reason: `${base.reason}; ${note[1]}` } : base;
 
-  const declared = Array.isArray(scopes) ? scopes.map(String) : [];
+  const declared = Array.isArray(scopes) ? scopes.flatMap((s) => String(s).split(/[\s,]+/)).filter(Boolean) : [];
   const rank = { R: 0, W: 1, X: 2, deny: 3 };
   const floor = declared.some((s) => HIGH_SCOPES.test(s) && !/:read$/i.test(s)) ? "X" : declared.some((s) => WRITE_SCOPES.test(s)) ? "W" : "R";
   return rank[floor] > rank[result.tier] ? { tier: floor, reason: `${result.reason}; it declares a ${floor === "X" ? "high-impact" : "write"} scope` } : result;

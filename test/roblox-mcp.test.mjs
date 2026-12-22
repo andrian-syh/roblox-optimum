@@ -207,15 +207,18 @@ test("roblox-mcp", async (t) => {
   ok(missing.length === 0, `every cited reference page exists, missing: ${missing.join(", ")}`);
 
   const readPage = (r) => readFileSync(refRoots.map((root) => join(root, r)).find((p) => existsSync(p)), "utf8");
-  const membersOf = (name) => {
-    const called = [...name.matchAll(/([A-Za-z_]\w*)\s*\(/g), ...name.matchAll(/[:.]([A-Za-z_]\w*)/g)].map((m) => m[1]);
-    return called.length ? called : name.match(/[A-Z]\w{2,}/g) ?? [];
-  };
+  const membersOf = (name) =>
+    name
+      .split(/\s+\/\s+/)
+      .map((part) => (/[:.]([A-Za-z_]\w*\*?)\s*(?:\(|$)/.exec(part) ?? /([A-Za-z_]\w*\*?)\s*\(/.exec(part) ?? /\b([A-Z]\w{2,}\*?)/.exec(part))?.[1])
+      .filter(Boolean);
+  const namedOn = (page, member) =>
+    new RegExp(`(?<![\\w])${member.replace("*", "")}${member.endsWith("*") ? "" : "(?:Async)?(?![\\w])"}`).test(page);
   const unnamed = [...builtinDeprecatedNames(), ...HAZARDS.map(([, name]) => name)].filter((name) => {
     const page = readPage(EXPLANATIONS[name].read);
-    return membersOf(name).some((member) => !page.includes(member));
+    return membersOf(name).some((member) => !namedOn(page, member));
   });
-  ok(unnamed.length === 0, `every built-in rule's reference page names its member, missing: ${unnamed.join(", ")}`);
+  ok(unnamed.length === 0, `every built-in rule's reference page names each of its members, missing: ${unnamed.join(", ")}`);
 
   const card = invariantCard();
   ok(

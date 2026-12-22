@@ -56,7 +56,7 @@ Stop if the miss list is not empty. Do not delete the old thing until the miss l
 1. Decide where the probe runs: a Script made in Edit before play, or one parented during play to `ServerScriptService` (Server) or the player's `PlayerGui` (Client).
 2. Write down the console line that will settle the question.
 3. Start play. Read console output once. Stop play.
-4. Remove any probe scripts made in Edit mode. Scripts made during play vanish when play stops.
+4. Remove any probe scripts made in Edit mode. Scripts made in `Server` or `Client` vanish when play stops.
 
 Stop after one run answers or refuses to answer. Do not poll a property to catch an animation.
 

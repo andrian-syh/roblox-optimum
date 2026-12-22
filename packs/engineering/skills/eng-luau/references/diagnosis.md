@@ -90,7 +90,7 @@ failures.
 |---|---|---|
 | Play Solo | Separate client and server simulations, one player | Defects that need a second player: ownership disputes, replication order between clients |
 | The Edit context | A separate VM from the running game | State the game holds; results that do not carry over |
-| Play mode in Studio | Changes are discarded when it stops | A fix that appears to work and was never saved |
+| Play mode in Studio | `Server` and `Client` changes are discarded when it stops | A fix that appears to work and was never saved |
 | Studio on a developer machine | Higher frame rate, no network latency unless the Network Simulator adds latency, jitter, and loss | Races that only lose on slow devices or slow links |
 | A single client | No second peer to disagree | Ownership, replication order, and streaming defects |
 

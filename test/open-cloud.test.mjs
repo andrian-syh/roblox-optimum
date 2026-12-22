@@ -86,6 +86,16 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
     assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: [scope] }).tier, "R", scope);
   }
   assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["game-pass:write"] }).tier, "X");
+  for (const joined of ["game-pass:write game-pass:read", "universe:write,universe:read", "game-pass:read-write"]) {
+    assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: [joined] }).tier, "X", joined);
+  }
+  assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["memory-store.queue:dequeue universe:read"] }).tier, "W");
+  for (const unknown of ["/assets/v1/assets:bulkCreate", "/assets/v1/assetsx"]) assert.equal(classify("POST", unknown).tier, "X", unknown);
+  for (const update of ["/assets/v1/assets/1", "/assets/v1/assets/1/versions:rollback", "/assets/v1/assets/1:archive"]) {
+    assert.equal(classify("POST", update).tier, "W", update);
+  }
+  assert.match(classify("PATCH", "/cloud/v2/creator-store-products/1").reason, /Creator Store/);
+  assert.match(classify("POST", "/matchmaking-api/v1/game-instances/shutdown").reason, /shuts down/);
   assert.equal(classify("POST", "/x:search", { scopes: ["universe:publish"] }).tier, "X");
   assert.match(classify("POST", "/game-runtime/v1/universes/1/places/2/versions/3/game-servers").reason, /Team Test/);
   assert.equal(classify("POST", "/cloud/v2/universes/1:publishMessage", { scopes: ["universe:read"] }).tier, "X");

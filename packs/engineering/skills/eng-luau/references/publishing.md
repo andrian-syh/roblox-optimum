@@ -109,7 +109,7 @@ From the [Community Standards](https://about.roblox.com/community-standards) and
 - **Rewards for likes or favorites:** no official rule allows or bans them. The game cannot detect a like, so the promise may be misleading, and likes are not a ranking signal anyway. Do not build one. A reward for joining an off-platform server points at a service the game may not name; do not build that either.
 - **Referral rewards** through the platform's own invite system, fixed rather than random, break none of the rules found ([growth-apis.md](growth-apis.md#referrals-and-invites)).
 - **Rarity claims in promotion** agree with the disclosed odds ([monetization-policy.md](monetization-policy.md#paid-random-items)).
-- **Paid brand content** is registered with Roblox at least 5 business days before it goes live and carries the standard ad label ([advertising policies](https://devforum.roblox.com/t/-/4527365)).
+- **Paid brand content** is registered with Roblox at least 5 business days before it goes live and carries the standard ad label ([advertising policies](https://devforum.roblox.com/t/4527365)).
 - **Paid creator videos** aimed at children carry a spoken and an on-screen disclosure with a plain word such as "paid" or "ad" at the start. Regulators have found that adult-style hashtags are not enough for a young audience ([CARU decision](https://bbbprograms.org/media/newsroom/decisions/roblox-advertising), [FTC endorsement guides](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking)).
 
 ## Launch readiness checklist

@@ -50,7 +50,7 @@ The rules that silently produce wrong behavior rather than an error. None is exo
 
 ### The new type solver: what is on by default
 
-Reached **[GA] general release** ([DevForum announcement](https://devforum.roblox.com/t/general-release-luau%E2%80%99s-new-type-solver/4084991), [currency/luau-runtime-task.md](currency/luau-runtime-task.md)). It is a rewrite, not a tweak: better inference, fewer false positives, read-only table properties, refinements that track variable changes, type functions, and relaxed casting rules.
+Reached **[GA] general release** ([DevForum announcement](https://devforum.roblox.com/t/4084991), [currency/luau-runtime-task.md](currency/luau-runtime-task.md)). It is a rewrite, not a tweak: better inference, fewer false positives, read-only table properties, refinements that track variable changes, type functions, and relaxed casting rules.
 
 - **Default for `--!nocheck` and `--!nonstrict`** for all users. Projects on those modes are already using it.
 - **`--!strict` stays on the old solver by default** and must opt in explicitly.

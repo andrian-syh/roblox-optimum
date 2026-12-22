@@ -49,7 +49,7 @@ Work through them in order: read Acquisition by source, compare the signals on t
 How it works ([Ads Manager](https://create.roblox.com/docs/production/promotion/ads-manager), [advertise](https://create.roblox.com/docs/production/promotion/advertise)):
 
 - Sponsored campaigns serve as tiles on Home and in Search with automated bidding: you set a daily or lifetime budget and a duration, and Roblox sets the bid.
-- **Search placement:** Ads Manager campaigns show automatically on Home and in search results; keyword targeting is no longer documented ([Ads Manager](https://create.roblox.com/docs/production/promotion/ads-manager)).
+- **Search placement:** Ads Manager campaigns show automatically on Home and in search results ([currency/cloud-data-publishing.md](currency/cloud-data-publishing.md)).
 - Converting Robux to ad credit is permanent; credits left when a campaign ends return to the account.
 - Audiences: all players, new players, recent players (needs 10,000 recent players), lapsed players (needs 20,000), with location, age, gender, genre, and device targeting.
 - Reports show spend, impressions, clicks, plays, cost per play, playtime, earnings, and return on ad spend. Data can lag 48 hours, plays and earnings are attributed for 30 days, and the first 24 hours are a learning phase.

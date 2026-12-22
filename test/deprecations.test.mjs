@@ -6,11 +6,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { DEPRECATED, builtinDeprecatedNames } from "../scripts/lib/core/catalog.mjs";
 import { inspect } from "../scripts/lib/validators/luau.mjs";
 
 const FLAGGED = [
-  ["local env = getfenv(1)", "getfenv() / setfenv()"],
-  ["setfenv(fn, {})", "getfenv() / setfenv()"],
+  ["local env = getfenv(1)", "getfenv()"],
+  ["setfenv(fn, {})", "setfenv()"],
   ["local n = table.getn(list)", "table.getn() / table.foreach() / table.foreachi()"],
   ["table.foreach(list, print)", "table.getn() / table.foreach() / table.foreachi()"],
   ["table.foreachi(list, print)", "table.getn() / table.foreach() / table.foreachi()"],
@@ -23,6 +24,10 @@ const FLAGGED = [
   ["StarterGui.ResetPlayerGuiOnSpawn = false", "StarterGui.ResetPlayerGuiOnSpawn"],
   ["workspace.Terrain:SetCell(0, 0, 0, material, block, orientation)", "Terrain:SetCell() / SetCells() / GetCell()"],
   ["Workspace.Terrain:GetCell(0, 0, 0)", "Terrain:SetCell() / SetCells() / GetCell()"],
+  ["workspace.Terrain:SetCells(region, material, block, orientation)", "Terrain:SetCell() / SetCells() / GetCell()"],
+  ['print("kb " .. collectgarbage("count"))', "collectgarbage()"],
+  ["local env = prefix..getfenv(2)", "getfenv()"],
+  ["local function setfenv() end\nlocal e = getfenv(1)", "getfenv()"],
 ];
 
 const CLEAN = [
@@ -38,6 +43,13 @@ const CLEAN = [
   "grid:SetCell(0, 0, value)",
   "voxels:GetCell(0, 0, 0)",
   "screenGui.ResetOnSpawn = false",
+  "gc.collectgarbage()",
+  "local function getfenv() end\nlocal e = getfenv(1)",
+  "bus:CheckUserBadgesAsync(1, ids)",
+  "shop:PromptPremiumPurchase(player)",
+  "skin:GetCharacterAppearanceAsync(1)",
+  "nav:ComputeRawPathAsync(a, b, 1)",
+  "nav:ComputeSmoothPathAsync(a, b, 1)",
 ];
 
 const findingsFor = (line) => inspect(line).filter((p) => /deprecated/i.test(p));
@@ -51,5 +63,15 @@ test("each built-in deprecation rule flags its Roblox call by name", () => {
 test("lookalike methods and modern replacements are not flagged", () => {
   for (const line of CLEAN) {
     assert.deepEqual(findingsFor(line), [], line);
+  }
+});
+
+test("no built-in rule recommends a replacement that is itself flagged", () => {
+  const builtin = builtinDeprecatedNames();
+  for (const [, name, replacement] of DEPRECATED) {
+    if (!builtin.has(name)) continue;
+    for (const call of replacement.match(/[A-Za-z_][\w.:]*\(\)/g) ?? []) {
+      assert.deepEqual(inspect(call.replace("()", "(x)")).filter((p) => /deprecated|discouraged/.test(p)), [], `${name} recommends ${call}`);
+    }
   }
 });

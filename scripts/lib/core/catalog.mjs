@@ -20,6 +20,11 @@ export const SKIP_REASON = {
 
 export const SECTIONS = ["VARIABLES", "FUNCTIONS", "INITIALIZATION"];
 
+/**
+ * Matches the start of a bare global call: not a method or field, but allowed after the `..` operator.
+ */
+const GLOBAL_CALL = String.raw`(?<![:\w])(?<!(?<!\.)\.)`;
+
 export const YIELDS = /(?:\btask\.wait\b|(?<![.:\w])wait\s*\(|:[Ww]ait\s*\(|\bcoroutine\.yield\b|Async\s*\()/;
 
 export const EXITS = /\bbreak\b|\breturn\b|(?<![.:\w])error\s*\(/;
@@ -46,7 +51,7 @@ const S = (className) => serviceReceiverPattern(className);
 
 const BUILTIN_DEPRECATED = [
   {
-    pattern: /(?<![.:\w])wait\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}wait\s*\(`),
     name: "wait()",
     replacement: "task.wait()",
     why:
@@ -56,7 +61,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])spawn\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}spawn\s*\(`),
     name: "spawn()",
     replacement: "task.spawn()",
     why:
@@ -66,7 +71,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])delay\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}delay\s*\(`),
     name: "delay()",
     replacement: "task.delay()",
     why: "Same legacy scheduler as spawn(), so the delay is a lower bound rather than a duration.",
@@ -74,7 +79,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])tick\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}tick\s*\(`),
     name: "tick()",
     status: "discouraged",
     replacement: "os.clock() or os.time()",
@@ -86,17 +91,27 @@ const BUILTIN_DEPRECATED = [
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])[gs]etfenv\s*\(/,
-    name: "getfenv() / setfenv()",
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}getfenv\s*\(`),
+    name: "getfenv()",
     replacement: "debug.info() for introspection",
     why:
       "Touching the function environment disables script optimizations for the whole script and " +
       "hides globals from analysis, so warnings go missing or wrong.",
-    instead: "debug.info() to inspect a function or caller; pass dependencies in explicitly instead of rewriting an environment.",
+    instead: "debug.info() to inspect a function or its caller.",
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])table\.(?:getn|foreachi?)\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}setfenv\s*\(`),
+    name: "setfenv()",
+    replacement: "debug.info() for introspection",
+    why:
+      "Touching the function environment disables script optimizations for the whole script and " +
+      "hides globals from analysis, so warnings go missing or wrong.",
+    instead: "dependencies passed in explicitly; nothing replaces rewriting an environment.",
+    read: "currency/luau-runtime-task.md",
+  },
+  {
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}table\.(?:getn|foreachi?)\s*\(`),
     name: "table.getn() / table.foreach() / table.foreachi()",
     replacement: "#t or a for loop",
     why: "Roblox deprecates these Lua 5.0 table helpers; each has a faster built-in form.",
@@ -104,7 +119,7 @@ const BUILTIN_DEPRECATED = [
     read: "currency/luau-runtime-task.md",
   },
   {
-    pattern: /(?<![.:\w])collectgarbage\s*\(/,
+    pattern: new RegExp(String.raw`${GLOBAL_CALL}collectgarbage\s*\(`),
     name: "collectgarbage()",
     replacement: "gcinfo()",
     why: "Roblox deprecates collectgarbage, and it never forced a collection: only \"count\" was ever accepted.",
@@ -119,7 +134,7 @@ const BUILTIN_DEPRECATED = [
       "The lowercase alias is deprecated. Every connection also needs an owner and a teardown path, " +
       "since a leaked one keeps its whole closure alive for the life of the session.",
     instead: ":Connect(), with the returned connection stored and disconnected by whatever owns it.",
-    read: "patterns/lifecycle.md",
+    read: "currency/luau-runtime-task.md",
   },
   {
     pattern: /[Hh]umanoid[\w.]*:LoadAnimation\s*\(/,

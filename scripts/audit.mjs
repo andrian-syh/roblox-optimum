@@ -18,6 +18,7 @@ const REF_MAX_BYTES = 25_600;
 const AGENT_MAX_BYTES = 12_288;
 const RULE_MAX_BYTES = 20_480;
 const DESCRIPTION_LIMIT = 250;
+const CHANGELOG_LINE_MAX = 120;
 const TRAILING = /[;,)\]}]\s*\/\/|^\s*[^\s/*"'`].*\s\/\/\s/;
 
 const ANTIGRAVITY_KEYS = new Set([
@@ -714,6 +715,56 @@ function auditComments() {
   notes.push(`${blocks} documentation blocks within comment rules`);
 }
 
+/**
+ * Checks that every maturity tag in pack Markdown is defined in the currency legend or in
+ * a Labels line of its own file, and that DevForum links use the short topic form.
+ */
+function auditTagsAndForumLinks() {
+  const legendFile = join(ROOT, "packs", "engineering", "skills", "eng-luau", "references", "currency", "engine-physics-world.md");
+  const legend = new Set([...readFileSync(legendFile, "utf8").matchAll(/^\| \*\*\[([^\]]+)\]\*\* \|/gm)].map((m) => m[1]));
+  if (legend.size === 0) problems.push("currency legend in engine-physics-world.md defines no maturity tags");
+  let tags = 0;
+  for (const path of walk(join(ROOT, "packs"), /\.md$/)) {
+    const rel = relative(ROOT, path).split("\\").join("/");
+    const text = readFileSync(path, "utf8");
+    const local = new Set([...text.matchAll(/^Labels:.*$/gm)].flatMap((m) => [...m[0].matchAll(/\*\*\[([^\]]+)\]\*\*/g)].map((t) => t[1])));
+    for (const [idx, line] of text.split(/\r?\n/).entries()) {
+      for (const m of line.matchAll(/\*\*\[([A-Za-z][A-Za-z ]*)\]/g)) {
+        tags++;
+        if (!legend.has(m[1]) && !local.has(m[1])) problems.push(`${rel}:${idx + 1}: maturity tag [${m[1]}] is not in the currency legend`);
+      }
+      for (const m of line.matchAll(/devforum\.roblox\.com\/t\/([^)\s]+)/g)) {
+        if (!/^\d+(?:\/\d+)?(?:\.json)?$/.test(m[1])) problems.push(`${rel}:${idx + 1}: DevForum link should be devforum.roblox.com/t/<id>, not /t/${m[1]}`);
+      }
+    }
+  }
+  notes.push(`${tags} maturity tags matched the currency legend`);
+}
+
+/**
+ * Checks the CHANGELOG section for the package version: it exists, has a compare link, and
+ * keeps every bullet within the release line limit.
+ */
+function auditChangelog() {
+  const version = readJson("package.json")?.version;
+  const text = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+  const start = text.indexOf(`## [${version}]`);
+  if (start < 0) {
+    problems.push(`CHANGELOG.md has no section for ${version}`);
+    return;
+  }
+  if (!text.includes(`[${version}]: https://github.com/andrian-syh/roblox-optimum/compare/`)) {
+    problems.push(`CHANGELOG.md has no compare link for ${version}`);
+  }
+  const end = text.indexOf("\n## [", start + 1);
+  const section = text.slice(start, end < 0 ? undefined : end).split(/\r?\n/);
+  for (const line of section) {
+    if (line.startsWith("- ") && line.length > CHANGELOG_LINE_MAX) {
+      problems.push(`CHANGELOG.md [${version}] bullet is ${line.length} chars (max ${CHANGELOG_LINE_MAX}): ${line.slice(0, 60)}`);
+    }
+  }
+}
+
 auditPackageAndManifests();
 auditHooks();
 auditPacksAndSkills();
@@ -722,6 +773,8 @@ auditRulesAndCardSync();
 auditDependencyInversion();
 auditProseQuality();
 auditComments();
+auditTagsAndForumLinks();
+auditChangelog();
 
 for (const n of notes) console.log(`  ${n}`);
 if (problems.length === 0) {

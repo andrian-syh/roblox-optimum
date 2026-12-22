@@ -10,7 +10,7 @@ Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 
 
 | Area | Status | Notes |
 | :--- | :--- | :--- |
-| Updated `TextChatService` (`PlatformIntegratedChat`, `TextChannelWindow`, `TextChannel.AddPlayersOnJoin`) | Opt-in now; automatic February 2027; required May 2027 (opt-out ends March or May 2027) | Announced 21 October 2026 ([DevForum](https://devforum.roblox.com/t/-/4948433)). When opted in, `TextChatMessage.Text`, `.Translation`, `.PrefixText` read `""` (`OnIncomingMessage` and `Player.Chatted` give no content); non-chat text surfaces update at most once a minute. All user chat goes through a `TextChannel`. |
+| Updated `TextChatService` (`PlatformIntegratedChat`, `TextChannelWindow`, `TextChannel.AddPlayersOnJoin`) | Opt-in now; automatic February 2027; required May 2027 (opt-out ends March or May 2027) | Announced 21 October 2026 ([DevForum](https://devforum.roblox.com/t/4948433)). When opted in, `TextChatMessage.Text`, `.Translation`, `.PrefixText` read `""` (`OnIncomingMessage` and `Player.Chatted` give no content); non-chat text surfaces update at most once a minute. All user chat goes through a `TextChannel`. |
 | Orthographic camera (`Camera.ProjectionType`, `OrthographicMode`, `OrthographicSize`, `ViewStretch`) | **[Beta]**, Studio only | 30 October 2026. Published games cannot use it yet. |
 | `AnimationPlayer` under an `ImageLabel` (AnimatedImage assets) | **[Studio Beta]** 2 December 2026 | Cannot be published yet ([DevForum](https://devforum.roblox.com/t/5012654)). Old `AnimatedImage` class (v738 to v742) is gone. |
 | `UIShadow.Inset`, `ShowBehindParent`, `Mode` (`Enum.ApplyShadowMode` `Shape` or `Text`) | **[GA]** | `Mode = Text` shadows glyphs of `TextLabel`, `TextButton`, or `TextBox`; `Spread`, `Inset`, `ShowBehindParent` do nothing in text mode. A child `UIGradient` colors the shadow. |
@@ -19,7 +19,7 @@ Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 
 | `UIStroke.BorderStrokePosition`, `StrokeSizingMode`, `BorderOffset` | **[GA]** | Documented; v748 probe defaults `Outer`, `FixedSize`, `0`. |
 | `StarterGui.ClipsDescendantsSupportsRotation` | Removed | Gone in v748 probe: rotated descendants always clip. |
 | `GuiService:SetUIScaleMultiplier()`, `GetAutoUIScaleHundredths`, `GetEffectiveUIScaleHundredths` | **[Undocumented]**, `RobloxScriptSecurity` | Shipped code cannot call them; read `GuiService.PreferredTextSize` instead. |
-| `AudioStreamReader`/`AudioStreamWriter` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on them. |
+| `AudioStreamReader`/`AudioStreamWriter` | **[GA]** | Reference pages now exist; `None` security. |
 | `UIBlur` | **[Studio Beta]** | Blurs behind its parent `GuiObject` under a `ScreenGui` only; published games cannot use it; at most 10 active blurs ([DevForum](https://devforum.roblox.com/t/5025072)). |
 | `ViewportCamera`, `AudioWindSynthesizer`, Acoustic Occlusion and Reverb | Unconfirmed | Wait for API dump confirmation and probe before shipping. |
 
