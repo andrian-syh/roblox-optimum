@@ -7,7 +7,7 @@ How to prove a change works in the running engine, not just by reading the code,
 - **Drive the affected flow end-to-end.** A change to a purchase path is verified by executing a purchase in a live session and observing the result. A clean typecheck or a passing pure-logic unit test is necessary, not sufficient, for anything that touches Instances, replication, or scheduling.
 - **Condition-driven waits, not blind sleeps.** Test code waits for the observable condition with a bounded timeout (`repeat task.wait(0.1) until done or os.clock() > deadline`) instead of a fixed `task.wait(3)`: fixed sleeps make tests both slow and flaky. (Polling is legitimate *in test code*; the no-polling rule targets production code.)
 - **Assert through observable markers.** Emit structured, greppable lines (`print("[TEST] key=", value)`) at the assertion points and read them from console output: a verification whose pass/fail can't be seen from the log wasn't a verification.
-- **Replication needs multiple clients.** Anything involving remotes, replication timing, or StreamingEnabled gets a multi-client session (**Server & Clients**, up to eight clients; Team Test is a shared session for collaborators, not a multi-client harness): a single-Play session hides every networking bug.
+- **Replication needs multiple clients.** Anything involving remotes, replication timing, or StreamingEnabled gets a multi-client session (**Server & Clients**, up to eight clients; a Team Test is for collaborators, each of whom can run their own or join another, not a multi-client harness): a single-Play session hides every networking bug.
 - **Leave no residue.** Test scripts, tags, and instances created for verification are removed when done; prefer mechanisms that clean themselves up (see play-mode note below).
 
 ## Studio-native / MCP environments
@@ -47,7 +47,7 @@ Once a finding passes all four steps, assign it a severity (**Blocker**, **Corre
 ## Studio testing workflow
 
 - **Server-script breakpoints** during Team Test where available.
-- **Network conditions:** Advanced Network Simulation (Studio Settings to Network): test remotes and prediction at 100 to 200 ms latency with loss *before* shipping, because netcode always works on localhost.
+- **Network conditions:** Network Simulator (beta, **Test** > **Device Simulator** > **Network**) or the **Network** tab of Studio Settings, which share the same emulation settings: test remotes and prediction at 100 to 200 ms latency with loss *before* shipping, because netcode always works on localhost.
 - **Profiling:** MicroProfiler/ScriptProfiler workflow and memory-leak watching per performance.md (see `eng-luau` or `eng-review`).
 - **Cloud paths need the right session.** DataStore access is off in Studio until enabled, and **secrets resolve only in live servers and Team Test, unless they are also set under Local Secrets**: a local playtest silently takes the failure branch of any code that reads one. Drive save, load, and purchase flows in a session where those calls actually reach the backend, and force a shutdown mid-session to test the flush path.
 
@@ -61,7 +61,7 @@ Before closing any performance-sensitive system or optimization pass, validate a
    - Force character respawn / re-entry 20 times consecutively.
    - Inspect **Scene Analysis to Unparented Instances** and **Animation Memory**: active signal counts and Lua heap must return to baseline after garbage collection, with zero unparented model references leaking.
 2. **Replication & Data Ping Saturation Test:**
-   - Run a simulated combat / interaction scene with maximum players and entities under Studio Network Simulation (`Alt+S`, 100 to 150 ms latency with loss).
+   - Run a simulated combat / interaction scene with maximum players and entities under network simulation (100 to 150 ms latency with loss).
    - Check `Shift + F3` (Debug Stats) and Developer Console Server Stats: **Data Ping must not blow out significantly beyond Network Ping**. If Data Ping spikes, throttle remote firing rates or compress payloads into binary buffers.
 3. **Full-Load Baseline Frame Test (Device Emulator):**
    - Test with maximum realistic entity counts (100+ entities/projectiles).

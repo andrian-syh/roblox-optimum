@@ -42,7 +42,7 @@ Roblox ships four skills for this tool: `rbx-open-cloud-usage` (endpoints and er
 
 ## The permission page
 
-The user sets the grant in **Assistant** > **…** > **Settings** > **MCP Permissions** tab, also reachable from the MCP status indicator at the bottom right of Studio. The agent cannot read or change this page. Ask which sections are on, or infer it from the first denial.
+The user sets the grant in **Assistant** > **…** > **Settings** > **MCP Permissions** tab, also reachable from the MCP status indicator at the bottom right of Studio or from **Start Page** > **MCP** > **Permissions**. Where `get_permissions` and `request_permission_change` exist, read the grant with the first and ask for a change with the second; nothing changes until the user approves it in Studio. Otherwise ask which sections are on, or infer it from the first denial.
 
 - **Per game, per person.** Grants are saved to the user's account for each game. Collaborators set their own; enabling a scope for one person enables it for nobody else. A staging game and a production game are granted separately, but one person can grant both, so the agent's own environment check still applies.
 - **External clients only.** The grants apply to external MCP clients, not to the built-in Assistant.

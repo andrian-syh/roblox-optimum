@@ -24,6 +24,8 @@ Corrected Open Cloud tiers, checker reference pointers, and Luau and engine fact
 - Removed `ModerationService`, `AnimationPlayer`, and most of `BranchService` from the list of classes scripts cannot use.
 - Corrected `AudioEmitter` falloff to `SetDistanceAttenuation()`, SLIM world models to need no avatar setting, and `IsTenFootInterface()` to superseded rather than deprecated.
 - Corrected the announcement date of the 16+ Content May Vary path and dropped the Studio MCP tool counts.
+- Updated Studio MCP guidance: agents read and request permissions with `get_permissions` and `request_permission_change`, `Edit` changes made during a playtest persist, and publishing on request needs confirmation and `universe:publish`.
+- Updated Team Test and Network Simulator guidance and added headless Studio (Early Access).
 
 ## [2.1.0] - 2026-12-19
 

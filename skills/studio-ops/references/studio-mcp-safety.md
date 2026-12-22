@@ -27,7 +27,7 @@ Tools that take `datamodel_type` reach one DataModel per call. Read the allowed 
 | Reach a module's live state (services, registries) | Play | A probe Script in `ServerScriptService` or a LocalScript in `PlayerGui` ([verification.md](verification.md#studio-native--mcp-environments)) |
 | Drive input or move the character | Play | Input and navigation tools in `Client` |
 
-- `Edit` is rejected while play runs. Stop play first, or use `Server` or `Client`.
+- `Edit` writes made while play runs stay in the place after play stops, and the place can be saved only once the playtest ends. Where a build still rejects `Edit` during play, stop play first, or use `Server` or `Client`.
 - Only one Server and one Client DataModel are addressable, so a multi-client test cannot pick a second client window.
 - Tools without a `datamodel_type` parameter, such as the script readers, read the edit place.
 
@@ -35,7 +35,7 @@ Tools that take `datamodel_type` reach one DataModel per call. Read the allowed 
 
 MCP writes into a live place. Treat every write as permanent unless you have proven otherwise.
 
-- **Play-mode work is discarded.** Anything created or edited while playtesting disappears when play stops. Author in Edit mode. If you must run something during play, treat it as throwaway and re-apply it in Edit mode afterwards.
+- **`Server` and `Client` work is discarded.** Anything created or edited in those DataModels disappears when play stops. Author in `Edit`. If you must change something on the running server or client, treat it as throwaway and re-apply it in `Edit` afterwards.
 - **Confirm the active Studio instance before writing.** Writing to the wrong connected place is silent and easy.
 - **A mistyped script path can create a new script instead of editing the intended one**, leaving an orphan and leaving the real bug unfixed. Verify the path first; treat script creation as a deliberate, announced act.
 - **Undo after arbitrary Luau is a safety net, never the plan.** The official server runs each `execute_luau` call inside its own change-history recording, so one call is one undo step for the user, and `ChangeHistoryService:TryBeginRecording` inside the call returns `nil`. Other servers and other tools may not do this. `Destroy`, `ClearAllChildren`, and mass property writes still count as permanent until an undo has been shown to restore them. Before a destructive run, count the affected instances and report the number, then get confirmation. Prefer a dry run that only reports what *would* change.
@@ -65,7 +65,7 @@ These return without an error while the place is unchanged or wrong. Each has a 
 | A missing or invalid `studio_id` error | The call did not name a Studio | List the Studio instances and pass the id |
 | The Studio listing is empty | The MCP toggle is off, the built-in plugin failed to load (common after joining a Team Create session), or the client failed to authenticate | Stop. Tell the user to restart Studio and check Manage MCP Servers. Do not retry in a loop |
 | `Target is not reachable` during Play | A platform fault with Play-mode tools; it has come and gone between builds | Stop the playtest work and report it. Edit-mode calls may still work |
-| `Edit` rejected | Play is running | Stop play, or target `Server` or `Client` |
+| `Edit` rejected | Play is running on a build that does not accept `Edit` writes during play | Stop play, or target `Server` or `Client` |
 | `execute_luau` cannot `require`, or `_G` is nil | The execution thread is capability-restricted in this build | Read `.Source` and compile with `loadstring` instead, or use a probe Script in play |
 | A scope "has not been granted", or 403 "Scope not authorized." from `open_cloud_invoke` | The user's MCP Permissions for this game withhold that scope | Stop. Ask the user to grant the one scope named. Never retry or route around it ([open-cloud.md](open-cloud.md#errors-and-when-to-stop)) |
 | 401 from `open_cloud_invoke`, or 403 with the scope enabled | A 401 may be a stale token; a repeat, or a 403 with the scope on, means the endpoint does not accept the MCP token | Retry a 401 once. Otherwise stop and suggest the Creator Dashboard or the user's own API key |
