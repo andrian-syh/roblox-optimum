@@ -43,3 +43,9 @@ All Markdown files pass two gates before merging:
 ## Release and version policy
 
 Version numbers stay locked across `package.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.antigravity-plugin/plugin.json`, `plugin.json`, pack manifests, and skill frontmatter via `node scripts/check-versions.mjs`. No configuration or documentation file may pin `@latest` or a fixed patch release in install snippets.
+
+Each release raises one part of the `X.Y.Z` version, chosen by the largest change it ships:
+
+- Patch (`Z`): corrections and refreshes within the existing scope, such as fact updates, reference rewrites, new or adjusted checker rules, Open Cloud tier fixes, and small improvements to existing skills, validators, or tools.
+- Minor (`Y`): a new capability, such as a skill, role pack, MCP tool, or Tier-1 harness, or a substantial change to how an existing capability behaves.
+- Major (`X`): a change to the repository's foundation that requires users to migrate, such as renamed or removed skills, a new pack layout, or removed commands.
