@@ -8,6 +8,11 @@
   { "query": "animate a typewriter dialogue box using MaxVisibleGraphemes and ReducedMotionEnabled", "should_trigger": true },
   { "query": "run check_ui_spec and a Device Simulator read-back script on StarterGui", "should_trigger": true },
   { "query": "kenapa StyleQuery saya tidak aktif dan CanvasGroup bikin teks buram di mobile?", "should_trigger": true },
+  { "query": "my countUp animation ends on the wrong number when two rewards arrive quickly", "should_trigger": true },
+  { "query": "100 coins picked up at once drops frame rate from all the fly-to-counter tweens", "should_trigger": true },
+  { "query": "players see 0 coins for a moment on join before their data loads", "should_trigger": true },
+  { "query": "StyleQuery SetCondition does nothing and shows no error", "should_trigger": true },
+  { "query": "pakai HapticEffect dan ParticleEmitter2D untuk efek reward yang hemat performa", "should_trigger": true },
 
   { "query": "check if 48x48 touch targets and 4.5:1 contrast pass WCAG on my mockup", "should_trigger": false },
   { "query": "how do I fix black outlines on transparent PNG icons in Roblox", "should_trigger": false },
@@ -16,5 +21,8 @@
   { "query": "export a rigged character mesh from Blender with glTF", "should_trigger": false },
   { "query": "wire AudioEmitter and AudioListener for 3d spatial sound", "should_trigger": false },
   { "query": "write server-authoritative DataStore UpdateAsync persistence", "should_trigger": false },
-  { "query": "diagnose why leaderstats reset when players rejoin", "should_trigger": false }
+  { "query": "diagnose why leaderstats reset when players rejoin", "should_trigger": false },
+  { "query": "what WCAG contrast ratio and touch size should my shop buttons meet", "should_trigger": false },
+  { "query": "design the experience icon and thumbnail for the home page", "should_trigger": false },
+  { "query": "susun layout layar inventory dan shop untuk semua genre", "should_trigger": false }
 ]

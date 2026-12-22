@@ -1,51 +1,57 @@
 ---
 name: ui-ux-design
-description: "Designs cross-platform Roblox UX flows, HUD hierarchy, responsive ergonomics, WCAG accessibility, and localization readiness. Covers mobile thumb zones and 48x48dp minimum touch targets, console 10-foot UI and gamepad focus navigation, ScreenGui.ScreenInsets for PC ultrawide and notches, 4.5:1 / 3:1 contrast ratios, PreferredTextSize and ReducedMotionEnabled, and 30-40% AutoLocalize expansion buffers."
+description: "Designs Roblox UI and UX across touch, gamepad, keyboard and mouse, and TV: HUD hierarchy and DisplayOrder layering, screen recipes for shops, inventories, modals, combat HUDs, gacha with policy-compliant odds, and anti-scam trade windows, responsive layout with flex, StyleQuery, and ScreenInsets, BillboardGui and SurfaceGui, typography, RichText escaping, TextBox and on-screen keyboards, filtering and localization, gamepad focus, SecondaryActivated, UIDragDetector, InputSink, the 44 px touch floor, WCAG and XAG contrast and text sizes, PreferredTextSize, PreferredTransparency, and ReducedMotionEnabled."
 license: MIT
-compatibility: "Roblox Studio Device Emulator, Controller Emulator, WCAG 2.1, Xbox XAG"
+compatibility: "Roblox Studio Device Emulator, Controller Emulator, WCAG 2.2, Xbox Accessibility Guidelines"
 metadata:
   version: "2.1.2"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---
 
-# Roblox UI and UX design standards
+# Roblox UI and UX design
 
-Design clear, cross-platform interfaces before building trees or writing styles. Keep HUD clutter minimal, touch targets generous, contrast readable, and text resilient to translation expansion.
+Decide how each screen looks, reads, and behaves on every device before building it, so the build matches a plan that already works for touch, gamepad, keyboard, TV, translated text, and the player's accessibility settings.
 
-Goal order: usability across touch/gamepad/desktop, WCAG and platform accessibility, zero clipping across aspect ratios, localization safety.
+Goal order: the player finishes the task on every input, readable and accessible text and contrast, no clipping on any screen shape, honest and safe flows for money and trades.
 
-## Cross-platform ergonomics and WCAG floors
+## Floors
 
-| Requirement | Threshold or rule | Authority |
+| Check | Floor | Source |
 | :--- | :--- | :--- |
-| Mobile touch hit target | Minimum `48x48` dp interactive target; keep clear of bottom-left/right control corners | Material / Mobile Ergonomics + `check_ui_spec` |
-| Body text contrast | Minimum `4.5:1` ratio (`Color3:GetContrastRatio`) | WCAG 1.4.3 / XAG 102 |
-| Large text & UI controls contrast | Minimum `3:1` ratio (large text `>= 36` px at 100 DPI, icons, focus rings) | WCAG 1.4.11 / XAG 102 |
-| Smallest readable font size | `18` px on PC/mobile, `26` px on console 1080p (`52` px at 4K) | Xbox XAG 101 |
-| Safe area framing | Use `ScreenGui.ScreenInsets = CoreUISafeInsets` (never `None` for interactive controls) | Roblox `ScreenGui` |
-| Translation length buffer | Reserve `30%` to `40%` width/height expansion room via `AutomaticSize` and `TextWrapped` | Localization standard |
-| Color & sound independence | Pair color states with icons/labels; pair audio alerts with visual markers | Roblox Accessibility / WCAG 1.4.1 |
+| Touch target | `44x44` px, `48` preferred, about `8` px apart; `24` px WCAG hard floor | Apple HIG, Android, WCAG 2.5.8 |
+| Text contrast | `4.5:1`; `3:1` for large or inactive text | WCAG 1.4.3, XAG 102 |
+| Icon and control contrast | `3:1` | WCAG 1.4.11 |
+| Smallest text | Glyph height `18` px on PC and mobile, `26` px on console at 1080p | XAG 101 |
+| Interactive safe area | `ScreenInsets = CoreUISafeInsets` | Roblox |
+| Color | Never the only cue | WCAG 1.4.1 |
 
-Run `check_ui_spec` to verify touch targets, `TextScaled` constraints, contrast ratios, `AutoLocalize`, gamepad focus wiring, and `ScreenInsets`.
+`check_ui_spec` checks touch size and spacing, contrast (including inactive text), text size, `TextScaled` bounds, `AutoLocalize`, gamepad focus, `ScreenInsets`, `BillboardGui` `MaxDistance`, Reduce Motion, and UI image size from measured values.
 
 ## Reference routing
 
-- [ergonomics-and-a11y.md](references/ergonomics-and-a11y.md): thumb zones, console 10-foot UI and gamepad focus loops, `ViewportDisplaySize`, `PreferredTextSize`, `PreferredTransparency`, `ReducedMotionEnabled`, and `AutoLocalize` string-expansion rules
+Read only the reference the task needs:
 
-## Design workflow
+- [ergonomics-and-a11y.md](references/ergonomics-and-a11y.md): every accessibility number with its source, thumb zones, console and TV, `PreferredTextSize`, `PreferredTransparency`, `ReducedMotionEnabled`, color independence, readability over the 3D world
+- [typography-and-text.md](references/typography-and-text.md): type system, `FontFace`, text sizing and truncation, `GetTextBoundsAsync`, RichText tags and escaping, graphemes, `TextBox` and the on-screen keyboard, filtering, localization, right-to-left text, number formatting
+- [layout-and-world-ui.md](references/layout-and-world-ui.md): list, flex, grid, table, page, and scroll layouts, Scale and breakpoints, `StyleQuery` conditions, `ScreenInsets` and screen shapes, `BillboardGui` and `SurfaceGui`
+- [input-and-focus.md](references/input-and-focus.md): `Activated` and `SecondaryActivated`, `PreferredInput` and glyphs, touch gestures, gamepad selection and focus, `UIDragDetector`, `InputSink`
+- [screen-recipes.md](references/screen-recipes.md): `DisplayOrder` layers and the modal queue, HUD, shop, inventory, modal, combat, economy, gacha, trade, RPG, onboarding, notification, settings, and loading screens, and the five states every screen needs
 
-1. **Audit context and input modes:** assume touch, gamepad, and keyboard/mouse simultaneously unless explicitly scoped otherwise. Never branch layouts on `UserInputService.TouchEnabled`; design responsive rules on `ViewportDisplaySize` and `PreferredInput`.
-2. **Establish HUD hierarchy:** keep one primary action per modal, align columns cleanly, avoid nested boxes inside boxes, and move contextual actions (`Open`, `Pickup`) to `ProximityPrompt`s on mobile.
-3. **Verify safe areas and ultrawide framing:** place interactive HUDs inside `CoreUISafeInsets` (`DeviceSafeInsets` only when deliberately matching topbar edges; `None` strictly for full-bleed non-interactive backdrops).
-4. **Lock accessibility and localization:** size body copy with `TextSize` + `AutomaticSize` so `GuiService.PreferredTextSize` works (`TextScaled` ignores player text-size preferences); reserve `30%-40%` expansion slack and keep `AutoLocalize = true` on all user-facing labels.
-5. **Hand off specs:** pass token palettes, state specs, and focus-order maps to `ui-ux-systems`, and icon/panel briefs to `art-2d`.
+## Workflow
+
+1. **Assume every input** (touch, gamepad, keyboard and mouse) and every screen shape unless the project rules some out. Branch on `ViewportDisplaySize` and `PreferredInput`, never on `TouchEnabled`.
+2. **Plan the hierarchy:** one primary action per screen, the layer each screen lives on, and the five states it must show.
+3. **Plan the text:** the type scale, what wraps and what truncates, what is player-written and needs escaping and filtering, and what localizes.
+4. **Check the floors** above with `check_ui_spec` on measured values.
+5. **Hand off** tokens, states, and focus order to `ui-ux-systems`, and icon and panel briefs to `art-2d`.
 
 ## Connected skills
 
 | Hand-off need | Target skill | MCP URI |
 | :--- | :--- | :--- |
-| Implement `StyleSheet` tokens, responsive queries, and UI code | [ui-ux-systems](../ui-ux-systems/SKILL.md) | `skill://roblox-optimum/ui-2d/ui-ux-systems` |
-| Create HUD icons, 9-slice panels, sprites, and thumbnails | [art-2d](../art-2d/SKILL.md) | `skill://roblox-optimum/ui-2d/art-2d` |
-| Align HUD prompts with core loop, FTUE, and retention | `design-systems` | `skill://roblox-optimum/design-economy/design-systems` |
-| Check store listing copy, localization markets, and maturity UI | `growth-publishing` | `skill://roblox-optimum/growth-pm/growth-publishing` |
+| Build `StyleSheet` tokens, motion, lists, and UI code | [ui-ux-systems](../ui-ux-systems/SKILL.md) | `skill://roblox-optimum/ui-2d/ui-ux-systems` |
+| Make icons, frames, sprites, and the visual language | [art-2d](../art-2d/SKILL.md) | `skill://roblox-optimum/ui-2d/art-2d` |
+| Price, odds, and economy behind shop and gacha screens | `economy-monetization` | `skill://roblox-optimum/design-economy/economy-monetization` |
+| Core loop, onboarding goals, and retention behind HUD prompts | `design-systems` | `skill://roblox-optimum/design-economy/design-systems` |
+| Store listing, localization markets, and maturity settings | `growth-publishing` | `skill://roblox-optimum/growth-pm/growth-publishing` |

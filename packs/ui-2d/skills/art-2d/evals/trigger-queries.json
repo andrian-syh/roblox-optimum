@@ -8,6 +8,11 @@
   { "query": "compose a 1920x1080 thumbnail that improves QPTR without violating listing rules", "should_trigger": true },
   { "query": "my icon looks cluttered when Roblox shrinks it to 150x150 on mobile", "should_trigger": true },
   { "query": "cara mencegah garis hitam di pinggir gambar transparan saat upload aset 2D Roblox", "should_trigger": true },
+  { "query": "pick a visual style and corner radius scale for my glossy casual game UI", "should_trigger": true },
+  { "query": "use UIGradient conical type to draw a radial cooldown ring without a sprite sheet", "should_trigger": true },
+  { "query": "is UIBlur safe to ship in a published game or is it still studio beta", "should_trigger": true },
+  { "query": "nested rounded panels look wrong, how should inner corner radius relate to padding", "should_trigger": true },
+  { "query": "buat palet warna peran dan warna rarity yang aman untuk colorblind di UI game", "should_trigger": true },
 
   { "query": "write a StyleSheet with StyleRule hover states and StyleDerive theme tokens", "should_trigger": false },
   { "query": "check WCAG 4.5:1 contrast and 48x48 touch target compliance", "should_trigger": false },
@@ -16,5 +21,8 @@
   { "query": "configure ParticleEmitter overdraw budgets for mobile", "should_trigger": false },
   { "query": "analyze why our Recommended for You impressions dropped this week", "should_trigger": false },
   { "query": "model dual-currency sinks and faucets to prevent inflation", "should_trigger": false },
-  { "query": "write a server-side ProcessReceipt handler for developer products", "should_trigger": false }
+  { "query": "write a server-side ProcessReceipt handler for developer products", "should_trigger": false },
+  { "query": "write a virtualized inventory grid module with pooled cells", "should_trigger": false },
+  { "query": "escape player names before putting them in a RichText label", "should_trigger": false },
+  { "query": "bagaimana layout HUD supaya tidak tertutup notch di HP", "should_trigger": false }
 ]

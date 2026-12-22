@@ -1,46 +1,65 @@
-# Cross-platform ergonomics, accessibility, and localization
+# Ergonomics and accessibility
 
-Every Roblox interface runs across portrait phones, landscape tablets, 1080p/4K TVs with gamepads, and ultrawide desktop monitors.
+This page owns the pack's accessibility numbers: touch targets, contrast, minimum text, transparency, motion, and color independence, each with its source. Other references link here instead of repeating them. Text, input, and layout details live in [typography-and-text.md](typography-and-text.md), [input-and-focus.md](input-and-focus.md), and [layout-and-world-ui.md](layout-and-world-ui.md).
 
-## Mobile ergonomics and thumb zones
+Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Standard]** an external standard or platform guideline (WCAG, Xbox Accessibility Guidelines, Apple HIG, Material), **[Heuristic]** design practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
 
-- **Reserved zones:** Roblox touch thumbstick and jump controls occupy the lower-left and lower-right corners. Never place HUD triggers, currency buttons, or chat toggles in those corners.
-- **Reachable comfort arc:** place frequent gameplay actions inside natural two-thumb arcs (note that tablet reach zones sit closer to the lower side edges than phones).
-- **48x48dp touch floor:** make every interactive `GuiButton` hit area at least `48x48` pixels/dp with spacing between adjacent controls so fast taps do not misfire.
-- **Context-based UI:** show prompts such as "Open" or "Interact" only while near the target via `ProximityPrompt` instead of crowding persistent mobile HUDs.
+## Numbers and sources
 
-## Console 10-foot UI and gamepad navigation
-
-- **Display sizing:** read `GuiService.ViewportDisplaySize` (`Small`, `Medium`, `Large`) rather than `GuiService:IsTenFootInterface()`, which Roblox documents as superseded by it.
-- **Viewing distance:** target at least `26` px text at 1080p (`52` px at 4K) on `Large` TV viewports versus `18` px on desktop/mobile.
-- **Focus entry and exit:** set `Selectable = true` on every interactive control, assign `GuiService.SelectedObject` when opening a modal or menu, and explicitly wire `NextSelectionUp`, `NextSelectionDown`, `NextSelectionLeft`, and `NextSelectionRight` on grids or custom layouts so focus never traps.
-- **Live input switching:** track `UserInputService:GetLastInputType()` and `LastInputTypeChanged` (or `StyleQuery` `PreferredInput`) to swap button glyph hints when a player switches between keyboard, mouse, touch, and gamepad mid-session.
-
-## Desktop ultrawide and ScreenInsets
-
-| `ScreenGui.ScreenInsets` | Behavior | Use for |
+| Check | Value | Source |
 | :--- | :--- | :--- |
-| `CoreUISafeInsets` (default) | Clears topbar controls and device notches/cutouts | All interactive HUDs, shops, and menus |
-| `DeviceSafeInsets` | Clears device cutouts only (reaches topbar height) | Top-edge banners clear of hardware notches |
-| `TopbarSafeInsets` | Fits the space between topbar icons and right safe edge | Compact custom status pills beside topbar |
-| `None` | Full viewport including notches | Non-interactive full-bleed backdrops only |
+| Touch target hard floor | `24x24` px, unless the target is spaced so a `24` px circle around it touches no other target | WCAG 2.2 2.5.8 **[Standard]** ([Target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)) |
+| Touch floor | `44x44` px | Apple HIG `44` pt **[Standard]** ([Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)) |
+| Preferred touch size and gap | `48x48` px, about `8` px apart | Android `48` dp **[Standard]** ([Android accessibility](https://developer.android.com/guide/topics/ui/accessibility/apps)) |
+| Physical touch zone | `9x9` mm | Roblox UI curriculum **[Roblox]** ([Choose an art style](https://create.roblox.com/docs/tutorials/curriculums/user-interface-design/choose-an-art-style)) |
+| Body text contrast | `4.5:1` | WCAG 1.4.3 **[Standard]** ([Contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)) |
+| Large text contrast | `3:1`; large is `36` px at 1080p on PC, `36` px at 100 DPI on mobile, `52` px at 1080p on console | WCAG 1.4.3, XAG 102 **[Standard]** ([XAG 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)) |
+| Icons, controls, focus rings | `3:1` against what surrounds them | WCAG 1.4.11 **[Standard]** |
+| Inactive (disabled) text | `3:1` | XAG 102 **[Standard]**; WCAG exempts inactive components |
+| Smallest text | Glyph height `18` px on PC and mobile, `26` px on console at 1080p, `52` px at 4K | XAG 101 **[Standard]** ([XAG 101](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101)) |
+| Scaled text floor | `MinTextSize` at least `9` | Roblox **[Roblox]** ([UITextSizeConstraint](https://create.roblox.com/docs/reference/engine/classes/UITextSizeConstraint)) |
+| Flashing | No more than three flashes in any one second | WCAG 2.3.1, XAG 118 **[Standard]** ([Three flashes](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)) |
 
-- Keep `ScreenGui.ClipToDeviceSafeArea = true`.
-- Never toggle legacy `IgnoreGuiInset = true` on interactive HUD containers (doing so silently shifts `CoreUISafeInsets` to `DeviceSafeInsets`); use `ScreenInsets` explicitly.
-- Anchor root frames with `AnchorPoint = Vector2.new(0.5, 0.5)` and constrain ultrawide stretching with `UISizeConstraint` or `UIAspectRatioConstraint`.
+Treating one UI pixel as one point or dp is an approximation, so check sizes on the smallest phone in Device Emulator. `check_ui_spec` applies the touch, contrast, and text rows; heuristic checks report as `Advisory`.
 
-## WCAG contrast and player accessibility settings
+## Touch ergonomics
 
-- **Contrast ratios:** enforce `4.5:1` for normal body text and `3:1` for large text (`>= 36` px at 100 DPI on mobile), disabled labels, and UI control boundaries/icons. Measure tokens once with `Color3:GetContrastRatio` or pick pairs with `GetContrastingColor`.
-- **Player Visual Settings (Settings menu):**
-  - `GuiService.PreferredTextSize` (`Medium`, `Large`, `Larger`, `Largest`): use fixed `TextSize` tokens paired with `AutomaticSize` and `TextWrapped = true`. Avoid `TextScaled` for body text because `TextScaled` ignores `PreferredTextSize`. When using `TextScaled` on decorative banners, add `UITextSizeConstraint` (`MinTextSize >= 9`).
-  - `GuiService.PreferredTransparency` (`0` opaque to `1` default): multiply panel `BackgroundTransparency` against this property when toggled (`TransparentBack` pattern).
-  - `GuiService.ReducedMotionEnabled`: skip positional slides and set tween duration to `0` (or replace with subtle opacity fades) when enabled.
-- **Non-reliance:** never encode health, rarity, error, or readiness solely by color or sound; add icons, shape cues, or captions.
+- Keep frequent actions in the thumbs' reach at the lower sides, and leave the lower-left joystick and lower-right jump corners empty **[Roblox]**.
+- Show context actions near their target with a `ProximityPrompt` instead of a permanent button **[Roblox]**.
+- Gestures, long press, and swipe conflicts live in [input-and-focus.md](input-and-focus.md).
 
-## Localization and string-expansion buffers
+## Console and TV
 
-- **Leave `AutoLocalize = true` enabled** on all user-facing `GuiObject`s; disable it (`AutoLocalize = false`) only on numeric counters, player usernames, or untranslatable brand tokens.
-- **30% to 40% expansion buffer:** languages such as German, French, and Indonesian often expand `30%-40%` longer than English. Never clip buttons to exact English pixel widths; use `UIPadding`, `AutomaticSize`, and `TextWrapped`.
-- **Named formatting keys:** use `Translator:FormatByKey(key, { AmountCash = 500 })` wrapped in `pcall` instead of string concatenation so translators can reorder grammar.
-- **RichText and capture caveats:** Automatic Text Capture skips `TextBox.Text` (captures `PlaceholderText` only), leaderboards, chat, and platform-level badge/pass descriptions; localization also strips inline RichText tags unless reapplied in script. Keep `TextService:FilterStringAsync` active on any player-submitted or external text.
+- Branch on `GuiService.ViewportDisplaySize`; `Large` is a TV. `GuiService:IsTenFootInterface()` is the older check **[Roblox]** ([GuiService](https://create.roblox.com/docs/reference/engine/classes/GuiService)).
+- Use fewer, larger targets, keep content away from the screen edges that some TVs crop, and design for the lowest resolution first **[Roblox]** ([Console guidelines](https://create.roblox.com/docs/production/publishing/console-guidelines)).
+- Every screen must be fully usable with a gamepad; focus rules live in [input-and-focus.md](input-and-focus.md).
+
+## Player settings
+
+All **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)):
+
+- **`GuiService.PreferredTextSize`** (`Medium`, `Large`, `Larger`, `Largest`): size text with `TextSize` tokens plus `AutomaticSize` and `TextWrapped`; `TextScaled` text ignores this setting.
+- **`GuiService.PreferredTransparency`** from `0` (opaque preferred) to `1` (the default look): set each panel's `BackgroundTransparency` to its base value times this setting. Store the base once and multiply from it, never from the current value, and leave invisible hit areas out.
+- **`GuiService.ReducedMotionEnabled`:** snap to the end state or use a short fade instead of sliding, scaling, or shaking, and listen for it changing mid-session. Motion rules live in `ui-ux-systems` `references/motion.md`.
+
+## Color independence
+
+- Never carry health, rarity, readiness, or errors by color alone; add an icon, shape, pattern, pip count, or label **[Standard]** ([Use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [XAG 103](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103)). Two colors that differ in luminance by at least `3:1` also count as a second cue.
+- A greyed-out disabled state needs a second cue too, such as a lock icon **[Standard]**.
+- Red and green are the pair most players with color vision deficiency confuse; let players pick indicator colors where color matters to play **[Standard]**.
+- Check every screen in grayscale **[Roblox]**.
+
+## Readable over the world
+
+HUD text sits over a 3D scene that can be bright snow, bloom, or a dark cave. Measure contrast against the lowest-contrast area behind it, not the panel's average **[Standard]** (XAG 102). Give text a scrim, a solid chip, or a contrasting `UIStroke` or text `UIShadow`, and check it over both a bright and a dark capture **[Heuristic]**.
+
+## Sound and captions
+
+Pair every audio alert with a visual one, and offer separate music and effects volume **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)).
+
+## Proof
+
+1. Run `check_ui_spec` on every interactive element with its measured size, gap, colors, and text size.
+2. Play each screen with `PreferredTextSize = Largest`, `PreferredTransparency = 0`, and Reduce Motion on, together.
+3. Capture each HUD over the brightest and darkest scenes in the game and confirm the text stays readable.
+4. View each screen in grayscale and confirm every state still reads.

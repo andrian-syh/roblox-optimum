@@ -1,45 +1,64 @@
-# StyleSheet tokens, state patterns, and verification
+# StyleSheets, framework patterns, performance, and lifecycle
 
-Centralize colors, radii, typography, and motion so UI changes scale across screens without per-instance overrides.
+Keep every visual value in tokens, keep UI code in one idiom, keep per-frame work isolated, and survive respawns, slow data, and server rejections. Motion lives in [motion.md](motion.md), large lists in [inventory-virtualization.md](inventory-virtualization.md), and failure cases with their checks in [edge-cases-and-qa.md](edge-cases-and-qa.md).
 
-## Native StyleSheet token architecture
+Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Standard]** an external standard or platform guideline, **[Heuristic]** design practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
 
-1. **Token sheet (`Tokens` / `ThemeLight` / `ThemeDark`):** store semantic attributes (`Bg`, `Surface`, `Ink`, `InkMuted`, `Accent`, `Success`, `Danger`, `RadiusControl`, `RadiusCard`, `PadMd`) on theme `StyleSheet`s with identical attribute key sets.
-2. **Component sheet (`BaseStyleSheet`):** inherit active tokens via `StyleDerive` and reference values with `$Name` (for example `"$Accent"`). Never delete or break `BaseStyleSheet` created by Style Editor under `ReplicatedStorage.Design`.
-3. **Runtime theme swap:** update themes in one line via `componentSheet:SetDerives({ selectedThemeSheet })`.
+## Token architecture
 
-## StyleRule selectors and StyleQuery conditions
+1. **Theme sheets** (`ThemeLight`, `ThemeDark`, `ThemeHighContrast`) hold the same set of role attributes: colors (`Bg`, `Surface`, `Ink`, `InkMuted`, `Accent`, `Success`, `Warning`, `Danger`), radii (`RadiusControl`, `RadiusCard`), and spacing (`PadMd`). Roles come from `art-2d` `references/visual-language.md`.
+2. **The component sheet** derives the active theme with `StyleDerive` and references tokens as `$Name`, for example `"$Accent"`. Never delete the `BaseStyleSheet` the Style Editor creates under `ReplicatedStorage.Design`.
+3. **Switch themes** with `componentSheet:SetDerives({ themeSheet })`; it creates the `StyleDerive` instances in the order given, so list every sheet to keep **[Roblox]** ([StyleSheet](https://create.roblox.com/docs/reference/engine/classes/StyleSheet), [Styling](https://create.roblox.com/docs/ui/styling)).
+4. Only one `StyleSheet` applies to a tree, through its `StyleLink` **[Roblox]**.
 
-| Selector / query | Matches | Example |
+## Selectors and queries
+
+| Selector | Matches | Example |
 | :--- | :--- | :--- |
 | Class | Instance class name | `TextButton` |
-| CollectionService tag | Tagged instances | `.PrimaryButton` |
-| Instance name | Named element | `#InventoryRoot` |
-| `Enum.GuiState` | Interaction state | `.PrimaryButton:Hover`, `:Press`, `:NonInteractable` |
-| Pseudo-instance | Child modifier created/styled by rule | `.Card::UICorner`, `.PrimaryButton::UIStroke` |
-| Combinators | Direct child (`>`) or descendant (`>>`) | `#HudBar > Frame`, `#Shop >> TextLabel` |
-| `StyleQuery` conditions | Responsive viewport, input, or a11y flags | `@ViewportDisplaySizeSmall`, `@PreferredInputGamepad`, `@ReducedMotionEnabledTrue` |
+| Tag | `CollectionService` tag | `.PrimaryButton` |
+| Name | Instance name | `#InventoryRoot` |
+| State | `Enum.GuiState` | `.PrimaryButton:Hover`, `:Press`, `:NonInteractable` |
+| Pseudo-instance | A modifier the rule creates | `.Card::UICorner`, `.PrimaryButton::UIStroke` |
+| Combinator | Direct child or descendant | `#HudBar > Frame`, `#Shop >> TextLabel` |
+| Built-in query | Viewport or input | `@ViewportDisplaySizeSmall`, `@PreferredInputTouch` |
 
-- **Silent failure warning:** `StyleQuery:SetCondition()` / `SetConditions()` fails silently on misspelled condition names; check `StyleQuery.IsActive` when testing.
-- **Flicker avoidance:** never mutate layout size inside a `StyleQuery` that matches `MinSize`/`MaxSize`, which triggers alternating layout flips.
-- **Transitions:** attach `TweenInfo` to `StyleRule` transitions for `:Hover` and `:Press` color/transparency feedback. Styling Transitions do not animate properties controlled by a layout (`UIListLayout`/`UIGridLayout`).
+- The docs show built-in queries for `ViewportDisplaySize` and `PreferredInputTouch` **[Roblox]** ([Style editor](https://create.roblox.com/docs/ui/styling/editor)). Other built-in names, such as one for Reduce Motion, are not documented **[Verify]**; for those, add a `::StyleQuery` pseudo-instance with the condition and an `@Name` rule.
+- `StyleQuery:SetCondition` and `SetConditions` fail silently on a misspelled name **and** on a value of the wrong type (a `UDim2` for `MaxSize`, a string for `ReducedMotionEnabled`) **[Roblox]** ([StyleQuery](https://create.roblox.com/docs/reference/engine/classes/StyleQuery)). Read `GetConditions()` back after setting them.
+- Never change, inside a query rule, the size that its `MinSize`, `MaxSize`, or `AspectRatioRange` measures; the query re-evaluates and flickers **[Roblox]** ([StyleQuery release](https://devforum.roblox.com/t/4566519)).
 
-## Reactive frameworks and GuiObject state patterns
+## Framework idioms
 
-- **Fusion:** keep reactive state (`Value`, `Computed`) scoped cleanly and attach every observer, `StyleLink`, and tween to a `Scope` (`scoped`/`doCleanup`) destroyed on unmount.
-- **React-Lua:** pass stable callbacks (`useCallback`), keep derived layout values memoized, and use `React.useEffect` return functions to disconnect `GuiService` or `UserInputService` listeners.
-- **Vanilla Luau GuiObjects:** organize component modules with `-- // VARIABLES // --`, `-- // FUNCTIONS // --`, `-- // INITIALIZATION // --`, store connections in a `Trove` (or connection array), and disconnect all signals on destroy. Never yield between `PlayerGui` lookup and mounting without re-checking lifecycle validity.
+Keep the project's UI stack and never mix hand-built `StarterGui` edits into a reactive tree **[Heuristic]**:
 
-## Motion and tween discipline
+- **Fusion:** scope every value, observer, `StyleLink`, and tween to a `Scope` and clean it up on unmount.
+- **React-Lua:** stable callbacks with `useCallback`, derived values with `useMemo`, and listeners disconnected in the `useEffect` cleanup.
+- **Vanilla Luau:** component modules with `-- // VARIABLES // --`, `-- // FUNCTIONS // --`, and `-- // INITIALIZATION // --`; every connection in a `Trove` or a list, disconnected on destroy; re-check that the screen still exists after any yield.
 
-- Animate `Position` and `Size` in **Scale**, `Rotation` around `AnchorPoint`, and `GroupTransparency` / `BackgroundTransparency` via `TweenService:Create`.
-- Never tween `UIStroke.Thickness` on text objects (causes glyph rasterization flicker and frame spikes).
-- Build typewriter reveals by incrementing `TextLabel.MaxVisibleGraphemes`, never concatenating strings per frame.
-- Respect `GuiService.ReducedMotionEnabled`: use `TweenInfo.new(0)` or fade via `CanvasGroup.GroupTransparency` when `true`.
+## Performance
 
-## Build and verification workflow
+- **Hide whole screens** with `ScreenGui.Enabled = false`, which stops rendering, input, and updates **[Roblox]** ([On-screen containers](https://create.roblox.com/docs/ui/on-screen-containers)). Hidden frames inside an enabled screen can still cost layout time **[Heuristic]** ([report](https://devforum.roblox.com/t/2881147)).
+- **Layout cost** shows in MicroProfiler as `UpdateUILayouts`: it updates every enabled `LayerCollector`, grows with the number of elements in one collector, and rises when elements are tweened, resized, or managed by layouts, or when parent and `ZIndex` changes rebuild the draw order **[Roblox]** ([MicroProfiler tags](https://create.roblox.com/docs/performance-optimization/microprofiler/tag-table)).
+- **Split hot from cold:** put per-frame bars and timers in a small `ScreenGui` of their own, so the large static screens never re-lay out each frame **[Heuristic]**.
+- **Mount lazily:** build a panel when it first opens and spread heavy setup over a few frames **[Roblox]** ([Improve performance](https://create.roblox.com/docs/performance-optimization/improve)).
+- **`CanvasGroup`** costs an extra texture and renders blank over its memory cap; keep it small and static, and use it only while a group fade runs (see `art-2d` `references/native-drawing.md`).
+- Roblox publishes no budget for `GuiObject` counts or `AutomaticSize` cost; measure instead of assuming.
 
-1. **Validate specs first:** pass component dimensions, colors, `TextScaled`/`UITextSizeConstraint`, `AutoLocalize`, `selectable`/`hasFocusOrder`, and `ScreenInsets` to `check_ui_spec`.
-2. **Batched Studio build:** if authoring native Instances in Edit mode, construct the full `ScreenGui` tree in a single `execute_luau` table builder and parent to `StarterGui` last.
-3. **Read-back problem scan:** run a separate read-back probing `AbsoluteSize > 0`, viewport bounds (`AbsolutePosition + AbsoluteSize <= Camera.ViewportSize`), `TextBounds <= AbsoluteSize`, and `math.min(size.X, size.Y) >= 48` on interactive `GuiButton`s.
-4. **Device Simulator sweep:** test at least 4 to 5 devices (including portrait phone and 1080p console) in Edit via `StudioDeviceSimulatorService` (`SetDeviceAsync` + `SetOrientationAsync` + `0.2s` wait, finishing with `StopSimulationAsync`) and verify runtime clones in `Players.LocalPlayer.PlayerGui` during Play.
+## Lifecycle
+
+- `ResetOnSpawn` defaults to `true`, so a `ScreenGui` is deleted and cloned again on every respawn. `false` holds only for a `ScreenGui` that is a direct child of `StarterGui`; one inside a `Folder` still resets **[Roblox]** ([On-screen containers](https://create.roblox.com/docs/ui/on-screen-containers)).
+- `StarterGui` copies to `PlayerGui` on the first character spawn; with `CharacterAutoLoads` off, not until `LoadCharacterAsync` **[Roblox]**.
+- Runtime code changes the copy in `Players.LocalPlayer.PlayerGui`, never `StarterGui`.
+- A screen that resets on spawn loses its instances and connections while module state (an "is open" flag, the saved selection) survives. Keep persistent screens at `ResetOnSpawn = false`, or reset module state when the `ScreenGui` is destroyed **[Heuristic]**.
+
+## Data states and server answers
+
+- **Three states, never a fake zero:** `nil` means not loaded, `0` means zero. While data loads, show a placeholder (`--` or a skeleton) and disable actions; when loading fails, say so and offer a retry **[Heuristic]**. DataStore requests queue under throttling, so a slow join is normal **[Roblox]** ([Error codes and limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)).
+- **Optimistic UI:** show press feedback and a pending state at once, but move currency and inventory only when the server confirms; on rejection or timeout, roll back and say why, with one request in flight per action **[Heuristic]**.
+- **Purchases:** grant only in `ProcessReceipt`; `PromptProductPurchaseFinished` does not mean the purchase succeeded **[Roblox]** ([MarketplaceService](https://create.roblox.com/docs/reference/engine/classes/MarketplaceService)).
+
+## Build and check
+
+1. Validate measured specs with `check_ui_spec`: sizes, gaps, colors, text size, `TextScaled` bounds, `AutoLocalize`, focus, `ScreenInsets`, world UI distance, motion, and image size.
+2. Build native screens with one table-driven `execute_luau` builder per screen, parented last, then run the read-back and device sweep from `eng-luau` `references/ui-design.md`.
+3. Work through the matrix in [edge-cases-and-qa.md](edge-cases-and-qa.md) before calling a screen done.

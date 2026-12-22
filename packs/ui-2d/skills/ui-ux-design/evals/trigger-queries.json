@@ -8,6 +8,11 @@
   { "query": "why does TextScaled ignore the player text size setting in Roblox", "should_trigger": true },
   { "query": "design a minimal HUD hierarchy that works on portrait phone and 10-foot TV", "should_trigger": true },
   { "query": "atur navigasi gamepad dan area aman notch untuk antarmuka game mobile", "should_trigger": true },
+  { "query": "design a gacha shop screen that shows odds correctly under the paid random items policy", "should_trigger": true },
+  { "query": "make a trade window that stops players from being scammed by last-second edits", "should_trigger": true },
+  { "query": "how big should text be on console TV and what contrast does disabled text need", "should_trigger": true },
+  { "query": "my BillboardGui nameplates clutter the screen in crowded servers", "should_trigger": true },
+  { "query": "rancang layar dialog NPC dan quest tracker yang enak dipakai di mobile dan gamepad", "should_trigger": true },
 
   { "query": "write a StyleSheet with StyleRule selectors and StyleDerive theme switching", "should_trigger": false },
   { "query": "refactor my Fusion UI component cleanup with Scope", "should_trigger": false },
@@ -16,5 +21,8 @@
   { "query": "export a 3D hat from Blender under 4000 triangles", "should_trigger": false },
   { "query": "implement server-side ProcessReceipt for Developer Products", "should_trigger": false },
   { "query": "set up StreamingEnabled Persistent models for landmarks", "should_trigger": false },
-  { "query": "debug why DataStore UpdateAsync loses player coins", "should_trigger": false }
+  { "query": "debug why DataStore UpdateAsync loses player coins", "should_trigger": false },
+  { "query": "animate a coin counter with a count-up tween that respects Reduce Motion", "should_trigger": false },
+  { "query": "draw a sci-fi frame with Path2D and UIStroke bevel joins", "should_trigger": false },
+  { "query": "buat tween pop-up panel yang terasa memuaskan dengan UIScale", "should_trigger": false }
 ]
