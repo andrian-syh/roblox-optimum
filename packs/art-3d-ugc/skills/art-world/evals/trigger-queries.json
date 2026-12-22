@@ -8,6 +8,12 @@
   { "query": "design a 5-stud modular environment kit so MeshContent batches draw calls", "should_trigger": true },
   { "query": "why did flipbook particles turn off on low-end phones", "should_trigger": true },
   { "query": "cara pakai IKControl dan Animator di NPC non-humanoid di Roblox Studio", "should_trigger": true },
+  { "query": "block out an obby course with checkpoints sized to the default jump height", "should_trigger": true },
+  { "query": "paint terrain with custom materials and hide the seam where my rock meshes meet it", "should_trigger": true },
+  { "query": "add Atmosphere, Sky, Clouds, and ColorCorrection for a stylized island", "should_trigger": true },
+  { "query": "my interior lets sunlight leak through the walls under Realistic lighting", "should_trigger": true },
+  { "query": "bagaimana menyusun layout map tycoon dan simulator hub supaya streaming hemat", "should_trigger": true },
+  { "query": "should I use GeometryService unions or Blender meshes for my modular walls", "should_trigger": true },
 
   { "query": "export my layered jacket from Blender with InnerCage and OuterCage", "should_trigger": false },
   { "query": "check triangle count and PBR texture budget for my UGC hat", "should_trigger": false },
@@ -16,5 +22,8 @@
   { "query": "my ProcessReceipt callback grants coins twice on server crash", "should_trigger": false },
   { "query": "why did my Recommended for You impressions drop after changing thumbnail", "should_trigger": false },
   { "query": "sync my scripts with Rojo 7.7 without deleting MeshPart references", "should_trigger": false },
-  { "query": "write a Luau module for DataStore UpdateAsync backoff retries", "should_trigger": false }
+  { "query": "write a Luau module for DataStore UpdateAsync backoff retries", "should_trigger": false },
+  { "query": "model a low-poly pet with a palette texture in Blender", "should_trigger": false },
+  { "query": "check my dynamic head for the 17 required FACS poses", "should_trigger": false },
+  { "query": "buat ikon item 2D untuk inventory dengan gaya yang konsisten", "should_trigger": false }
 ]

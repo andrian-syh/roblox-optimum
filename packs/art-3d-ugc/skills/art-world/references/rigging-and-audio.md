@@ -2,14 +2,16 @@
 
 Follow engine-current rigging and modular audio graphs so R15 upgrades and spatial mixes stay reliable.
 
+Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Heuristic]** production practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
+
 ## Character rigging and Avatar Joint Upgrade
 
-- **R15 vs R6:** layered clothing and `WrapLayer` accessories require R15 (15 body mesh parts). `Rig Generator` inserts R6 or R15 base rigs; `Avatar Setup` can auto-rig and add cages to incomplete humanoid meshes.
-- **Joint class neutrality (`AnimationConstraint`):** Roblox's Avatar Joint Upgrade transitions R15 character joints from `Motor6D` to `AnimationConstraint` (while R6 and standalone legacy NPCs retain `Motor6D`). Never hardcode `Motor6D` assumptions when traversing character rigs:
-  - Inspect joint class via `IsA("AnimationConstraint")` or `IsA("Motor6D")`.
-  - Apply procedural offsets to `AnimationConstraint.Transform` inside `RunService:BindToSimulation()`, not `RenderStepped`.
-- **Non-Humanoid rigs:** place an `AnimationController` with a child `Animator`, and load clips via `Animator:LoadAnimation()` (never deprecated `Humanoid:LoadAnimation()` or `AnimationController:LoadAnimation()`).
-- **Procedural IK:** attach `IKControl` to an `Animator` rig for foot planting, look-at, or hand reach outside baked keyframes.
+- **R15 and R6:** layered clothing and `WrapLayer` accessories need R15. `Rig Generator` inserts R6 or R15 base rigs, and Avatar Setup can rig and cage an incomplete humanoid mesh **[Roblox]**. Body and accessory specifications live in `ugc-3d` `references/avatar-specs.md`.
+- **Joints:** `AnimationConstraint` is the default joint type for R15 characters under the Avatar Joint Upgrade, and the date it becomes mandatory is in `eng-luau` `references/currency/engine-physics-world.md`. R6 and legacy rigs keep `Motor6D` **[Roblox]** ([AnimationConstraint](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint)). Never assume one class when walking a rig; check with `IsA("AnimationConstraint")` or `IsA("Motor6D")`.
+- **Procedural offsets:** multiply offsets into the joint's `Transform` during `RunService.PreSimulation`, never into `C0` or `C1`, and skip frames where `Animator.EvaluationThrottled` is set **[Roblox]**. `RunService:BindToSimulation` is only for projects on fixed simulation; see `eng-luau` `references/performance.md`.
+- **Non-Humanoid rigs:** an `AnimationController` with a child `Animator`; load clips with `Animator:LoadAnimation()`, never the deprecated `Humanoid:LoadAnimation()` or `AnimationController:LoadAnimation()` **[Roblox]**.
+- **Skinned meshes in motion:** a skinned `MeshPart` moving inside a `Model` without a `Humanoid` rebuilds its render cluster as it moves; Roblox suggests a `Humanoid` in moving skinned models **[Roblox]** ([Improve performance](https://create.roblox.com/docs/performance-optimization/improve)). That pulls against dropping `Humanoid` from simple NPCs, so decide by profiling **[Heuristic]**.
+- **IK:** `IKControl` on an `Animator` rig handles foot planting, look-at, and reach outside baked keyframes; it is the recommended tool for these under the Avatar Joint Upgrade **[Roblox]**.
 
 ## Animation authoring and permissions
 

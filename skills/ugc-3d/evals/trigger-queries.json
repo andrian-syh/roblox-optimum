@@ -8,6 +8,12 @@
   { "query": "which CollisionFidelity should I pick for a moving vehicle mesh", "should_trigger": true },
   { "query": "validate this accessory metadata with check_asset_spec before uploading to marketplace", "should_trigger": true },
   { "query": "kenapa tekstur normal map dari substance tampak terbalik pencahayaannya di roblox?", "should_trigger": true },
+  { "query": "model a low-poly sword tool with a palette texture and set up its Handle and Grip", "should_trigger": true },
+  { "query": "what triangle and texture budget should a stylized pet mesh use if 20 are on screen", "should_trigger": true },
+  { "query": "how do I make stud-style classic props in Blender that match Roblox Plastic studs", "should_trigger": true },
+  { "query": "bake a normal map and AO from my high poly sculpt for a semi-realistic crate", "should_trigger": true },
+  { "query": "buat model 3D low-poly untuk senjata dengan gaya smooth stylized di Blender", "should_trigger": true },
+  { "query": "my dynamic head fails avatar setup because FACS poses are missing", "should_trigger": true },
 
   { "query": "how do I set up StreamingEnabled and SLIM LODs for a huge open world map", "should_trigger": false },
   { "query": "wire AudioEmitter and AudioListener for 3d spatial footsteps", "should_trigger": false },
@@ -16,5 +22,8 @@
   { "query": "write a server-authoritative DataStore module in Luau", "should_trigger": false },
   { "query": "how do I create a 9-slice button frame from a PNG icon", "should_trigger": false },
   { "query": "why do my edits in VS Code get overwritten by Rojo", "should_trigger": false },
-  { "query": "calculate expected value and resource sinks for my simulator currency", "should_trigger": false }
+  { "query": "calculate expected value and resource sinks for my simulator currency", "should_trigger": false },
+  { "query": "design the layout and chokepoints for a 3-lane PvP arena map", "should_trigger": false },
+  { "query": "set up Atmosphere haze and post-processing bloom for a sunset mood", "should_trigger": false },
+  { "query": "bagaimana cara membuat terrain air dan rumput dengan Decoration di Roblox", "should_trigger": false }
 ]

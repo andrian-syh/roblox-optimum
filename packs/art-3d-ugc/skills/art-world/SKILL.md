@@ -1,51 +1,62 @@
 ---
 name: art-world
-description: "Configures Roblox world environments, streaming LODs, lighting, skeletal animation constraints, IK rigging, VFX particle budgets, and spatial audio graphs. Covers modular 5-stud kits, StreamingEnabled and SLIM, LightingStyle, AnimationConstraint and IKControl, ParticleEmitter mobile caps (100/s), the 255 Highlight limit, and AudioEmitter/AudioListener wiring."
+description: "Builds Roblox worlds: blockout-first maps against measured character metrics, modular kits on one grid, CSG versus meshes, genre layouts (tycoon, obby, simulator hub, open world, PvP arena), draw call instancing and texture memory, decoration property defaults, Smooth Terrain, water and custom terrain materials, foliage and GlobalWind, LightingStyle, Atmosphere, Sky, Clouds, post-processing, light leaks, StreamingEnabled and SLIM, RenderFidelity, particle, Beam, and Highlight budgets, AnimationConstraint and IKControl rigs, and AudioEmitter/AudioListener spatial audio."
 license: MIT
-compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Avatar Joint Upgrade, Audio API"
+compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Expanded Terrain, Avatar Joint Upgrade, Audio API"
 metadata:
   version: "2.1.2"
   pack: "art-3d-ugc"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---
 
-# World environment, animation, VFX, and spatial audio
+# Roblox world building, lighting, effects, and spatial audio
 
-Keep world environments, character rigs, particle effects, and 3D audio graphs inside mobile frame budgets (16.67 ms at 60 FPS) while preserving visual readability.
+Build maps that guide the player, look like one place, and hold frame rate on the weakest supported device.
 
-Goal order: instancing and streaming efficiency, low overdraw and shadow cost, engine-current rigging and audio APIs, verified quality scaling.
+Goal order: readable layout from measured metrics, one visual language per area, instancing and streaming efficiency, low shadow and overdraw cost, engine-current rigging and audio.
 
 ## Quick budget table
 
-| Domain | Hard engine cap or target | Verification check |
+| Domain | Engine fact or target | Check |
 | :--- | :--- | :--- |
-| Frame time (60 FPS) | 16.67 ms total budget | MicroProfiler / low-end mobile test |
-| `ParticleEmitter` rate | 400/sec desktop, 100/sec mobile, 20s max `Lifetime` | Test at lowest and highest Editor Quality Level |
-| `Highlight` instances | 255 concurrent client limit (excess silently dropped) | Count active highlights across zones |
-| Flipbook VFX | `2x2`, `4x4`, `8x8` up to 30 FPS (auto-disabled on low memory) | Verify readable fallback when disabled |
-| 3D audio chain | 6 objects: `AudioPlayer`, `AudioEmitter`, `AudioListener`, `AudioDeviceOutput`, 2 `Wire`s | Probe attenuation curve and `AudioInteractionGroup` |
-| Draw call instancing | Identical `MeshContent` + identical `SurfaceAppearance` (or `TextureContent`/material) | Audit unique asset count and `Packages` |
+| Frame time at 60 FPS | `16.67` ms | MicroProfiler on a low-end device profile |
+| Mesh | `20,000` triangles; `10,000` advisory target for repeated world meshes | `check_asset_spec` |
+| Draw call instancing | Same `MeshContent` plus identical `SurfaceAppearance`, or identical `TextureContent` | Render Stats (`Shift+F2`) |
+| Local light | `Range` at most `120` studs; shadows off below graphics level `4` | Count shadow-casting lights |
+| Terrain | `4` stud voxels; at most `4,194,304` voxels per region call | Walk the map at a small streaming radius |
+| `ParticleEmitter` | `400` per second desktop, `100` mobile; `Lifetime` at most `20` s | Lowest and highest graphics level |
+| `Highlight` | `255` per client; disabled ones still count | Count active highlights |
 
 ## Reference routing
 
-Read only the reference matching the task:
+Read only the reference the task needs:
 
-- [streaming-lighting-vfx.md](references/streaming-lighting-vfx.md): modular 5-stud kits, instancing, `RenderFidelity` bands, `StreamingEnabled`/`SLIM`, `LightingStyle`, shadow cost, and particle/beam/highlight overdraw budgets
-- [rigging-and-audio.md](references/rigging-and-audio.md): `AnimationConstraint` Avatar Joint Upgrade, `IKControl`, `AnimationController`/`Animator`, Curve Editor, and modular `AudioEmitter`/`AudioListener`/`Wire` spatial audio
+- [building.md](references/building.md): order of work, character metrics, composition, genre patterns, modular kits and trim sheets, Packages and pivots, Parts versus CSG versus meshes, instancing and texture memory, decoration defaults, and workspace organization
+- [terrain-and-foliage.md](references/terrain-and-foliage.md): Terrain voxels, water, material colors and custom terrain materials, Expanded Terrain, heightmaps, terrain streaming, joining terrain and meshes, and foliage
+- [lighting-and-atmosphere.md](references/lighting-and-atmosphere.md): `LightingStyle`, environment scales, `Atmosphere`, `Sky`, `Clouds`, local lights and shadows, light leaks, post-processing, wayfinding with light, and day and night
+- [streaming-and-vfx.md](references/streaming-and-vfx.md): `StreamingEnabled` modes, `Model.LevelOfDetail` and SLIM requirements, `RenderFidelity`, and particle, flipbook, Beam, Trail, and Highlight budgets
+- [rigging-and-audio.md](references/rigging-and-audio.md): Avatar Joint Upgrade, `AnimationConstraint` offsets, `AnimationController` rigs, `IKControl`, animation publishing, and the modular Audio API
 
-## Core production rules
+## Workflow
 
-1. Build environments from reusable modular kits aligned to a 5-stud grid and shared `MeshContent` + `SurfaceAppearance` so the renderer batches draw calls. Store server-only assets in `ServerStorage`, never `ReplicatedStorage`.
-2. Configure `Workspace.StreamingEnabled`, `ModelStreamingBehavior = Improved`, and `Model.LevelOfDetail = SLIM` in Studio; keep `Persistent` models rare and never nest `Persistent` inside `Atomic`.
-3. Replace deprecated `Lighting.Technology` references with `LightingStyle` (`Soft` or `Realistic`) and `PrioritizeLightingQuality`; keep shadow-casting lights and partial transparency (`0 < Transparency < 1`) minimal.
-4. For R15 procedural offsets, write `AnimationConstraint.Transform` inside `RunService:BindToSimulation()` and query joints by class rather than assuming `Motor6D`.
-5. Build all new 2D/3D audio with `AudioPlayer`, `AudioEmitter`, `AudioListener`, `AudioFader`, `AudioCompressor`, and `Wire` instead of `SoundGroup` or `Sound`.
+1. **Measure** the place's movement settings and character sizes, then block out the layout and playtest it before any art.
+2. **Kit** the repeating pieces on one grid with shared meshes and textures; run `check_asset_spec` on each kit mesh.
+3. **Light** with the `LightingStyle` that matches the art style, then add atmosphere, sky, and post-processing once per mood.
+4. **Stream** with `ModelStreamingBehavior = Improved`, `Nonatomic` by default, `SLIM` only for models that meet its requirements.
+5. **Prove** each pass with Render Stats and MicroProfiler at the busiest view, on the lowest and highest graphics level.
+
+## Rules
+
+- Keep unspawned assets in `ServerStorage`; everything in `ReplicatedStorage` downloads to every client on join.
+- Set collision, streaming, and fidelity properties in Edit; scripts cannot change them at runtime.
+- Write procedural joint offsets into `Transform` during `RunService.PreSimulation`, and query joints by class instead of assuming `Motor6D`.
+- Build new audio with `AudioPlayer`, `AudioEmitter`, `AudioListener`, `AudioFader`, `AudioCompressor`, and `Wire`, never `Sound` or `SoundGroup`.
 
 ## Connected skills
 
 | Hand-off need | Target skill | MCP URI |
 | :--- | :--- | :--- |
-| Author Blender meshes, cages, or UGC textures | [ugc-3d](../ugc-3d/SKILL.md) | `skill://roblox-optimum/art-3d-ugc/ugc-3d` |
+| Model meshes, textures, avatar items, or a style for kit pieces | [ugc-3d](../ugc-3d/SKILL.md) | `skill://roblox-optimum/art-3d-ugc/ugc-3d` |
 | Probe `Workspace` streaming or run multi-client tests | `studio-ops` | `skill://roblox-optimum/core/studio-ops` |
-| Write Luau `BindToSimulation`, VFX pooling, or audio controllers | `eng-luau` | `skill://roblox-optimum/engineering/eng-luau` |
+| Write Luau for fixed-step simulation, VFX pooling, or audio controllers | `eng-luau` | `skill://roblox-optimum/engineering/eng-luau` |
 | Profile frame drops, memory leaks, or streamed-out parts | `eng-debug` | `skill://roblox-optimum/engineering/eng-debug` |
