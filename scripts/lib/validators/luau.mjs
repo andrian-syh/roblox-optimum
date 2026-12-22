@@ -8,6 +8,7 @@ import { join, sep } from "node:path";
 
 import {
   BLOCK_WORDS,
+  EXPRESSION_IF_BEFORE,
   CONTEXT_ERRORS,
   DEPRECATED,
   EXITS,
@@ -29,30 +30,66 @@ function serviceCall(name) {
   return new RegExp(`(?:Get|Find)Service\\s*\\(\\s*["'\`]${name}["'\`]`);
 }
 
-function blockClose(code, from) {
+/**
+ * Pairs every block opener with its closing keyword in one pass, skipping the `then` of an
+ * if-expression, which has no `end`.
+ */
+function blockPairs(code) {
   const words = new RegExp(BLOCK_WORDS.source, "g");
-  words.lastIndex = from;
-
-  let depth = 1;
+  const open = [];
+  const pairs = new Map();
   let continues = false;
+  let expressionThens = 0;
   let word;
 
   while ((word = words.exec(code)) !== null) {
     const token = word[0];
-    if (token === "elseif") {
+    const end = word.index + token.length;
+    if (token === "if") {
+      if (EXPRESSION_IF_BEFORE.test(code.slice(Math.max(0, word.index - 16), word.index))) expressionThens++;
+    } else if (token === "elseif") {
       continues = true;
-      continue;
-    }
-    if (token === "then" && continues) {
+    } else if (token === "then" && continues) {
       continues = false;
-      continue;
+    } else if (token === "then" && expressionThens > 0) {
+      expressionThens--;
+    } else if (token === "end" || token === "until") {
+      const opener = open.pop();
+      if (opener !== undefined) pairs.set(opener, { at: word.index, end, token });
+    } else {
+      open.push(end);
     }
-
-    depth += token === "end" || token === "until" ? -1 : 1;
-    if (depth === 0) return { at: word.index, end: word.index + token.length, token };
   }
 
-  return null;
+  return pairs;
+}
+
+let pairsCache = { code: null, pairs: new Map(), openers: [] };
+
+/**
+ * Returns the keyword that closes the block opened by the last keyword before `from`, or null
+ * when that block never closes.
+ */
+function blockClose(code, from) {
+  if (pairsCache.code !== code) {
+    const pairs = blockPairs(code);
+    pairsCache = { code, pairs, openers: [...pairs.keys()].sort((a, b) => a - b) };
+  }
+  const { openers, pairs } = pairsCache;
+  let low = 0;
+  let high = openers.length - 1;
+  let opener = -1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    if (openers[mid] <= from) {
+      opener = openers[mid];
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  if (opener < 0 || new RegExp(BLOCK_WORDS.source).test(code.slice(opener, from))) return null;
+  return pairs.get(opener);
 }
 
 function withoutClosures(body) {
@@ -235,6 +272,11 @@ export function stripNonCode(rawSource, keepLineComments = false) {
       let j = i + 1;
       let from = i;
       while (j < n && source[j] !== "`" && source[j] !== "\n") {
+        if (source[j] === "\\" && source[j + 1] === "z") {
+          j += 2;
+          while (j < n && /\s/.test(source[j])) j++;
+          continue;
+        }
         if (source[j] === "\\") {
           j += 2;
           continue;
@@ -248,8 +290,16 @@ export function stripNonCode(rawSource, keepLineComments = false) {
         let depth = 1;
         j++;
         while (j < n && depth > 0 && source[j] !== "\n") {
-          if (source[j] === "{") depth++;
-          else if (source[j] === "}") depth--;
+          const quote = source[j];
+          if (quote === '"' || quote === "'" || quote === "`") {
+            let k = j + 1;
+            while (k < n && source[k] !== quote && source[k] !== "\n") k += source[k] === "\\" ? 2 : 1;
+            blank(j, Math.min(k + 1, n));
+            j = Math.min(k + 1, n);
+            continue;
+          }
+          if (quote === "{") depth++;
+          else if (quote === "}") depth--;
           j++;
         }
         from = j - 1;
@@ -276,6 +326,15 @@ function usesThisLayout(names) {
   return new Set(names).size >= 2;
 }
 
+/**
+ * Returns the section a comment line names when the name is all the comment says, ignoring
+ * decoration such as `// --`, so prose that mentions a section is not taken for a header.
+ */
+function sectionHeaderName(line) {
+  const text = line.replace(/[-/=*#[\]\s]+/g, " ").trim().toUpperCase();
+  return SECTIONS.includes(text) ? text : null;
+}
+
 function findingsIn(rawSource, path, runContext, { hazardsOnly = false } = {}) {
   const source = String(rawSource ?? "").replace(/\r\n/g, "\n");
   const problems = [];
@@ -286,7 +345,7 @@ function findingsIn(rawSource, path, runContext, { hazardsOnly = false } = {}) {
     stripNonCode(source, true).split("\n").forEach((line, idx) => {
       if (!line.trimStart().startsWith("--")) return;
       for (const name of SECTIONS) {
-        if (new RegExp(`\\b${name}\\b`).test(line)) seen.push({ name, line: idx + 1 });
+        if (sectionHeaderName(line) === name) seen.push({ name, line: idx + 1 });
       }
     });
 

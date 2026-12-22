@@ -187,13 +187,19 @@ async function fetchWithTimeout(url, asJson = false, timeoutMs = FETCH_TIMEOUT_M
     headers: { "User-Agent": "roblox-optimum-currency-sync" },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-  if (Number(res.headers.get("content-length")) > MAX_RESPONSE_BYTES) {
-    throw new Error(`response from ${url} is larger than ${MAX_RESPONSE_BYTES} bytes`);
+  const tooLarge = () => new Error(`response from ${url} is larger than ${MAX_RESPONSE_BYTES} bytes`);
+  if (Number(res.headers.get("content-length")) > MAX_RESPONSE_BYTES) throw tooLarge();
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.byteLength;
+    if (size > MAX_RESPONSE_BYTES) {
+      await res.body.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    chunks.push(chunk);
   }
-  const text = await res.text();
-  if (text.length > MAX_RESPONSE_BYTES) {
-    throw new Error(`response from ${url} is larger than ${MAX_RESPONSE_BYTES} bytes`);
-  }
+  const text = new TextDecoder().decode(Buffer.concat(chunks));
   return asJson ? JSON.parse(text) : text.trim();
 }
 
@@ -209,6 +215,9 @@ export async function syncCurrency(dir = cacheDir(), options = {}) {
       fetchWithTimeout(`${TRACKER_BASE}/Full-API-Dump.json`, true, timeoutMs),
     ]);
 
+    if (!Array.isArray(apiDump?.Classes) || apiDump.Classes.length === 0) {
+      throw new Error("the API dump has no classes; keeping the cached overlay");
+    }
     const existingNames = builtinDeprecatedNames();
     const deprecated = extractUnambiguousDeprecations(apiDump, existingNames);
     const overlay = {
@@ -242,7 +251,8 @@ function isOverlayStale(dir = cacheDir()) {
   const file = overlayPath(dir);
   if (!existsSync(file)) return true;
   try {
-    return Date.now() - statSync(file).mtimeMs > STALE_AFTER_MS;
+    const age = Date.now() - statSync(file).mtimeMs;
+    return age < 0 || age > STALE_AFTER_MS;
   } catch {
     return true;
   }
@@ -253,21 +263,31 @@ function isOverlayStale(dir = cacheDir()) {
  */
 export function attemptedRecently(dir = cacheDir()) {
   try {
-    return Date.now() - statSync(join(dir, ATTEMPT_FILE)).mtimeMs < RETRY_AFTER_MS;
+    const age = Date.now() - statSync(join(dir, ATTEMPT_FILE)).mtimeMs;
+    return age >= 0 && age < RETRY_AFTER_MS;
   } catch {
     return false;
   }
 }
 
 /**
+ * Reports whether the environment, the Claude Code plugin option, or the project config turns
+ * network access off; "0", "false", "off", and "no" leave it on.
+ */
+export function offlineRequested(root = null, env = process.env) {
+  const flag = String(env.ROBLOX_OPTIMUM_OFFLINE ?? "").trim().toLowerCase();
+  return (
+    !["", "0", "false", "off", "no"].includes(flag) ||
+    String(env.CLAUDE_PLUGIN_OPTION_OFFLINEMODE ?? "").trim().toLowerCase() === "true" ||
+    Boolean(root && readProjectConfig(root)?.offlineMode === true)
+  );
+}
+
+/**
  * Spawns a detached quiet sync process when the cache is stale and offline mode is unset.
  */
 export function triggerBackgroundSyncIfStale(scriptPath, dir = cacheDir(), root = null) {
-  const offline =
-    Boolean(process.env.ROBLOX_OPTIMUM_OFFLINE) ||
-    String(process.env.CLAUDE_PLUGIN_OPTION_OFFLINEMODE ?? "").trim().toLowerCase() === "true" ||
-    Boolean(root && readProjectConfig(root)?.offlineMode === true);
-  if (offline || !isOverlayStale(dir) || attemptedRecently(dir)) return false;
+  if (offlineRequested(root) || !isOverlayStale(dir) || attemptedRecently(dir)) return false;
   try {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, ATTEMPT_FILE), `${new Date().toISOString()}\n`);

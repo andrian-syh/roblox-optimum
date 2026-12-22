@@ -32,6 +32,14 @@ Corrected Open Cloud tiers and checker pointers, flagged more deprecated APIs, a
 
 ### Fixed
 
+- Paired Luau blocks in one pass that understands if-expressions, so frozen loops and yielding callbacks are caught.
+- Lexed strings and nested templates inside string interpolation, and `\z` in templates, so they never read as code.
+- Counted a comment as a section header only when the section name is all it says.
+- Kept the cached API overlay when a dump has no classes, and stopped oversized responses while they stream.
+- Read `ROBLOX_OPTIMUM_OFFLINE` values `0`, `false`, `off`, and `no` as online, and survived future-dated cache files.
+- Reported unusable UI and asset spec values as `invalid-value` findings instead of passing them as clean.
+- Parsed `#RGB` colors, rejected unknown asset kinds, and matched Markdown fences of any length or `~~~` style.
+- Queued a fixed and reintroduced finding again, and wrote session state atomically.
 - Checked Luau written through Studio `multi_edit`, which sends `edits[].new_string`; partial edits skip layout rules.
 - Made service receiver patterns linear, so a long identifier no longer stalls a hook or `check_luau` for seconds.
 - Asked or blocked an Open Cloud call on malformed hook input, and required every adapter to answer internal errors.

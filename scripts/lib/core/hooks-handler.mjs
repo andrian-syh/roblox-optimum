@@ -4,10 +4,10 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
-import { triggerBackgroundSyncIfStale } from "./currency-sync.mjs";
+import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
 import { CLI_SCRIPT, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
 import { formatReport } from "./report.mjs";
 import { checkFile, inspect, inspectHazardsOnly } from "../validators/luau.mjs";
@@ -207,7 +207,7 @@ function readSessionState(file) {
 
 function writeSessionState(file, state) {
   mkdirSync(resolve(file, ".."), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(state)}\n`);
+  writeAtomic(file, `${JSON.stringify(state)}\n`);
 }
 
 /**
@@ -218,19 +218,21 @@ export function queueSessionReports(payload, checkedPaths, reports, sessionsDir 
   const file = sessionQueuePath(payload, sessionsDir);
   const state = readSessionState(file);
   const sid = sessionIdOf(payload);
-  const seen = new Set(state.seenHashes);
+  const reported = new Set(reports.map((r) => normalizePath(r.path)));
 
   for (const p of checkedPaths) {
     const norm = normalizePath(p);
     if (!state.touched.includes(norm)) state.touched.push(norm);
+    if (!reported.has(norm)) state.seenHashes = state.seenHashes.filter((entry) => !entry.startsWith(`${norm}\t`));
   }
 
+  const seen = new Set(state.seenHashes);
   let added = 0;
   for (const report of reports) {
-    const hash = findingsDigest(sid, report.path, report.problems);
-    if (seen.has(hash)) continue;
-    seen.add(hash);
-    state.seenHashes.push(hash);
+    const key = `${normalizePath(report.path)}\t${findingsDigest(sid, report.path, report.problems)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    state.seenHashes.push(key);
     state.pending.push(formatReport([report]));
     added++;
   }

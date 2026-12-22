@@ -1,0 +1,94 @@
+/**
+ * Verifies that currency sync never replaces a good cache with an empty or oversized
+ * response, survives clock skew, and reads the offline switch the same way everywhere.
+ */
+
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { overlayPath, readOverlay } from "../scripts/lib/core/catalog.mjs";
+import { attemptedRecently, offlineRequested, syncCurrency } from "../scripts/lib/core/currency-sync.mjs";
+
+const realFetch = globalThis.fetch;
+
+const withFetch = async (responder, run) => {
+  globalThis.fetch = async (url) => responder(String(url));
+  try {
+    await run();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+};
+
+const tempDir = () => mkdtempSync(join(tmpdir(), "ro-currency-"));
+
+test("an API dump with no classes keeps the cached overlay", async () => {
+  const dir = tempDir();
+  try {
+    const cached = { engineVersion: "0.750.0", luauVersion: "0.749", syncedAt: "2026-12-10", deprecated: [] };
+    writeFileSync(overlayPath(dir), JSON.stringify(cached));
+    await withFetch(
+      (url) => new Response(url.endsWith(".json") && !url.includes("api.github") ? "{}" : "version-0.751.0.1"),
+      async () => {
+        const result = await syncCurrency(dir, { timeoutMs: 1000 });
+        assert.equal(result.fallback, true);
+        assert.match(result.error, /no classes/);
+      },
+    );
+    assert.equal(readOverlay(dir).engineVersion, "0.750.0");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a response without a length header is cut off once it passes the size cap", async () => {
+  const dir = tempDir();
+  let pulled = 0;
+  const chunk = new Uint8Array(4 * 1024 * 1024);
+  try {
+    await withFetch(
+      () =>
+        new Response(
+          new ReadableStream({
+            pull(controller) {
+              pulled++;
+              controller.enqueue(chunk);
+            },
+          }),
+        ),
+      async () => {
+        const result = await syncCurrency(dir, { timeoutMs: 5000 });
+        assert.equal(result.fallback, true);
+        assert.match(result.error, /larger than/);
+      },
+    );
+    assert.ok(pulled < 64, `pulled ${pulled} chunks before stopping`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a retry marker dated in the future does not block syncing forever", () => {
+  const dir = tempDir();
+  try {
+    const marker = join(dir, "last-sync-attempt");
+    writeFileSync(marker, "");
+    const future = new Date(Date.now() + 365 * 24 * 3600 * 1000);
+    utimesSync(marker, future, future);
+    assert.equal(attemptedRecently(dir), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the offline switch treats 0, false, off, and no as online", () => {
+  for (const value of ["", "0", "false", "off", "no", " FALSE "]) {
+    assert.equal(offlineRequested(null, { ROBLOX_OPTIMUM_OFFLINE: value }), false, JSON.stringify(value));
+  }
+  for (const value of ["1", "true", "yes"]) assert.equal(offlineRequested(null, { ROBLOX_OPTIMUM_OFFLINE: value }), true, value);
+  assert.equal(offlineRequested(null, { CLAUDE_PLUGIN_OPTION_OFFLINEMODE: "true" }), true);
+  assert.equal(offlineRequested(null, { CLAUDE_PLUGIN_OPTION_OFFLINEMODE: "false" }), false);
+});

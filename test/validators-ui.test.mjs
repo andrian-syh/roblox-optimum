@@ -63,3 +63,16 @@ test("checks boundary touch targets, large-text contrast, and invalid specs", ()
   assert.equal(checkUiSpec({ contrastRatio: 2.99, largeText: true }).findings[0].code, "low-wcag-contrast");
   assert.equal(checkUiSpec({ ignoreGuiInset: true, fullscreenBackdrop: true }).clean, true);
 });
+
+test("present but unusable UI values are reported instead of passing as clean", () => {
+  const nanWidth = checkUiSpec({ width: Number.NaN, height: 10, platform: "mobile" });
+  assert.ok(nanWidth.findings.some((f) => f.code === "invalid-value" && f.field === "width"));
+  assert.ok(nanWidth.findings.some((f) => f.code === "touch-target-too-small"), "the valid height is still checked");
+
+  const nanRatio = checkUiSpec({ contrastRatio: Number.NaN, foreground: "#000000", background: "#000000" });
+  assert.ok(nanRatio.findings.some((f) => f.code === "low-wcag-contrast"), "real colors decide when the ratio is unusable");
+
+  assert.ok(checkUiSpec({ foreground: "red", background: "#fff" }).findings.some((f) => f.field === "foreground"));
+  assert.ok(checkUiSpec({ foreground: "#fff", background: "#fff" }).findings.some((f) => f.code === "low-wcag-contrast"), "#RGB colors are parsed");
+  assert.equal(checkUiSpec({ foreground: "#000", background: "#fff" }).clean, true);
+});

@@ -168,12 +168,12 @@ export const TOOLS = [
     name: "check_asset_spec",
     title: "Validate 3D and UGC asset specification",
     description:
-      "Checks a 3D or UGC asset metadata object for triangle budgets (4,000 cap for accessories), 1 unit = 1 stud scale, PBR map limits (<= 1024px), layered clothing cages, collision fidelity, and asset URIs.",
+      "Checks a 3D or UGC asset metadata object for triangle budgets (4,000 for avatar items, 10,000 for props and environments), 1 unit = 1 stud scale, PBR map limits (1024px for avatar items, 512px for props and environments), layered clothing cages, collision fidelity, and asset URIs.",
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
-        kind: { type: "string", description: "Asset kind: accessory, clothing, prop, or environment." },
+        kind: { type: "string", description: "Asset kind: accessory, clothing, layered-clothing, prop, or environment." },
         triangles: { type: "number", description: "Mesh triangle count." },
         scaleUnit: { type: "string", description: "Expected 'stud'." },
         scale: { type: "number", description: "Applied export scale (expected 1)." },

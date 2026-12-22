@@ -96,7 +96,7 @@ export function stripCodeAndMeta(raw) {
   let text = String(raw ?? "").replace(/\r\n/g, "\n");
 
   text = text.replace(/^---\n[\s\S]*?\n---\n/, (m) => m.replace(/[^\n]/g, " "));
-  text = text.replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, " "));
+  text = text.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[`~]*[ \t]*$/gm, (m) => m.replace(/[^\n]/g, " "));
   text = text.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
 
   return text
@@ -104,7 +104,7 @@ export function stripCodeAndMeta(raw) {
     .map((line) =>
       line
         .replace(/`[^`]*`/g, (m) => " ".repeat(m.length))
-        .replace(/\[([^\]]*)\]\([^)]+\)/g, "$1")
+        .replace(/\[([^[\]]*)\]\([^)]+\)/g, "$1")
         .replace(/https?:\/\/[^\s)>]+/g, ""),
     )
     .join("\n");

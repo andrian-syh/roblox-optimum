@@ -3,6 +3,9 @@
  * triangle caps, unit scale (1 unit = 1 stud), PBR texture limits, cages, and collision settings.
  */
 
+import { readChoice, readNumber } from "./spec-values.mjs";
+
+const ASSET_KINDS = ["accessory", "clothing", "layered-clothing", "prop", "environment"];
 const VALID_ASSET_URI = /^(?:rbxassetid:\/\/\d+|https?:\/\/.+)$/i;
 
 /**
@@ -18,10 +21,10 @@ export function checkAssetSpec(spec) {
   }
 
   const findings = [];
-  const kind = String(spec.kind ?? "accessory").toLowerCase();
-  const triangles = spec.triangles ?? spec.triangleCount;
+  const kind = readChoice(spec, "kind", ASSET_KINDS, "accessory", findings) ?? "accessory";
+  const triangles = readNumber(spec, ["triangles", "triangleCount"], findings);
 
-  if (typeof triangles === "number") {
+  if (triangles !== undefined) {
     const maxTris = kind === "prop" || kind === "environment" ? 10000 : 4000;
     if (triangles <= 0) {
       findings.push({
@@ -52,19 +55,20 @@ export function checkAssetSpec(spec) {
       fix: "Configure Blender/DCC unit scale to 1.0 (1 unit = 1 stud) and apply transforms before FBX/glTF export.",
     });
   }
-  if (typeof spec.scale === "number" && Math.abs(spec.scale - 1) > 0.001) {
+  const scale = readNumber(spec, ["scale"], findings, { min: 0 });
+  if (scale !== undefined && Math.abs(scale - 1) > 0.001) {
     findings.push({
       code: "unapplied-scale",
       severity: "Correctness",
       field: "scale",
-      message: `Export scale ${spec.scale} differs from 1.0 (1 unit = 1 stud).`,
+      message: `Export scale ${scale} differs from 1.0 (1 unit = 1 stud).`,
       fix: "Apply object scale in DCC (Ctrl+A > Scale) so scale equals 1.0.",
     });
   }
 
-  const texSize = spec.textureSize ?? spec.pbrMaxSize;
+  const texSize = readNumber(spec, ["textureSize", "pbrMaxSize"], findings, { min: 1 });
   const maxTex = kind === "environment" || kind === "prop" ? 512 : 1024;
-  if (typeof texSize === "number" && texSize > maxTex) {
+  if (texSize !== undefined && texSize > maxTex) {
     findings.push({
       code: "pbr-texture-too-large",
       severity: "Correctness",

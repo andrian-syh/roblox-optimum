@@ -3,9 +3,12 @@
  * minimum touch target sizes, TextScaled bounds, AutoLocalize, gamepad focus, and ScreenInsets.
  */
 
+import { invalidValue, readNumber } from "./spec-values.mjs";
+
 function parseHexColor(hex) {
   if (typeof hex !== "string") return null;
-  const clean = hex.trim().replace(/^#/, "");
+  const short = hex.trim().replace(/^#/, "");
+  const clean = /^[0-9a-f]{3}$/i.test(short) ? [...short].map((c) => c + c).join("") : short;
   if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
   return [
     parseInt(clean.slice(0, 2), 16) / 255,
@@ -20,7 +23,7 @@ function relativeLuminance([r, g, b]) {
 }
 
 /**
- * Computes the WCAG 2.1 contrast ratio between two hex colors (#RRGGBB), or returns null.
+ * Computes the WCAG 2.1 contrast ratio between two hex colors (#RRGGBB or #RGB), or returns null.
  */
 export function contrastRatio(foregroundHex, backgroundHex) {
   const fg = parseHexColor(foregroundHex);
@@ -58,10 +61,10 @@ export function checkUiSpec(spec) {
     });
   }
 
-  const targetW = spec.width ?? spec.hitTargetWidth;
-  const targetH = spec.height ?? spec.hitTargetHeight;
-  if (spec.interactive !== false && (typeof targetW === "number" || typeof targetH === "number")) {
-    const minDim = Math.min(typeof targetW === "number" ? targetW : Infinity, typeof targetH === "number" ? targetH : Infinity);
+  const targetW = readNumber(spec, ["width", "hitTargetWidth"], findings, { min: 0 });
+  const targetH = readNumber(spec, ["height", "hitTargetHeight"], findings, { min: 0 });
+  if (spec.interactive !== false && (targetW !== undefined || targetH !== undefined)) {
+    const minDim = Math.min(targetW ?? Infinity, targetH ?? Infinity);
     if (minDim < 48 && (platform === "mobile" || platform === "all")) {
       findings.push({
         code: "touch-target-too-small",
@@ -73,10 +76,12 @@ export function checkUiSpec(spec) {
     }
   }
 
-  const ratio =
-    typeof spec.contrastRatio === "number"
-      ? spec.contrastRatio
-      : contrastRatio(spec.foreground, spec.background);
+  for (const field of ["foreground", "background"]) {
+    if (spec[field] !== undefined && spec[field] !== null && parseHexColor(spec[field]) === null) {
+      findings.push(invalidValue(field, spec[field], "a #RRGGBB or #RGB color"));
+    }
+  }
+  const ratio = readNumber(spec, ["contrastRatio"], findings, { min: 1 }) ?? contrastRatio(spec.foreground, spec.background);
   if (ratio !== null) {
     const minRatio = spec.largeText ? 3.0 : 4.5;
     if (ratio < minRatio) {

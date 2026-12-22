@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { auditProse } from "../scripts/lib/prose/prose-audit.mjs";
+import { auditProse, stripCodeAndMeta } from "../scripts/lib/prose/prose-audit.mjs";
 
 test("clean prose with code blocks, inline code, URLs, and proper nouns passes", () => {
   const doc = `---
@@ -66,4 +66,17 @@ test("flags non-sentence-case headings while allowing proper nouns and acronyms"
 test("flags informal banned terms everywhere including code blocks", () => {
   const hits = auditProse("```\nbiji kopi\n```\nAturan Baku applies here.\n");
   assert.equal(hits.filter((h) => h.rule === "forbidden-term").length, 2);
+});
+
+test("fences of any length or tilde style hide their code, and later prose is still checked", () => {
+  const nested = stripCodeAndMeta("before\n````md\n```lua\nlocal delve = 1\n```\n````\nafter");
+  assert.doesNotMatch(nested, /delve/);
+  assert.match(nested, /after/);
+  assert.doesNotMatch(stripCodeAndMeta("a\n~~~\nhidden\n~~~\nb"), /hidden/);
+});
+
+test("a long run of brackets is stripped in linear time", () => {
+  const start = performance.now();
+  stripCodeAndMeta("[".repeat(100_000));
+  assert.ok(performance.now() - start < 500);
 });

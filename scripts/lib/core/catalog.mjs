@@ -34,7 +34,10 @@ export const NEVER_YIELDS =
 
 export const NOT_CALLS = /^(?:if|elseif|while|until|and|or|not|return|in|local|function)$/;
 
-export const BLOCK_WORDS = /\b(?:function|do|then|repeat|end|until|elseif)\b/g;
+export const BLOCK_WORDS = /\b(?:function|do|then|repeat|end|until|elseif|if)\b/g;
+
+/** Text just before an `if` that makes it an if-expression, which has no `end`. */
+export const EXPRESSION_IF_BEFORE = /(?:[=(,{[+\-*/%^<>~]|\.\.|\b(?:return|and|or|not|in))\s*$/;
 
 export const LOOP_START = /\bwhile\s*(?:\(\s*)?(?:true|\d+)(?:\s*\))?\s*do\b|\brepeat\b/g;
 

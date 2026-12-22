@@ -73,3 +73,11 @@ test("handles boundary triangle counts, dynamic precise collisions, and invalid 
     "expensive-collision-fidelity",
   );
 });
+
+test("present but unusable asset values are reported instead of passing as clean", () => {
+  for (const spec of [{ triangles: "50000" }, { triangles: Number.NaN }, { scale: Number.NaN }, { textureSize: -4 }, { kind: "clothng" }]) {
+    assert.ok(checkAssetSpec(spec).findings.some((f) => f.code === "invalid-value"), JSON.stringify(spec));
+  }
+  assert.doesNotThrow(() => checkAssetSpec({ kind: Object.create(null) }));
+  assert.equal(checkAssetSpec({ kind: "Prop", triangles: 9000, textureSize: 512 }).clean, true);
+});
