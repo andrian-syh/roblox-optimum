@@ -44,6 +44,19 @@ Contributions must preserve every repository safety boundary:
 - Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
 - Evaluation cases under `evals/` must run offline via `npm run eval:fast` without billed API calls; live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
 
+## Code standards
+
+Each rule below comes from a defect the test suite now guards, and names the helper or test that enforces it, so a new module meets the same bar as the ones beside it.
+
+- Regular expressions: anchor a repeated identifier match at a word start with `wordContaining()` (`catalog.mjs`) instead of `\w*X\w*`, and keep every pattern linear on long lines. `test/performance.test.mjs` times each catalog pattern on 20,000-character lines.
+- Trust boundaries: treat hook stdin, MCP arguments, tool specs, and config files as untrusted. Check types before use, read numbers with `readNumber()` and choices with `readChoice()` (`validators/spec-values.mjs`), and report a present but unusable value as `invalid-value` instead of passing it as clean.
+- Security gates: when the Open Cloud gate cannot reach a decision, it asks or denies. Parse failures, thrown errors, unknown paths, and adapter replies that do not block all end in an ask (`blocksCall()` in `hooks-handler.mjs`).
+- Shared helpers: read files, unwrap tool calls (`unwrapToolCall()`), guard stdout (`guardStdoutPipe()`), and convert agents (`adapters/shared/`) through the existing helper. Extend it instead of writing a second copy.
+- Data ownership: pack metadata lives in `pack.json`, an agent's tier in its frontmatter, and rules in `catalog.mjs`. Adapters and scripts read them and never keep a parallel list.
+- Side effects: importing a module never reads the user's cache, touches the network, or writes files. The CLI, MCP server, and OpenCode plugin load the live overlay with `loadOverlayOnce()`.
+- Build tooling: report a malformed pack, an unreadable file, or a stale generated file with its path; never skip it.
+- Tests: give every gate a negative test that fails when the check is removed, every new rule a lookalike negative, and every fixture the real host payload shape. Tests run offline against an empty cache (`test/setup.mjs`). Run a new test against the old code first to prove it catches the bug, and restore files from a copy, never with `git checkout -- <file>`.
+
 ## Compatibility and breaking changes
 
 Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/` and `rules/roblox-luau.md`, and compiled outputs under root manifests, `agents/`, and `dist/`. Never hand-edit generated files.
