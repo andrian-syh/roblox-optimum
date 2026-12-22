@@ -39,4 +39,5 @@ Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 
 | `Chat:FilterStringForPlayerAsync` | `Chat:FilterStringAsync` or `FilterStringForBroadcast`; new work uses `TextService:FilterStringAsync` |
 | `TextFilterResult:GetChatForUserAsync` (returns empty string: report as Correctness) | `TextChatService`; `GetNonChatStringForUserAsync`/`GetNonChatStringForBroadcastAsync` |
 | `LocalizationService:GetTranslatorForPlayer` | `GetTranslatorForPlayerAsync` |
+| `StarterGui.ResetPlayerGuiOnSpawn` | `ResetOnSpawn` on each `ScreenGui` |
 | `ContentProvider:Preload` | `ContentProvider:PreloadAsync` |

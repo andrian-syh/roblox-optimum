@@ -94,9 +94,11 @@ Undocumented or unconfirmed engine items (nothing to write yet): `ViewportCamera
 | `PhysicsService:CreateCollisionGroup`/`RemoveCollisionGroup`/`SetPartCollisionGroup`/`GetCollisionGroupId`/`GetCollisionGroupName`/`GetCollisionGroups`/`CollisionGroupContainsPart`, `BasePart.CollisionGroupId` | `RegisterCollisionGroup`, `UnregisterCollisionGroup`, `GetRegisteredCollisionGroups`, `BasePart.CollisionGroup` |
 | `FindPartsInRegion3*`, `WorldRoot:FindPartOnRay`/`FindPartOnRayWithIgnoreList`/`FindPartOnRayWithWhitelist` | `GetPartBoundsInBox` with `OverlapParams`, `Raycast` with `RaycastParams` |
 | `Model:GetModelCFrame`/`GetModelSize`, `Camera:Interpolate`, `Workspace.FilteringEnabled` | `GetPivot`/`GetExtentsSize`, `TweenService`, nothing (filtering always on) |
-| `Player:LoadCharacter`/`LoadCharacterWithHumanoidDescription`/`LoadCharacterBlocking`, `Humanoid:ApplyDescription`/`ApplyDescriptionReset`/`PlayEmote`, `Players:GetHumanoidDescriptionFrom*`/`CreateHumanoidModelFrom*`, `InsertService:GetFree*` | Their `Async` names |
+| `Player:LoadCharacter`/`LoadCharacterWithHumanoidDescription`/`LoadCharacterBlocking`, `Humanoid:ApplyDescription`/`ApplyDescriptionReset`/`PlayEmote`, `Players:GetHumanoidDescriptionFrom*`/`CreateHumanoidModelFrom*`, `InsertService:GetFreeModels`/`GetFreeDecals` | Their `Async` names |
+| `Players:GetCharacterAppearanceAsync` | `GetCharacterAppearanceInfoAsync` for the asset data |
+| `PathfindingService:ComputeRawPathAsync`/`ComputeSmoothPathAsync` | `CreatePath`, then `Path:ComputeAsync` (`FindPathAsync` is superseded too) |
+| `Terrain:SetCell`/`SetCells`/`GetCell` | `FillBlock`, `ReadVoxels`/`WriteVoxels` |
 | `AvatarCollisionRules.HitAndTouchDetectionMode` | `TouchAndQueryDetectionMode` |
-| `InsertService:GetFreeModels`/`GetFreeDecals` | `GetFreeModelsAsync`/`GetFreeDecalsAsync` |
 | `Workspace.PrimalPhysicsSolver` (+ enum), `AssetService:PromptCreateAssetAsync`, `Enum.CollisionFidelity.Scalable` | Removed: `NextGenerationPhysicsSolver` (`PluginOrOpenCloud`, not a script lever), `PromptCreatePlatformContentAsync`, `Enum.CollisionFidelity.Tunable` |
 
 ## Restricted engine classes (not callable)

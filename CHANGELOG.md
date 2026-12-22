@@ -8,7 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.1.1] - 2026-12-22
 
-Corrected Open Cloud tiers, checker reference pointers, and Luau and engine facts against the current docs and API dump.
+Corrected Open Cloud tiers, checker reference pointers, and Luau and engine facts, and flagged more deprecated APIs, against the current docs and API dump.
+
+### Added
+
+- Flagged the deprecated Luau globals `getfenv`, `setfenv`, `table.getn`, `table.foreach`, `table.foreachi`, and `collectgarbage`.
+- Flagged `BadgeService:CheckUserBadgesAsync()`, `MarketplaceService:PromptPremiumPurchase()`, `Players:GetCharacterAppearanceAsync()`, `PathfindingService:ComputeRawPathAsync()` and `ComputeSmoothPathAsync()`, `StarterGui.ResetPlayerGuiOnSpawn`, and `workspace.Terrain` cell calls, each with its current replacement.
 
 ### Fixed
 

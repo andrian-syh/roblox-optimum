@@ -42,6 +42,8 @@ Official built-in Studio MCP server (`create.roblox.com/docs/studio/mcp`). Some 
 
 | Deprecated | Use instead |
 | :--- | :--- |
+| `BadgeService:CheckUserBadgesAsync` | `GetUserBadgesAsync` |
+| `MarketplaceService:PromptPremiumPurchase` | `PromptRobloxSubscriptionPurchase` |
 | `BadgeService:AwardBadge`/`UserHasBadge` | `AwardBadgeAsync`/`UserHasBadgeAsync` |
 | `MarketplaceService:GetProductInfo`/`PlayerOwnsAsset`/`PlayerOwnsBundle` | Their `Async` names |
 | `Player:GetRankInGroup`/`GetRoleInGroup` (with or without Async) | `GroupService:GetRolesInGroupAsync` |

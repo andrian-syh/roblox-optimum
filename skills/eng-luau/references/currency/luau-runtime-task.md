@@ -59,6 +59,9 @@ This skill's starting heuristics (present as starting points, never as platform 
 | Deprecated or removed | Use instead |
 | :--- | :--- |
 | `wait`, `spawn`, `delay`, lowercase `:connect`/`:wait` | `task.*`, `:Connect`/`:Wait` (`tick` is discouraged: `os.clock`/`os.time`) |
+| `getfenv`, `setfenv` | `debug.info` for introspection; nothing replaces `setfenv`, and both disable script optimizations |
+| `table.getn`, `table.foreach`/`foreachi` | `#t`; a `for` loop |
+| `collectgarbage` | `gcinfo()` for the heap size |
 | `CollectionService:GetCollection` | `CollectionService:GetTagged` |
 | `TestService:RegisterTestLegacy` | `TestService:RegisterTest(testName, callback, options)` |
 | Lowercase `findFirstChild`, `isDescendantOf`, `Debris:addItem`, `game:service` | PascalCase `FindFirstChild`, `IsDescendantOf`, `Debris:AddItem`, `game:GetService` |

@@ -100,7 +100,7 @@ Luau is not Lua 5.1 minus nothing. These are gone or restricted at the language 
 
 - **Removed entirely:** the `io` and `package` libraries, `dofile`, `loadfile`, and `string.dump`/`string.load`. The `debug` library is cut back to the memory-safe parts (`debug.traceback`, `debug.info`, `debug.profilebegin`/`profileend`, `debug.setmemorycategory`/`getmemorycategory`/`resetmemorycategory`, `debug.dumpcodesize`).
 - **`os` keeps only `clock`, `date`, `difftime`, and `time`.** No `os.execute`, `os.exit`, `os.getenv`, or `os.remove`.
-- **`collectgarbage` accepts only `"count"`.** There is no way to force a collection, so "call `collectgarbage`" is never the answer to a memory problem: measure with it, then fix the retention ([performance.md](performance-profiling.md#memory)).
+- **`collectgarbage` is deprecated** and only ever accepted `"count"`. Read the heap size with `gcinfo()`. There is no way to force a collection, so a memory problem is fixed by finding the retention, never by collecting ([performance.md](performance-profiling.md#memory)).
 - **`newproxy` takes only `true`/`false`/`nil`.**
 - **The global table, the library tables, and the string metatable are read-only.** Monkey-patching a built-in fails, whether by assignment, `rawset`, or `setmetatable`.
 - **`getfenv`/`setfenv` still exist** in Roblox for backwards compatibility, but using either forces the compiler into a slower dynamic path for the whole script and is banned here regardless.
