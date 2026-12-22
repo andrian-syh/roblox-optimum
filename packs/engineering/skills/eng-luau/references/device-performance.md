@@ -116,13 +116,10 @@ Roblox ships settings that buy more headroom than most script optimization, and 
 
 **Asset and rendering choices that cost nothing at runtime:**
 
-- **GPU Texture Memory is Pixel-Bound, not Disk-Bound:** Roblox transcodes all images to internal GPU formats; disk compression and color profiles do **not** reduce GPU memory usage. A 1024x1024 texture consumes **4x the GPU memory** of a 512x512 texture. Cap environmental textures at <= 512x512, small props at <= 256x256, and bundle 2D UI into *Sprite Sheets* (`ImageRectOffset` / `ImageRectSize`).
-- **GPU Draw Call Instancing:** the engine batches identical meshes into 1 draw call **only when they share the same Asset ID**, identical `SurfaceAppearance`, or identical material/texture. Importing an entire scene as one piece creates unique asset IDs and destroys instancing; import assets once as Packages and duplicate them in Studio.
+- **GPU Texture Memory is Pixel-Bound, not Disk-Bound:** Roblox transcodes all images to internal GPU formats; disk compression and color profiles do **not** reduce GPU memory usage. A 1024x1024 texture consumes **4x the GPU memory** of a 512x512 texture. Budget `1024` per map for large surfaces and `512` or less for small props, and bundle 2D UI into *Sprite Sheets* (`ImageRectOffset` / `ImageRectSize`).
+- **GPU Draw Call Instancing:** meshes with the same `MeshContent` batch into one draw call when their `SurfaceAppearance` objects are identical, or, without one, when their `TextureContent` is identical. Importing an entire scene as one piece creates unique asset IDs and destroys instancing; upload each mesh once and duplicate it in Studio.
 - **Avoid Layered Transparency Overdraw:** placing multiple semi-transparent parts (glass, foliage alpha masks, layered particle emitters) in front of each other forces the GPU to redraw overlapping pixels repeatedly (hundreds of thousands of overdrawn pixels). Use transparency `0` or `1` where possible, and disable `BasePart.CastShadow` on decorative foliage.
-- **Prefer built-in materials to custom textures**, which conserves memory directly.
-- **Reuse meshes and textures** by resizing, rotating, and overlapping rather than importing near-duplicates, and use packages so the same asset does not enter the place under several IDs.
-- **Trim sheets and a single tinted texture** beat separate colored variants: one texture plus `SurfaceAppearance.Color` covers what several uploads otherwise would.
-- **Set `MeshPart.RenderFidelity` to `Automatic` or `Performance`**, and give identical meshes the same `MeshContent` and the same `SurfaceAppearance`/`TextureContent` so the engine can batch them.
+- **Reuse instead of re-uploading:** prefer built-in materials, reuse one mesh and texture at many sizes and rotations, tint variants with `SurfaceAppearance.Color` instead of uploading recolors, and keep `MeshPart.RenderFidelity` at `Automatic`. Where roblox-optimum is installed, the `art-world` skill's `references/building.md` holds the full authoring rules.
 - **Restrain `ContentProvider:PreloadAsync()`** to the first screen, and audit join payloads: both belong to [Join time](#join-time) below.
 
 ## The degradation ladder

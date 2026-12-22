@@ -60,12 +60,14 @@ The web rule "no gradients, no shadows" does not transfer: games use strokes, sh
 
 ## Readable on every screen
 
+Where roblox-optimum is installed, the `ui-ux-design` skill owns these numbers with their sources (`references/ergonomics-and-a11y.md`), and its text, layout, and input references go deeper.
+
 | Check | Number | Label |
 |---|---|---|
 | Body text contrast | 4.5:1 (WCAG 1.4.3); large text 3:1 | [Standard] |
 | Control and icon contrast | 3:1 against what surrounds it (WCAG 1.4.11) | [Standard] |
-| Touch target | 24 px minimum (WCAG 2.5.8); 44 px enhanced (2.5.5) | [Standard] |
-| Smallest text | 26 px at 1080p on console, 18 px on PC and mobile (Xbox XAG 101) | [Standard] |
+| Touch target | 24 px minimum (WCAG 2.5.8); 44 px enhanced (2.5.5) and Apple HIG; 48 dp Android. Project floor 44, 48 preferred, as `check_ui_spec` applies | [Standard] |
+| Smallest text | glyph height 26 px at 1080p on console, 18 px on PC and mobile (Xbox XAG 101); glyph height is smaller than `TextSize`, so treat it as a design target, never a lint | [Standard] |
 | Text growth | still usable at 200 % of its size (XAG 101) | [Standard] |
 | Meaning | never carried by colour alone (WCAG 1.4.1) | [Standard] |
 
@@ -145,7 +147,7 @@ local function findProblems(root: ScreenGui): { string }
 
 		if size.X <= 0 or size.Y <= 0 then
 			table.insert(problems, object:GetFullName() .. " has no size")
-		elseif position.X < 0 or position.Y < 0 or position.X + size.X > viewport.X or position.Y + size.Y > viewport.Y then
+		elseif not object:FindFirstAncestorWhichIsA("ScrollingFrame") and (position.X < 0 or position.Y < 0 or position.X + size.X > viewport.X or position.Y + size.Y > viewport.Y) then
 			table.insert(problems, object:GetFullName() .. " leaves the screen")
 		end
 
@@ -179,7 +181,7 @@ end
 return table.concat(report, "\n")
 ```
 
-Run it in the Client DataModel during Play. In Edit, point it at `StarterGui` after a device switch. Set `TOUCH_FLOOR` to the floor the project chose.
+Content inside a `ScrollingFrame` is skipped by the off-screen check, because scrolled rows sit outside the viewport by design. Run it in the Client DataModel during Play. In Edit, point it at `StarterGui` after a device switch. `TOUCH_FLOOR` is `44`, the same floor `check_ui_spec` uses; raise it to `48` when the project holds every button to the preferred size.
 
 ## Agent failure modes
 

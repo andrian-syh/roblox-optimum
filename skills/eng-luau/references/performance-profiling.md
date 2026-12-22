@@ -50,7 +50,7 @@ Rungs 1 to 3 are free and are where nearly all of the win is. Rung 4 is the one 
 Rendering cost is paid by the **client**; physics simulation of the same parts is paid by the **server**. Both are listed here because one instance choice usually moves both.
 
 - Anchor everything static. Unanchored parts cost physics even when idle.
-- Minimize part count: union/mesh static decoration, but beware overly complex collision, and set `CollisionFidelity` to `Box`/`Hull` for decoration.
+- Minimize part count: merge static decoration into meshes (prefer one reused mesh to a large union, which adds triangles and its own collision), and set `CollisionFidelity` to `Box`/`Hull` for decoration.
 - `CanCollide = false`, `CanQuery = false`, `CanTouch = false` on parts that don't need them: each flag off removes work from physics/raycast broadphase.
 - Use `Model.ModelStreamingMode`/persistence deliberately; keep gameplay-critical anchors persistent.
 - UI: avoid `UIGradient`/heavy effects on elements updated every frame; prefer native styling (UICorner, UIShadow) over image assets. Reach for `StyleQuery` **[GA]** before writing a Luau branch on screen size, input device, or an accessibility setting ([ui-crossplatform.md](ui-crossplatform.md#the-styling-system)).

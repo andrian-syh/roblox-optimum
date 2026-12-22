@@ -14,8 +14,13 @@ Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 
 | Orthographic camera (`Camera.ProjectionType`, `OrthographicMode`, `OrthographicSize`, `ViewStretch`) | **[Beta]**, Studio only | 30 October 2026. Published games cannot use it yet. |
 | `AnimationPlayer` under an `ImageLabel` (AnimatedImage assets) | **[Studio Beta]** 2 December 2026 | Cannot be published yet ([DevForum](https://devforum.roblox.com/t/5012654)). Old `AnimatedImage` class (v738 to v742) is gone. |
 | `UIShadow.Inset`, `ShowBehindParent`, `Mode` (`Enum.ApplyShadowMode` `Shape` or `Text`) | **[GA]** | `Mode = Text` shadows glyphs of `TextLabel`, `TextButton`, or `TextBox`; `Spread`, `Inset`, `ShowBehindParent` do nothing in text mode. A child `UIGradient` colors the shadow. |
+| `ParticleEmitter2D` (UI particles) | **[GA]** 9 December 2026 | Emits particles inside UI for rewards and level-ups; skip it under `GuiService.ReducedMotionEnabled` ([DevForum](https://devforum.roblox.com/t/4996850)). |
+| `TweenService:SmoothDamp(current, target, velocity, smoothTime, maxSpeed?, dt?)` | **[GA]** release 636 | Critically damped follow for moving targets; returns the new value and velocity, which the next call takes. Accepts `number`, `Vector2`, `Vector3`, `CFrame`, never `UDim2`. |
 | `GuiObject.InputSink` (`None`, `Activate`, `All`); `GuiObject.Sink` | **[GA]**; **[Verify]** | Write `InputSink` (`NotReplicated`, unsaved since v738). `Sink` is in dump v738 but unreadable from MCP. |
-| `UIGradient.Type` (`Enum.GradientType.Elliptical`), `Scale`, `TileMode` | **[Verify]** | Creatable and readable in v748 probe (23 November 2026), still marked Beta in guides. |
+| `UIGradient.Type` (`Linear`, `Radial`, `Conical`, `Elliptical`), `Scale`, `TileMode` | **[GA]** 29 October 2026 | Fully released; probed in v751 ([DevForum](https://devforum.roblox.com/t/4846594)). A limit of about 1,000 gradients at once is reported from the thread but unconfirmed **[Verify]**. |
+| `UICorner.TopLeftRadius`, `TopRightRadius`, `BottomRightRadius`, `BottomLeftRadius` | **[GA]** 23 June 2026 | Per-corner radii; the class page still says beta ([DevForum](https://devforum.roblox.com/t/4636263)). |
+| `HapticEffect` | **[GA]** | Supersedes `HapticService`; phones with haptics, PlayStation, Xbox, and Quest controllers. Creatable in v751. |
+| `Enum.PreferredInput.MicroGamepad` | **[GA]** | Fourth `PreferredInput` value, a gamepad without thumbsticks such as a TV remote; probed in v751. |
 | `UIStroke.BorderStrokePosition`, `StrokeSizingMode`, `BorderOffset` | **[GA]** | Documented; v748 probe defaults `Outer`, `FixedSize`, `0`. |
 | `StarterGui.ClipsDescendantsSupportsRotation` | Removed | Gone in v748 probe: rotated descendants always clip. |
 | `GuiService:SetUIScaleMultiplier()`, `GetAutoUIScaleHundredths`, `GetEffectiveUIScaleHundredths` | **[Undocumented]**, `RobloxScriptSecurity` | Shipped code cannot call them; read `GuiService.PreferredTextSize` instead. |
