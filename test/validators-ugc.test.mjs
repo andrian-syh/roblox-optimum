@@ -143,3 +143,11 @@ test("a misspelled field or a spec with only context never passes as clean", () 
   }
   assert.deepEqual(codes({ kind: "prop", triangleCount: 100, pbrMaxSize: 512, note: null }), []);
 });
+
+test("open geometry is reported from a measured edge count", () => {
+  const first = (edges) => checkAssetSpec({ kind: "prop", nonManifoldEdges: edges }).findings[0];
+  assert.equal(checkAssetSpec({ kind: "prop", nonManifoldEdges: 0 }).clean, true);
+  assert.deepEqual([first(1).code, first(1).severity], ["open-geometry", "Correctness"]);
+  assert.match(first(16).message, /16 edges/);
+  for (const bad of ["0", -1, 1.5, Number.NaN]) assert.equal(first(bad).code, "invalid-value", String(bad));
+});

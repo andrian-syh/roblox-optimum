@@ -148,6 +148,25 @@
       }
     },
     {
+      "id": "generated-mesh-needs-cleanup",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "prop",
+        "triangles": 300000,
+        "materialCount": 2,
+        "nonManifoldEdges": 12
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "triangle-budget-exceeded",
+          "multiple-materials",
+          "open-geometry"
+        ]
+      }
+    },
+    {
       "id": "misspelled-field-is-not-clean",
       "tool": "check_asset_spec",
       "arguments": {

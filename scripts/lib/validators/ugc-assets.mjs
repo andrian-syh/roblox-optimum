@@ -37,7 +37,7 @@ const REQUIRED_FACS_POSES = [
 const FIELDS = {
   measured: [
     "triangles", "triangleCount", "scaleUnit", "scale", "textureSize", "pbrMaxSize", "materialCount", "uvSetCount",
-    "bonesPerVertex", "normalMapConvention", "alphaMode", "innerCage", "hasInnerCage", "outerCage", "hasOuterCage",
+    "bonesPerVertex", "nonManifoldEdges", "normalMapConvention", "alphaMode", "innerCage", "hasInnerCage", "outerCage", "hasOuterCage",
     "collisionFidelity", "facsPoses", "assetIds",
   ],
   context: ["kind", "bodyPart", "marketplace", "dynamic"],
@@ -140,6 +140,13 @@ function checkMeshData(spec, findings) {
   const bones = readNumber(spec, ["bonesPerVertex"], findings, { min: 0 });
   if (bones !== undefined && bones > MAX_BONE_INFLUENCES) {
     findings.push(finding("too-many-bone-influences", "Blocker", "bonesPerVertex", `${bones} bone influences per vertex exceed the limit of ${MAX_BONE_INFLUENCES}.`, "Limit Total to 4 in Blender (Weights > Limit Total) and normalize the weights."));
+  }
+
+  const openEdges = readNumber(spec, ["nonManifoldEdges"], findings, { min: 0 });
+  if (openEdges !== undefined && !Number.isInteger(openEdges)) {
+    findings.push(invalidValue("nonManifoldEdges", openEdges, "a whole number"));
+  } else if (openEdges > 0) {
+    findings.push(finding("open-geometry", "Correctness", "nonManifoldEdges", `The mesh has ${openEdges} edges that do not join exactly two faces; Roblox requires watertight geometry.`, "Weld doubled vertices, close the holes, and remove inner faces, then measure again. Leave the field out for an outer cage."));
   }
 
   const convention = readChoice(spec, "normalMapConvention", NORMAL_CONVENTIONS, undefined, findings);

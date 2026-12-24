@@ -169,7 +169,7 @@ export const TOOLS = [
     name: "check_asset_spec",
     title: "Validate 3D, avatar, and world asset specification",
     description:
-      "Checks caller-measured 3D asset metadata against Roblox rules: triangle caps (4,000 per accessory, 20,000 per mesh, character body caps per part, a 10,000 advisory target for repeated world meshes), 1 unit = 1 stud scale, the 1024px PBR budget and 2048px Marketplace cap, one material and one UV set per mesh, at most 4 bone influences, OpenGL normal maps, AlphaMode, layered clothing cages, the 17 dynamic head FACS poses, CollisionFidelity, and rbxassetid URIs. It never reads geometry.",
+      "Checks caller-measured 3D asset metadata against Roblox rules: triangle caps (4,000 per accessory, 20,000 per mesh, character body caps per part, a 10,000 advisory target for repeated world meshes), 1 unit = 1 stud scale, the 1024px PBR budget and 2048px Marketplace cap, one material and one UV set per mesh, at most 4 bone influences, watertight edges, OpenGL normal maps, AlphaMode, layered clothing cages, the 17 dynamic head FACS poses, CollisionFidelity, and rbxassetid URIs. It never reads geometry.",
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
@@ -184,6 +184,7 @@ export const TOOLS = [
         materialCount: { type: "integer", description: "Material slots on the mesh; expected 1." },
         uvSetCount: { type: "integer", description: "UV maps on the mesh; expected 1." },
         bonesPerVertex: { type: "integer", description: "Highest bone influence count on any vertex; at most 4." },
+        nonManifoldEdges: { type: "integer", description: "Edges that do not join exactly two faces, measured after welding; expected 0. Leave it out for an outer cage." },
         normalMapConvention: { type: "string", enum: ["opengl", "directx"], description: "Normal map green channel convention." },
         alphaMode: { type: "string", enum: ["Opaque", "Overlay", "Transparency", "TintMask"], description: "SurfaceAppearance.AlphaMode." },
         innerCage: { type: "boolean", description: "Whether layered clothing includes an inner cage (alias hasInnerCage)." },
