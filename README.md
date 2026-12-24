@@ -174,7 +174,7 @@ In-session slash skills: `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review
 
 ## Documentation and contributing
 
-[Install guide](INSTALL.md) &middot; [Architecture](docs/architecture.md) &middot; [Governance](docs/governance.md) &middot; [Role packs](docs/packs.md) &middot; [Contributing](CONTRIBUTING.md) &middot; [Security](SECURITY.md) &middot; [Changelog](CHANGELOG.md)
+[Install guide](INSTALL.md) &middot; [Architecture](docs/architecture.md) &middot; [Governance](docs/governance.md) &middot; [Role packs](docs/packs.md) &middot; [Contributing](CONTRIBUTING.md) &middot; [Code of conduct](CODE_OF_CONDUCT.md) &middot; [Security](SECURITY.md) &middot; [Changelog](CHANGELOG.md)
 
 ## License
 

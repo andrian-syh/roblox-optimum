@@ -2,7 +2,7 @@
 
 Maintenance status: Maintained.
 
-Contributions from human developers and coding agents are welcome. Keep every change reviewable, narrowly scoped, verified by tests, and compatible with existing users.
+Contributions from human developers and coding agents are welcome. Keep every change reviewable, narrowly scoped, verified by tests, and compatible with existing users. Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Authorship and provenance
 
@@ -93,6 +93,19 @@ agy plugin validate --json .
 ```
 
 Inspect package contents with `npm pack --dry-run --json` to confirm no `test/`, `evals/`, or `bin/` files ship in the tarball. Report skipped checks explicitly and never extrapolate unrun commands as passes.
+
+## Releasing
+
+Maintainers release from `main`:
+
+1. Choose the version by the [release policy](docs/governance.md#release-and-version-policy), and bump and regenerate as in [Compatibility and breaking changes](#compatibility-and-breaking-changes).
+2. Move the entries under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) to a dated section with a compare link. Preview the GitHub release text with `node scripts/release-notes.mjs <version>`.
+3. Run the full verification suite, push to `main`, and wait for CI to pass.
+4. Create an annotated tag `v<version>` on that commit and push the tag. The `Publish` workflow tests it, stages the package on npm with provenance, and creates the GitHub release from the changelog section.
+5. Review the staged package, then approve it with two-factor authentication on npmjs.com under **Staged Packages** or with `npm stage approve <stage-id>`. Users get nothing from npm before this step.
+6. Confirm the result with `npm view roblox-optimum version`.
+
+Never move or delete a published tag. Fix a bad release with a new patch version.
 
 ## Documentation and pull request checklist
 

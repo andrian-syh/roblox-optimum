@@ -1,0 +1,41 @@
+name: Proposal
+description: Suggest a rule, a guide, support for another agent, or a change to existing behavior.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open a proposal before you write a new role pack, adapter contract change, hook, MCP tool, or breaking change. The [change impact gate](https://github.com/andrian-syh/roblox-optimum/blob/main/docs/governance.md#change-impact-gate) lists what a change must achieve.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong today, with a concrete example.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: The smallest change that solves the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Dated links to official documentation, an API dump entry, or a Studio probe. Required for any claim about the engine or an agent.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Do you want to work on it?
+      options:
+        - "Yes"
+        - "Yes, with guidance"
+        - "No"
+    validations:
+      required: true

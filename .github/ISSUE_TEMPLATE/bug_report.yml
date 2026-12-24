@@ -1,0 +1,65 @@
+name: Bug report
+description: Something fails, a finding is wrong, or a guide states a false fact.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a vulnerability [privately](https://github.com/andrian-syh/roblox-optimum/security/advisories/new) instead. Remove API keys, private paths, and private game code before you submit.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Luau checker (missed problem or false positive)
+        - Asset or UI validator
+        - Open Cloud gate
+        - Skill or reference content
+        - Hooks, plugin, or MCP server
+        - Command line
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The plugin or npm version, or the commit.
+      placeholder: "2.1.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where it runs
+      options:
+        - Claude Code
+        - Google Antigravity
+        - OpenAI Codex
+        - OpenCode
+        - Another agent
+        - Command line or CI only
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: System
+      description: Operating system, Node.js version, and agent version.
+      placeholder: Windows 11, Node.js 24, Claude Code 2.1.355
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest Luau source, spec, command, or prompt that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+      description: Quote the exact output. For a false fact, link the source that corrects it.
+    validations:
+      required: true

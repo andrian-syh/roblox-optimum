@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/andrian-syh/roblox-optimum/security/advisories/new
+    about: Report it privately. Never open a public issue for a vulnerability.
+  - name: Install and troubleshooting guide
+    url: https://github.com/andrian-syh/roblox-optimum/blob/main/INSTALL.md
+    about: Setup steps for each agent, and fixes for common problems.
