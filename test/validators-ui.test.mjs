@@ -84,7 +84,7 @@ test("present but unusable UI values are reported instead of passing as clean", 
 test("UI inputs reject strings that only look valid and report empty specs", () => {
   const codes = (spec) => checkUiSpec(spec).findings.map((f) => f.code);
   assert.deepEqual(codes({ textScaled: "true" }), ["invalid-value"]);
-  assert.deepEqual(codes({ platform: "phone" }), ["invalid-value"]);
+  assert.deepEqual(codes({ platform: "phone", textSize: 30 }), ["invalid-value"]);
   assert.deepEqual(codes({ ignoreGuiInset: "true" }), ["invalid-value"]);
   assert.deepEqual(codes({ largeText: "false", contrastRatio: 4.6 }), ["invalid-value"]);
   assert.deepEqual(codes({ contrastRatio: 25 }), ["invalid-value"]);
@@ -118,4 +118,14 @@ test("advisory rules for text size, world UI, motion, and image size fire only o
   assert.equal(checkUiSpec({ animates: true }).clean, true);
   assert.equal(checkUiSpec({ imageSize: 1024 }).clean, true);
   assert.deepEqual([first({ imageSize: 1025 }).code, first({ imageSize: 1025 }).severity], ["ui-image-oversized", "Advisory"]);
+});
+
+test("a misspelled UI field or a spec with only context never passes as clean", () => {
+  const codes = (spec) => checkUiSpec(spec).findings.map((f) => f.code);
+  assert.deepEqual(codes({ platform: "mobile", widht: 10 }), ["unknown-field", "nothing-to-check"]);
+  assert.deepEqual(codes({ width: 48, heigth: 10 }), ["unknown-field"]);
+  for (const spec of [{ platform: "mobile" }, { largeText: true }, { targetGap: 8 }, { maxDistance: 80 }, { respectsReducedMotion: false }]) {
+    assert.deepEqual(codes(spec), ["nothing-to-check"], JSON.stringify(spec));
+  }
+  assert.deepEqual(codes({ hitTargetWidth: 48, hitTargetHeight: 48 }), []);
 });

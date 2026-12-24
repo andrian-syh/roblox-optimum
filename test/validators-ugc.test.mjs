@@ -131,3 +131,15 @@ test("collision, cage, and URI inputs reject strings that only look valid", () =
   assert.deepEqual(codes({ triangles: 12.5 }), ["invalid-triangle-count"]);
   assert.deepEqual(codes({}), ["nothing-to-check"]);
 });
+
+test("a misspelled field or a spec with only context never passes as clean", () => {
+  const codes = (spec) => checkAssetSpec(spec).findings.map((f) => f.code);
+  assert.deepEqual(codes({ kind: "prop", triangels: 99999 }), ["unknown-field", "nothing-to-check"]);
+  assert.deepEqual(codes({ kind: "prop", textureSize: 512, triangels: 99999 }), ["unknown-field"]);
+  assert.match(checkAssetSpec({ triangles: 10, triangels: 1 }).findings[0].message, /triangels/);
+  assert.equal(checkAssetSpec({ triangles: 10, triangels: 1 }).findings[0].severity, "Advisory");
+  for (const spec of [{ kind: "prop" }, { kind: "body-part", bodyPart: "arm" }, { marketplace: true }, { dynamic: true }]) {
+    assert.deepEqual(codes(spec), ["nothing-to-check"], JSON.stringify(spec));
+  }
+  assert.deepEqual(codes({ kind: "prop", triangleCount: 100, pbrMaxSize: 512, note: null }), []);
+});

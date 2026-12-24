@@ -148,6 +148,22 @@
       }
     },
     {
+      "id": "misspelled-field-is-not-clean",
+      "tool": "check_asset_spec",
+      "arguments": {
+        "kind": "prop",
+        "triangels": 99999
+      },
+      "expect": {
+        "isError": false,
+        "clean": false,
+        "findingCodes": [
+          "unknown-field",
+          "nothing-to-check"
+        ]
+      }
+    },
+    {
       "id": "string-booleans-are-not-trusted",
       "tool": "check_asset_spec",
       "arguments": {

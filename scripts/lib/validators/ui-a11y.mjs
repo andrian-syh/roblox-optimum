@@ -3,7 +3,7 @@
  * gamepad focus, safe-area insets, world-space UI distance, Reduce Motion, and image size.
  */
 
-import { invalidValue, readBoolean, readChoice, readNumber } from "./spec-values.mjs";
+import { checkFields, invalidValue, readBoolean, readChoice, readNumber } from "./spec-values.mjs";
 
 /** Touch targets in UI px: WCAG 2.2 AA 2.5.8 hard floor, Apple HIG floor, Material preferred size. */
 const TOUCH_HARD_FLOOR = 24;
@@ -25,12 +25,16 @@ const PLATFORMS = ["all", "mobile", "console", "pc"];
 const SCREEN_INSETS = ["coreuisafeinsets", "devicesafeinsets", "topbarsafeinsets", "none"];
 const WORLD_UI = ["billboard", "surface"];
 
-const KNOWN_FIELDS = [
-  "platform", "textScaled", "hasTextSizeConstraint", "maxTextSize", "textSize", "width", "height",
-  "hitTargetWidth", "hitTargetHeight", "targetGap", "interactive", "foreground", "background", "contrastRatio",
-  "largeText", "inactive", "autoLocalize", "localizationExempt", "selectable", "hasFocusOrder", "ignoreGuiInset",
-  "fullscreenBackdrop", "screenInsets", "worldUi", "maxDistance", "animates", "respectsReducedMotion", "imageSize",
-];
+const FIELDS = {
+  measured: [
+    "textScaled", "textSize", "width", "height", "hitTargetWidth", "hitTargetHeight", "foreground", "background",
+    "contrastRatio", "autoLocalize", "selectable", "ignoreGuiInset", "screenInsets", "worldUi", "animates", "imageSize",
+  ],
+  context: [
+    "platform", "hasTextSizeConstraint", "maxTextSize", "targetGap", "interactive", "largeText", "inactive",
+    "localizationExempt", "hasFocusOrder", "fullscreenBackdrop", "maxDistance", "respectsReducedMotion",
+  ],
+};
 
 function parseHexColor(hex) {
   if (typeof hex !== "string") return null;
@@ -268,9 +272,7 @@ export function checkUiSpec(spec) {
   }
 
   const findings = [];
-  if (!KNOWN_FIELDS.some((field) => spec[field] !== undefined && spec[field] !== null)) {
-    findings.push(finding("nothing-to-check", "Advisory", "spec", "The spec has no recognized fields, so nothing was checked.", "Pass the measured values, for example width, height, foreground, background, and textSize."));
-  }
+  checkFields(spec, FIELDS, "width, height, foreground, background, and textSize", findings);
 
   const platform = readChoice(spec, "platform", PLATFORMS, "all", findings) ?? "all";
   const interactive = readBoolean(spec, ["interactive"], findings);

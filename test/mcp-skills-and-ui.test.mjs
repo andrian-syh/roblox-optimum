@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { INSPECTOR_MIME_TYPE, INSPECTOR_UI_URI } from "../scripts/lib/mcp/inspector-app.mjs";
-import { handle } from "../scripts/roblox-mcp.mjs";
+import { handle, runTool, TOOLS } from "../scripts/roblox-mcp.mjs";
 
 test("tools/list marks only check_luau alwaysLoad and equips get_standards with aux_pane UI", () => {
   const tools = handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).result.tools;
@@ -97,6 +97,14 @@ test("SEP-1865 inspector UI resource returns self-contained MCP App HTML", () =>
   assert.ok(content.text.includes("ui/notifications/size-changed"));
   assert.ok(content.text.includes("hostCapabilities.serverTools"));
   assert.doesNotMatch(content.text, /<script[^>]+src=|<link[^>]+href=/i);
+});
+
+test("every field the spec tools advertise is one their validator reads", () => {
+  for (const name of ["check_asset_spec", "check_ui_spec"]) {
+    const fields = Object.keys(TOOLS.find((tool) => tool.name === name).inputSchema.properties);
+    const { findings } = runTool(name, Object.fromEntries(fields.map((field) => [field, "probe"]))).structuredContent;
+    assert.deepEqual(findings.filter((f) => ["unknown-field", "nothing-to-check"].includes(f.code)), [], name);
+  }
 });
 
 test("check_asset_spec and check_ui_spec MCP tools return content and structuredContent", () => {

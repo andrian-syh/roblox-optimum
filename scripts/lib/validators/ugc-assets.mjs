@@ -3,7 +3,7 @@
  * collision, and asset URI rules. It reads caller-measured metadata and never geometry.
  */
 
-import { invalidValue, readBoolean, readChoice, readNumber } from "./spec-values.mjs";
+import { checkFields, invalidValue, readBoolean, readChoice, readNumber } from "./spec-values.mjs";
 
 const ASSET_KINDS = ["accessory", "clothing", "layered-clothing", "body-part", "prop", "environment"];
 const AVATAR_KINDS = new Set(["accessory", "clothing", "layered-clothing", "body-part"]);
@@ -34,11 +34,14 @@ const REQUIRED_FACS_POSES = [
   "LeftLipCornerDown", "RightLipCornerDown", "LeftLowerLipDepressor", "RightLowerLipDepressor",
 ];
 
-const KNOWN_FIELDS = [
-  "kind", "bodyPart", "triangles", "triangleCount", "scaleUnit", "scale", "textureSize", "pbrMaxSize",
-  "marketplace", "materialCount", "uvSetCount", "bonesPerVertex", "normalMapConvention", "alphaMode",
-  "innerCage", "hasInnerCage", "outerCage", "hasOuterCage", "collisionFidelity", "dynamic", "facsPoses", "assetIds",
-];
+const FIELDS = {
+  measured: [
+    "triangles", "triangleCount", "scaleUnit", "scale", "textureSize", "pbrMaxSize", "materialCount", "uvSetCount",
+    "bonesPerVertex", "normalMapConvention", "alphaMode", "innerCage", "hasInnerCage", "outerCage", "hasOuterCage",
+    "collisionFidelity", "facsPoses", "assetIds",
+  ],
+  context: ["kind", "bodyPart", "marketplace", "dynamic"],
+};
 
 function finding(code, severity, field, message, fix) {
   return { code, severity, field, message, fix };
@@ -208,9 +211,7 @@ export function checkAssetSpec(spec) {
   }
 
   const findings = [];
-  if (!KNOWN_FIELDS.some((field) => spec[field] !== undefined && spec[field] !== null)) {
-    findings.push(finding("nothing-to-check", "Advisory", "spec", "The spec has no recognized fields, so nothing was checked.", "Pass the measured values, for example triangles, textureSize, materialCount, and uvSetCount."));
-  }
+  checkFields(spec, FIELDS, "triangles, textureSize, materialCount, and uvSetCount", findings);
 
   const kind = readChoice(spec, "kind", ASSET_KINDS, "accessory", findings) ?? "accessory";
   const bodyPart = readChoice(spec, "bodyPart", Object.keys(BODY_TRIANGLE_CAPS), undefined, findings);
