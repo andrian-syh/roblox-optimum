@@ -32,12 +32,10 @@ Use glTF 2.0 when you want no unit flags and a nested hierarchy, or FBX when you
 ```python
 import bpy
 
-def export_roblox_fbx(filepath: str, avatar: bool = False, animated: bool = False) -> None:
+def export_roblox_fbx(filepath: str, animated: bool = False) -> None:
     bpy.ops.export_scene.fbx(
         filepath=filepath,
         use_selection=True,
-        axis_forward="-Z" if avatar else "Z",
-        axis_up="Y",
         apply_unit_scale=True,
         apply_scale_options="FBX_SCALE_UNITS",
         object_types={"ARMATURE", "MESH", "EMPTY"},
@@ -65,7 +63,7 @@ def export_roblox_glb(filepath: str, animated: bool = False) -> None:
 
 Roblox documents the FBX settings `Path Mode = Copy` with `Embed Textures` on, `Apply Scalings = FBX Unit Scale`, `Add Leaf Bones` off, and `Bake Animation` off unless the file carries animation **[Roblox]** ([Export requirements](https://create.roblox.com/docs/art/modeling/export-requirements)). `use_tspace` and `export_tangents` write tangents, which normal maps need **[Roblox]** ([SurfaceAppearance](https://create.roblox.com/docs/art/modeling/surface-appearance)). 
 
-**Facing:** for general assets Roblox asks for `Forward = Z Forward` and `Up = Y Up` **[Roblox]** ([Blender](https://create.roblox.com/docs/art/blender)). That puts Blender's front view on `-Z`, the direction Studio calls front. The avatar export pages leave the axes at the exporter default, which faces `+Z` as character bodies require, so pass `avatar=True` for bodies and accessories **[Roblox]** ([Body export](https://create.roblox.com/docs/avatar/character-bodies/export)). GLB has no forward setting and also faces `+Z` **[Standard]**, so check the direction in the import preview and turn general assets there.
+**Facing:** the 3D Importer reads the axes from the file. In a Studio import of one static test model, FBX with the exporter's default axes, FBX with `Z Forward`, and GLB all arrived the same: Blender's front view faced Studio's front (`-Z`), at one stud per unit, with `World Forward` on `Front` and `World Up` on `Top` **[Roblox]**. Roblox's Blender page asks for `Z Forward` ([Blender](https://create.roblox.com/docs/art/blender)) and its avatar export pages do not mention the setting, so the function keeps the default. If an asset arrives turned, check its rotation is applied before you change an axis.
 
 **Animation and shape keys:** both functions leave animation out unless `animated` is true; Blender's own defaults include it. `export_apply` applies modifiers but drops shape keys **[Standard]**, so apply modifiers by hand and turn it off for a mesh that needs them.
 

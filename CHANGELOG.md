@@ -24,8 +24,6 @@ Made offline mode cover the `sync` command, stopped the asset and UI validators 
 
 ### Fixed
 
-- Exported general FBX assets with `Z Forward`, as Roblox asks, so they face the front in Studio.
-
 - Stopped `npx roblox-optimum sync` from sending requests when `ROBLOX_OPTIMUM_OFFLINE` is set.
 - Reported unrecognized fields in `check_asset_spec` and `check_ui_spec` as `unknown-field` instead of ignoring them.
 - Reported a spec that holds only context, such as `kind` or `platform`, as `nothing-to-check`.
