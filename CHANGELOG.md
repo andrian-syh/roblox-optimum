@@ -8,9 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.1.4] - 2026-12-24
 
-Made offline mode cover the `sync` command, stopped the asset and UI validators from passing misspelled fields, and corrected 3D guidance and documentation claims.
+Made offline mode cover the `sync` command, stopped the asset and UI validators from passing misspelled fields, added guidance for 3D tools and AI generators, and corrected 3D guidance and documentation claims.
+
+### Added
+
+- Added a reference for choosing 3D tools, connecting an agent to Blender safely, and handling downloaded files.
+- Added a reference for Meshy, Tripo, Rodin, and Roblox generators: face caps, spending, and a licence gate.
+- Added a Blender script that measures a mesh into `check_asset_spec` input, and one set of intake steps for every mesh.
+- Added `nonManifoldEdges` to `check_asset_spec`, which reports open geometry.
+
+### Changed
+
+- Made the Blender export functions leave animation out by default for GLB, and triangulate FBX so tangents survive.
+- Replaced the old `blender-mcp` name with `mcp-for-blender`, and raised the documented Blender version to 4.5.
 
 ### Fixed
+
+- Exported general FBX assets with `Z Forward`, as Roblox asks, so they face the front in Studio.
 
 - Stopped `npx roblox-optimum sync` from sending requests when `ROBLOX_OPTIMUM_OFFLINE` is set.
 - Reported unrecognized fields in `check_asset_spec` and `check_ui_spec` as `unknown-field` instead of ignoring them.

@@ -14,6 +14,12 @@
   { "query": "bake a normal map and AO from my high poly sculpt for a semi-realistic crate", "should_trigger": true },
   { "query": "buat model 3D low-poly untuk senjata dengan gaya smooth stylized di Blender", "should_trigger": true },
   { "query": "my dynamic head fails avatar setup because FACS poses are missing", "should_trigger": true },
+  { "query": "generate a treasure chest with Meshy and get it under the Roblox triangle limit", "should_trigger": true },
+  { "query": "can I sell a game that uses models from the Tripo free plan", "should_trigger": true },
+  { "query": "connect Claude to Blender safely with an MCP server", "should_trigger": true },
+  { "query": "measure triangles and open edges of a GLB with headless Blender", "should_trigger": true },
+  { "query": "which Maya FBX export settings does Roblox need", "should_trigger": true },
+  { "query": "model hasil AI saya bolong dan 300 ribu triangle, bagaimana merapikannya untuk Roblox", "should_trigger": true },
 
   { "query": "how do I set up StreamingEnabled and SLIM LODs for a huge open world map", "should_trigger": false },
   { "query": "wire AudioEmitter and AudioListener for 3d spatial footsteps", "should_trigger": false },
@@ -24,6 +30,9 @@
   { "query": "why do my edits in VS Code get overwritten by Rojo", "should_trigger": false },
   { "query": "calculate expected value and resource sinks for my simulator currency", "should_trigger": false },
   { "query": "design the layout and chokepoints for a 3-lane PvP arena map", "should_trigger": false },
+  { "query": "generate a shop button icon with an AI image tool", "should_trigger": false },
+  { "query": "write a server script that calls GenerationService when a player types a prompt", "should_trigger": false },
+  { "query": "connect my agent to Roblox Studio MCP and set the upload folder", "should_trigger": false },
   { "query": "set up Atmosphere haze and post-processing bloom for a sunset mood", "should_trigger": false },
   { "query": "bagaimana cara membuat terrain air dan rumput dengan Decoration di Roblox", "should_trigger": false }
 ]

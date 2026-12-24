@@ -131,7 +131,7 @@ Every pack groups 1 to 3 focused skills under the unified `roblox-optimum:` name
 | :--- | :--- | :--- | :--- |
 | `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud Tiers, multi-client playtests |
 | `engineering` | `eng-luau`, `eng-review`, `eng-debug`, subagent `auditor` | Programming, QA, Tech Architecture | Luau architecture, 4 currency shards (`< 15 KB` each), exploit review scorecard, state debugging |
-| `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Studio and Blender (`blender-mcp` or `bpy`), 4,000-tri accessories, clothing cages, `check_asset_spec` |
+| `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Studio, Blender (MCP or `bpy`), and AI generators, 4,000-tri accessories, clothing cages, `check_asset_spec` |
 | `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | Responsive HUDs, WCAG contrast, `StyleSheet` tokens, 9-slice sprites, CTR thumbnails, `check_ui_spec` |
 | `design-economy` | `design-systems`, `economy-monetization` | Game Design, Economy, Compliance | Core loops, retention arcs, sink and faucet math, pass free trials, `PolicyService` compliance |
 | `growth-pm` | `growth-publishing`, `data-analytics`, `pm-production` | Publishing, Marketing, Analytics, PM | Discovery metrics (QPTR/CTR), Ads ROI, Open Cloud funnel diagnosis, G0 to G3 stage gates |
@@ -145,7 +145,7 @@ Read [Role packs](docs/packs.md) for boundaries, trigger scopes, and cross-role 
 | Tool or feature | Input | Purpose |
 | :--- | :--- | :--- |
 | `check_luau` | Luau source + file path | Deprecated APIs, runtime hazards, side-context leaks, section layout |
-| `check_asset_spec` | Measured asset metadata (JSON) | Triangle caps for accessories, meshes, and body parts, `1 unit = 1 stud` scale, texture budgets, one material and UV set, bone influences, OpenGL normals, cages, FACS poses |
+| `check_asset_spec` | Measured asset metadata (JSON) | Triangle caps for accessories, meshes, and body parts, `1 unit = 1 stud` scale, texture budgets, one material and UV set, bone influences, open edges, OpenGL normals, cages, FACS poses |
 | `check_ui_spec` | Measured UI values (JSON) | Touch targets (44 px floor), WCAG and XAG contrast, text size and scaling, `AutoLocalize`, gamepad focus, `ScreenInsets`, world UI distance, Reduce Motion |
 | `classify_open_cloud_call` | HTTP method + endpoint | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |
 | `explain_finding` | Finding rule slug | Concise remediation guidance and non-deprecated replacement |
