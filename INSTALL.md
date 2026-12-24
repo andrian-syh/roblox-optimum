@@ -310,7 +310,7 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
 
 1. At startup, Claude Code, Antigravity, and Codex index compact metadata for the 14 `<domain>-<variant>` skills and silent `SessionStart` triggers a non-blocking currency-cache check (`0` context tokens).
 2. Full `SKILL.md` guides and `references/` load on demand when you ask for a role workflow or invoke a skill directly (`/roblox-optimum:eng-luau`, `/ugc-3d`).
-3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs `checkLuau` deterministically, staying silent (`0` tokens) on clean edits and reporting exact `line:col` findings when violations appear.
+3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs the Luau checker, staying silent (`0` tokens) on clean edits and reporting findings with line numbers when violations appear.
 4. For hosts using only core skills upfront, `roblox-mcp` serves inactive packs on demand via SEP-2640 (`skills/list` and `skills/get`).
 
 ## Troubleshooting
@@ -318,5 +318,5 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
 - **`claude plugin validate . --strict` warns on `CLAUDE.local.md`:** A local untracked `CLAUDE.local.md` in a checkout triggers a `--strict` warning. Remove or move it outside the plugin directory when testing strict marketplace validation.
 - **Antigravity fails to connect to `Roblox_Studio`:** Native `StudioMCP.exe` exits when receiving `server/discover`. Switch `~/.gemini/config/mcp_config.json` to `roblox-studio-mcp-antigravity` as shown in the Antigravity section above.
 - **Wrong package runs for bare `npx roblox-mcp`:** An unrelated npm package owns `roblox-mcp`. Always invoke `npx -p roblox-optimum roblox-mcp`.
-- **Non-Roblox `.lua` repositories receive no findings:** By design, `.lua` files without Roblox markers (`default.project.json`, `.luau`, Studio configs) are skipped cleanly with exit `0`.
-- **Offline machines or air-gapped CI:** Export `ROBLOX_OPTIMUM_OFFLINE=1` to skip background API dump fetches. Export `ROBLOX_OPTIMUM=off` to pause checks temporarily without uninstalling.
+- **A `.lua` file receives no findings:** The checker reads a `.lua` file only when its own source uses `game:GetService(`, `script.Parent`, `workspace`, or `Instance.new(`; project files beside it, such as `default.project.json`, do not count. Other `.lua` files are skipped with exit `0`. A `.luau` file needs no such marker.
+- **Offline machines or air-gapped CI:** Export `ROBLOX_OPTIMUM_OFFLINE=1` to block every API dump fetch; `npx roblox-optimum sync` then keeps the cached data and exits `1`. Export `ROBLOX_OPTIMUM=off` to pause checks temporarily without uninstalling.

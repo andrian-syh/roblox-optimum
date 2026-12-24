@@ -79,7 +79,7 @@ ShopCleanup:Add(BuyItemRemote.OnServerEvent:Connect(handleBuyRequest))
 </tr>
 </table>
 
-Clean edits produce zero hook token overhead (`0` tokens on pass). Violations return exact `line:col` findings after local disk edits and Studio MCP (`multi_edit` / `execute_luau`) calls.
+Clean edits produce zero hook token overhead (`0` tokens on pass). Violations return findings with line numbers and replacements after local disk edits and Studio MCP (`multi_edit` / `execute_luau`) calls.
 
 ## Install
 
@@ -168,7 +168,7 @@ In-session slash skills: `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review
 ## Privacy and security
 
 - **Local-first and zero telemetry:** `roblox-optimum` sends zero analytics or prompt telemetry and runs no remote backend servers.
-- **Optional currency sync:** `sync` and `SessionStart` read public GitHub API dump and Luau release feeds with a 5-second timeout; set `ROBLOX_OPTIMUM_OFFLINE=1` to block all network calls.
+- **Optional currency sync:** `sync` and `SessionStart` read public GitHub API dump and Luau release feeds with a 5-second timeout; set `ROBLOX_OPTIMUM_OFFLINE=1` to block both.
 - **Open Cloud firewall:** `PreToolUse` hooks and `roblox-studio-mcp-antigravity` block `deny`-tier Open Cloud endpoints and require confirmation before writes.
 - **Zero dependencies:** Ships Node.js 22+ built-ins only with npm provenance attestation on release. Read [SECURITY.md](SECURITY.md) for data-flow details and vulnerability reporting.
 
