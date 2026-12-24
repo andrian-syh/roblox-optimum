@@ -27,7 +27,7 @@ import { checkBatch, checkFile, inspect, inspectHazardsOnly, MAX_SYNC_FILE_BYTES
 import { checkAssetSpec } from "../scripts/lib/validators/ugc-assets.mjs";
 import { checkUiSpec } from "../scripts/lib/validators/ui-a11y.mjs";
 
-test("Edge case 1: offline timeout and atomic currency sync fall back safely", async () => {
+test("Edge case 1: offline mode and atomic currency sync fall back safely", async () => {
   const dir = mkdtempSync(join(tmpdir(), "ro-ec1-"));
   try {
     const cachedOverlay = {
@@ -39,7 +39,7 @@ test("Edge case 1: offline timeout and atomic currency sync fall back safely", a
     writeAtomic(join(dir, "currency-overlay.json"), JSON.stringify(cachedOverlay));
     assert.equal(readdirSync(dir).length, 1);
 
-    const res = await syncCurrency(dir, { timeoutMs: 1 });
+    const res = await syncCurrency(dir);
     assert.equal(res.fallback, true);
     assert.equal(res.engineVersion, "0.740.0.1");
     assert.equal(releaseVersion("0.745.0.12"), "0.745.0.12");

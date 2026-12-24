@@ -197,11 +197,13 @@ async function fetchWithTimeout(url, asJson = false, timeoutMs = FETCH_TIMEOUT_M
 }
 
 /**
- * Syncs engine version, Luau release, and API dump into cache; returns cached fallback on error.
+ * Syncs engine version, Luau release, and API dump into cache; returns the cached fallback on
+ * error, and in offline mode without sending a request.
  */
 export async function syncCurrency(dir = cacheDir(), options = {}) {
   const timeoutMs = options.timeoutMs ?? FETCH_TIMEOUT_MS;
   try {
+    if (offlineRequested()) throw new Error("offline mode is on, so no request was sent");
     const [versionText, luauRelease, apiDump] = await Promise.all([
       fetchWithTimeout(`${TRACKER_BASE}/version.txt`, false, timeoutMs),
       fetchWithTimeout(LUAU_LATEST_URL, true, timeoutMs).catch(() => null),

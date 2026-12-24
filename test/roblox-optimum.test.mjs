@@ -354,8 +354,8 @@ Players.PlayerAdded:Connect(greet)
   );
 
   const fallbackDir = mkdtempSync(join(tmpdir(), "roblox-optimum-sync-"));
-  const offlineRes = await syncCurrency(fallbackDir, { timeoutMs: 1 });
-  ok(offlineRes.fallback === true && offlineRes.engineVersion === "builtin", "currency sync falls back cleanly when offline/timed out");
+  const offlineRes = await syncCurrency(fallbackDir);
+  ok(offlineRes.fallback === true && offlineRes.engineVersion === "builtin", "currency sync falls back cleanly when offline");
   rmSync(fallbackDir, { recursive: true, force: true });
 
   const mockDump = {
