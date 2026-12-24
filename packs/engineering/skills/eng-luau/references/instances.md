@@ -57,7 +57,7 @@ Streaming modes, `nil`-parenting, and `Destroying` behavior: [patterns/network.m
 | `PivotOffset` vs `WorldPivot` | With `PrimaryPart`, pivot is `PrimaryPart.CFrame * PivotOffset` (`WorldPivot` ignored). Without it, `WorldPivot` auto-centers only until first write; `PivotTo`/`MoveTo` on an empty `Model` locks `WorldPivot` permanently |
 | `ResetPivotToBoundingBox` | Does **not** exist. Read `cf = model:GetBoundingBox()` (pivot-oriented `(CFrame, Vector3)`; `GetExtentsSize()` returns `Vector3` only) and set `PrimaryPart.PivotOffset = PrimaryPart.CFrame:ToObjectSpace(cf)` or `model.WorldPivot = cf` |
 | `ScaleTo(scale)` | Uniform only (`scale > 0`; `0`/neg/`NaN`/`inf` fail/corrupt). Scales parts, constraint offsets, emitter sizes, `Sound.RollOffMinDistance` (`Model.Scale` `NotScriptable`) |
-| Streaming & `LevelOfDetail` | `Atomic` delays arrival until all initial descendants replicate (later children are not atomic); `Persistent` inflates low-end join RAM; `AddPersistentPlayer`/`RemovePersistentPlayer` need `PersistentPerPlayer`. `LevelOfDetail` (`StreamingMesh`/`SLIM`) creates non-physical imposters (`SLIM` skips animated/modified models; Edit `execute_luau` writable [GA], runtime `Script` [Verify]) |
+| Streaming & `LevelOfDetail` | `Atomic` delays arrival until all initial descendants replicate (later children are not atomic); `Persistent` inflates low-end join RAM; `AddPersistentPlayer`/`RemovePersistentPlayer` need `PersistentPerPlayer`. `LevelOfDetail` (`StreamingMesh`/`SLIM`) creates non-physical imposters (`SLIM` skips models that are animated, driven by physics, created at runtime, or modified at runtime; Edit `execute_luau` writable [GA], runtime `Script` [Verify]) |
 
 ## Meshes, surfaces, and asset IDs
 

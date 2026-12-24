@@ -8,11 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.1.4] - 2026-12-24
 
-Made offline mode cover the `sync` command, and corrected four documentation claims.
+Made offline mode cover the `sync` command, stopped the asset and UI validators from passing misspelled fields, and corrected 3D guidance and documentation claims.
 
 ### Fixed
 
 - Stopped `npx roblox-optimum sync` from sending requests when `ROBLOX_OPTIMUM_OFFLINE` is set.
+- Reported unrecognized fields in `check_asset_spec` and `check_ui_spec` as `unknown-field` instead of ignoring them.
+- Reported a spec that holds only context, such as `kind` or `platform`, as `nothing-to-check`.
+- Added the matching-material condition for meshes that batch without a `SurfaceAppearance` or texture.
+- Listed physics-driven and runtime-created models as unsupported by SLIM, and advised how to group SLIM models.
+- Warned that skinned pets moving without a `Humanoid` rebuild their render cluster.
 - Corrected the documented tools of the Antigravity subagents, and listed the limits of the Codex ones.
 - Corrected INSTALL.md on which `.lua` files are checked: only the source of the file decides.
 - Corrected the claim that findings carry a column; they carry line numbers.

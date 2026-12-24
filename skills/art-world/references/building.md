@@ -67,7 +67,7 @@ A `SpawnLocation` gives a `10` second force field by default (`Duration`, `0` fo
 
 ## Instancing and texture memory
 
-Meshes with the same `MeshContent` draw in one call when their `SurfaceAppearance` objects are identical, or, without one, when their `TextureContent` is identical **[Roblox]** ([Improve performance](https://create.roblox.com/docs/performance-optimization/improve)). Decals, textures, and particles do not batch well. The docs do not say whether a different `Color` or `Transparency` splits a batch, so check Render Stats (`Shift+F2`) before relying on either.
+Meshes with the same `MeshContent` draw in one call when their `SurfaceAppearance` objects are identical; without one, when their `TextureContent` is identical; and with neither, when their materials are identical **[Roblox]** ([Improve performance](https://create.roblox.com/docs/performance-optimization/improve)). Decals, textures, and particles do not batch well. The docs do not say whether a different `Color` or `Transparency` splits a batch, so check Render Stats (`Shift+F2`) before relying on either.
 
 - Upload each mesh once and duplicate it in Studio. The 3D Importer does not de-duplicate, so importing a whole map at once creates separate assets for identical meshes and breaks instancing **[Roblox]**.
 - Recolor pieces with `SurfaceAppearance.Color`, a multiplier that costs nothing and reuses one color map **[Roblox]** ([SurfaceAppearance](https://create.roblox.com/docs/art/modeling/surface-appearance)).

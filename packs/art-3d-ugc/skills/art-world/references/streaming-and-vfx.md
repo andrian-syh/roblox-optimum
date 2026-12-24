@@ -21,7 +21,8 @@ Keep areas in several smaller models instead of one giant container, which strea
 ## Level of detail
 
 - **`Model.LevelOfDetail`:** `SLIM` keeps a lightweight distant version of a model; `StreamingMesh` shows a coarse untextured imposter; `Disabled` and `Automatic` show no low-detail mesh. Imposters have no physics, collision, or raycast **[Roblox]** ([Model](https://create.roblox.com/docs/reference/engine/classes/Model)).
-- **SLIM requires** `StreamingEnabled`, a place saved to Roblox, and Team Create, and it excludes animated models, models changed at runtime, and models with a `Humanoid` **[Roblox]** ([SLIM](https://create.roblox.com/docs/workspace/streaming/slim)). SLIM avatars are a separate switch, `Workspace.EnableSLIMAvatars`, for R15 player avatars only.
+- **SLIM requires** `StreamingEnabled`, a place saved to Roblox, Team Create, and a model whose parts are all anchored. It excludes models that use animation or physics, models with a `Humanoid`, and models created or changed at runtime, though a script may move the root model with `PivotTo` or `MoveTo` **[Roblox]** ([SLIM](https://create.roblox.com/docs/workspace/streaming/slim)). SLIM avatars are a separate switch, `Workspace.EnableSLIMAvatars`, for R15 player avatars only.
+- **SLIM grouping:** put neighboring models under one `SLIM` model, never far-apart ones, and leave small props out; thousands of separate `SLIM` models can hurt performance **[Roblox]** ([SLIM](https://create.roblox.com/docs/workspace/streaming/slim)).
 - **`MeshPart.RenderFidelity = Automatic`** (the default) renders full detail under `250` studs, medium from `250` to `500`, and lowest beyond **[Roblox]** ([MeshPart](https://create.roblox.com/docs/reference/engine/classes/MeshPart)). Never leave large environment sets on `Precise`.
 
 ## Effect budgets

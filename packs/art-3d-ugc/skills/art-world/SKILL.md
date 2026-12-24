@@ -21,7 +21,7 @@ Goal order: readable layout from measured metrics, one visual language per area,
 | :--- | :--- | :--- |
 | Frame time at 60 FPS | `16.67` ms | MicroProfiler on a low-end device profile |
 | Mesh | `20,000` triangles; `10,000` advisory target for repeated world meshes | `check_asset_spec` |
-| Draw call instancing | Same `MeshContent` plus identical `SurfaceAppearance`, or identical `TextureContent` | Render Stats (`Shift+F2`) |
+| Draw call instancing | Same `MeshContent` plus identical `SurfaceAppearance`; without one, identical `TextureContent`; with neither, identical materials | Render Stats (`Shift+F2`) |
 | Local light | `Range` at most `120` studs; shadows off below graphics level `4` | Count shadow-casting lights |
 | Terrain | `4` stud voxels; at most `4,194,304` voxels per region call | Walk the map at a small streaming radius |
 | `ParticleEmitter` | `400` per second desktop, `100` mobile; `Lifetime` at most `20` s | Lowest and highest graphics level |
