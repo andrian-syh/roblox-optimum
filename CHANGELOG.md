@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-24
+
+Made offline mode cover the `sync` command, and corrected four documentation claims.
+
+### Fixed
+
+- Stopped `npx roblox-optimum sync` from sending requests when `ROBLOX_OPTIMUM_OFFLINE` is set.
+- Corrected the documented tools of the Antigravity subagents, and listed the limits of the Codex ones.
+- Corrected INSTALL.md on which `.lua` files are checked: only the source of the file decides.
+- Corrected the claim that findings carry a column; they carry line numbers.
+- Listed `eng-review` among what the OpenCode `auditor` may load.
+
 ## [2.1.3] - 2026-12-22
 
 Expanded the 2D, UI, and 3D art skills with recipes, and stopped the asset and UI validators from misreading input.
@@ -995,7 +1007,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.0...v2.1.1

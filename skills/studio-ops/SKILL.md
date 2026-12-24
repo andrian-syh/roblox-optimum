@@ -4,7 +4,7 @@ description: "Operates Roblox project tooling safely: Studio MCP connections, fi
 license: MIT
 compatibility: "Roblox Studio MCP, Rojo 7.7+, Argon, Azul 2.5+, Script Sync"
 metadata:
-  version: "2.1.3"
+  version: "2.1.4"
   pack: "core"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__classify_open_cloud_call mcp__plugin_roblox-optimum_roblox-optimum__get_standards"
 ---

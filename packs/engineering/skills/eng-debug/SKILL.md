@@ -4,7 +4,7 @@ description: "Diagnoses reported Roblox symptoms down to confirmed root causes b
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Luau"
 metadata:
-  version: "2.1.3"
+  version: "2.1.4"
   pack: "engineering"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__explain_finding"
 effort: high
