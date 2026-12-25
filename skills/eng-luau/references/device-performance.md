@@ -73,7 +73,7 @@ end
 
 ## Device tiers
 
-Assume a wide spread of hardware and design for the bottom of it. The demographics and the low-tier draw-call and triangle budgets are Roblox's own published figures; the client RAM figure and the mid-tier row are this skill's heuristics ([currency/engine-physics-world.md](currency/engine-physics-world.md)), to plan with but never to quote as a limit.
+Assume a wide spread of hardware and design for the bottom of it. The demographics are Roblox's own published figures. The low-tier draw-call and triangle budgets repeat a worked example from its docs, and the client RAM figure and the mid-tier row are this skill's heuristics ([currency/engine-physics-world.md](currency/engine-physics-world.md)), to plan with but never to quote as a limit.
 
 | Tier | Reality and demographic | Budgets |
 |---|---|---|
@@ -106,11 +106,11 @@ Roblox ships settings that buy more headroom than most script optimization, and 
 | `StreamingIntegrityMode` | `PauseOutsideLoadedArea` | Balanced integrity |
 | `StreamingMinRadius` | `64` (default) | Maximizes scaling headroom for low-end devices |
 | `StreamingTargetRadius` | `1024` (default) | Balances visibility against memory |
-| `StreamOutBehavior` | `Opportunistic` / `LowMemory` | Aggressive client-side collection, lower memory |
+| `StreamOutBehavior` | `Opportunistic` | Removes regions beyond the target radius even without memory pressure. The default, `LowMemory`, waits until memory runs low |
 
 **Adaptive streaming radius** (`Workspace.StreamingAdaptiveRadius`) lets the engine move the radius itself in response to the client's conditions, instead of holding the fixed `StreamingMinRadius`/`StreamingTargetRadius` pair above for every device. It is a **boolean** that, like the streaming settings above, a game script cannot read or set: only a plugin or Open Cloud can ([currency/engine-physics-world.md](currency/engine-physics-world.md)). What it is **not** is documented: no reference page says how the engine picks a radius once it is on, so it is a switch to measure rather than a recommended default. Turn it on, profile on a low-end device, and keep the fixed radii if the measurement does not improve.
 
-**Frustum streaming** (`Player.FrustumStreaming`, a `FrustumStreamingMode` of `Default`, `Enabled`, `Disabled`, or `Automatic`) streams by what the camera can see rather than by radius alone, which cuts loaded content sharply in experiences with a mostly forward-facing camera. It is **[GA]** ([currency/engine-physics-world.md](currency/engine-physics-world.md)): `Default` currently behaves like `Disabled`, and `Automatic` lets the engine decide from the player's bandwidth, device memory, and gameplay. It trades against fast camera turns, since content behind the player may need to stream in when they spin. Test that case on a low-end device before enabling it, and keep gameplay-critical anchors persistent regardless.
+**Frustum streaming** (`Player.FrustumStreaming`, a `FrustumStreamingMode` of `Default`, `Enabled`, `Disabled`, or `Automatic`) adds what the camera sees beyond the streaming radius, for scopes, fast vehicles, and free cameras. It never shrinks the normal streaming area: it loads more instances and costs client memory, so it is not a low-end lever. It is **[GA]** ([currency/engine-physics-world.md](currency/engine-physics-world.md)): `Default` currently behaves like `Disabled`, and `Automatic` turns it on, after a short delay, for a narrow field of view, high speed toward the view, or a camera far from the replication focus. Only the server can set it. Measure client memory on a low-end device before enabling it, and keep gameplay-critical anchors persistent regardless.
 
 **SLIM avatars** deserve their own note in crowded experiences, where avatars dominate cost. The engine swaps between SLIM and real models based on available resources and throttles SLIM animation by scene importance and bandwidth. It covers standard-rig avatars including body, head, layered clothing, and accessories, plus changes made between `CharacterAdded` and `CharacterAppearanceLoaded`. It **excludes** R6, NPCs, custom proportions or body parts, and appearance changes made after `CharacterAppearanceLoaded`. `Workspace.EnableSLIMAvatars` **cannot be set from a script**: it is configured in Studio. Set `Model.LevelOfDetail` to `SLIM` for non-avatar models in the same situation.
 
@@ -178,7 +178,7 @@ Ordered by how quickly each pushes a low-end device over:
 
 1. **Textures**: resolution and count. Pixel count dictates GPU RAM. Reuse asset IDs, since identical IDs share memory, and prefer built-in materials.
 2. **Avatar accessories and layered clothing**: dominant in social and hangout experiences. SLIM avatars are the engine's answer here; cap simultaneously loaded avatars where SLIM does not apply.
-3. **Instance count**: every part carries overhead even when idle and anchored. Streaming with `StreamOutBehavior = LowMemory` or `Opportunistic` reclaims aggressively.
+3. **Instance count**: every part carries overhead even when idle and anchored. Streaming with `StreamOutBehavior = Opportunistic` reclaims distant regions early.
 4. **Luau heap**: module-level tables keyed by player or instance are the usual leak ([performance.md](performance-profiling.md#memory)).
 
 Watch the trend over a long session rather than a snapshot, and on real hardware rather than the emulator: the Developer Console memory view, `debug.setmemorycategory` for per-system attribution, and `gcinfo()` logged periodically for a leak trend line.

@@ -217,7 +217,7 @@ local clamped = vector.clamp(dir, minVec, maxVec)
 ```
 
 ```lua
--- InstanceHandle [Beta] attribute: GetAttribute returning a handle whose Get() is
+-- InstanceHandle [GA] attribute: GetAttribute returning a handle whose Get() is
 -- nil while the target streams in is the design, not a bug to flag.
 local target = marker:GetAttribute("Target")
 local resolved = target and target:Get()

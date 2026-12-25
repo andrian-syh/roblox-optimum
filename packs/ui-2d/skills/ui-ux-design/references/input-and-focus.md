@@ -12,7 +12,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 ## Input type and glyphs
 
-- `UserInputService.PreferredInput` is `KeyboardAndMouse`, `Gamepad`, `Touch`, or `MicroGamepad` (a gamepad without thumbsticks, such as a TV remote) **[Roblox]** ([PreferredInput](https://create.roblox.com/docs/reference/engine/enums/PreferredInput)). Code that handles three values must also handle `MicroGamepad`, at least like `Gamepad` with fewer buttons **[Heuristic]**.
+- `UserInputService.PreferredInput` is `KeyboardAndMouse`, `Gamepad`, `Touch`, or `MicroGamepad` (a gamepad without thumbsticks, such as a TV remote) **[Roblox]** ([PreferredInput](https://create.roblox.com/docs/reference/engine/enums/PreferredInput)). The release notes still list `MicroGamepad` as pending. Code that handles three values must also handle it, at least like `Gamepad` with fewer buttons **[Heuristic]**.
 - Swap button glyphs and hints when it changes, through a `StyleQuery` on `PreferredInput` or its property-changed signal. `GetLastInputType` flickers on stray input and is the older approach.
 - With the Input Action System, show bindings from `InputBinding.DisplayName` and `DisplayImage` or `UserInputService:GetStringForKeyCode` and `GetImageForKeyCode`. `InputActionLabel` is **[Beta]** **[Roblox]** ([Input Action System](https://create.roblox.com/docs/input/input-action-system)).
 

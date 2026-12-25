@@ -6,9 +6,9 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 ## Character rigging and Avatar Joint Upgrade
 
-- **R15 and R6:** layered clothing and `WrapLayer` accessories need R15. `Rig Generator` inserts R6 or R15 base rigs, and Avatar Setup can rig and cage an incomplete humanoid mesh **[Roblox]**. Body and accessory specifications live in `ugc-3d` `references/avatar-specs.md`.
+- **R15 and R6:** Marketplace layered clothing needs R15; a custom rig can wear layers caged for it inside your own experience. `Rig Generator` inserts R6 or R15 base rigs, and Avatar Setup can rig and cage an incomplete humanoid mesh **[Roblox]**. Body and accessory specifications live in `ugc-3d` `references/avatar-specs.md`.
 - **Joints:** `AnimationConstraint` is the default joint type for R15 characters under the Avatar Joint Upgrade, and the date it becomes mandatory is in `eng-luau` `references/currency/engine-physics-world.md`. R6 and legacy rigs keep `Motor6D` **[Roblox]** ([AnimationConstraint](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint)). Never assume one class when walking a rig; check with `IsA("AnimationConstraint")` or `IsA("Motor6D")`.
-- **Procedural offsets:** multiply offsets into the joint's `Transform` during `RunService.PreSimulation`, never into `C0` or `C1`, and skip frames where `Animator.EvaluationThrottled` is set **[Roblox]**. `RunService:BindToSimulation` is only for projects on fixed simulation; see `eng-luau` `references/performance.md`.
+- **Procedural offsets:** multiply offsets into the joint's `Transform` during `RunService.PreSimulation`, never into `C0` or `C1`, and skip frames where `Animator.EvaluationThrottled` is set **[Roblox]**. Under `Workspace.UseFixedSimulation`, use `RunService:BindToSimulation` instead; see `eng-luau` `references/performance.md`.
 - **Non-Humanoid rigs:** an `AnimationController` with a child `Animator`; load clips with `Animator:LoadAnimation()`, never the deprecated `Humanoid:LoadAnimation()` or `AnimationController:LoadAnimation()` **[Roblox]**.
 - **Skinned meshes in motion:** a skinned `MeshPart` moving inside a `Model` without a `Humanoid` rebuilds its render cluster as it moves; Roblox suggests a `Humanoid` in moving skinned models **[Roblox]** ([Improve performance](https://create.roblox.com/docs/performance-optimization/improve)). That pulls against dropping `Humanoid` from simple NPCs, so decide by profiling **[Heuristic]**.
 - **IK:** `IKControl` on an `Animator` rig handles foot planting, look-at, and reach outside baked keyframes; it is the recommended tool for these under the Avatar Joint Upgrade **[Roblox]**.
@@ -17,6 +17,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 - **Save vs Publish:** clicking Save in Animation Editor stores a local `KeyframeSequence` backup in `ServerStorage`; clicking Publish to Roblox creates the live asset ID.
 - **Group ownership:** for group-owned experiences, set Creator to the owning group when publishing animations, or share individual animation permissions via Creator Dashboard (`Collaborators` / `Experiences`).
+- **Blending and states:** build blends, state machines, and parameter math in an Animation Graph, play it as one track, and drive it with `AnimationTrack:SetParameter(name, value)` instead of mixing clips with `AdjustWeight` **[Roblox]**.
 - **Default character overrides:** name the final keyframe `End` (case-sensitive) when replacing default run, jump, or climb cycles.
 - **Curve Editor conversion:** opening Curve Editor converts `KeyframeSequence` (quaternion interpolation) to `CurveAnimation` (Euler angles by default) and strips redundant intermediate keys (`3+` identical consecutive keys) and default-only tracks.
 - **Export cap:** only one animation track exports per mesh/model file; export separate animation clips individually.

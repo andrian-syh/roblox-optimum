@@ -51,7 +51,7 @@ Frame-by-frame UI animation ships as a sprite sheet: equal-sized frames in a gri
 
 - Roblox ships no official Figma importer. Third-party exporters map auto-layout, corners, strokes, and gradients to `UIListLayout`, `UICorner`, `UIStroke`, and `UIGradient`, and flatten blur or drop shadow into images **[Heuristic]**. Treat their output as a draft and review it like hand-written UI.
 - Export only what the engine cannot draw: illustrations, textured badges, and icons, at the size they display. Rebuild containers, corners, strokes, shadows (`UIShadow`), and linear gradients natively with `StyleSheet` rules from `ui-ux-systems`.
-- Keep text out of exported images, except logotypes. Live `TextLabel` text localizes through `AutoLocalize`, follows `PreferredTextSize`, and keeps its contrast adjustable **[Standard]** ([XAG 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)).
+- Keep text out of exported images, except logotypes. Live `TextLabel` text localizes through `AutoLocalize`, follows `PreferredTextSize`, and keeps its contrast adjustable **[Standard]** ([XAG 102](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast)).
 
 ## Proof
 

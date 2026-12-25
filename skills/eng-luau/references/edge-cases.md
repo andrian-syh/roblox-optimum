@@ -120,7 +120,7 @@ Reuse trades allocation cost for state that outlives one use. Every entry here i
 | Flooding | The handler starves the server | One shared rate limiter ([cases/client-infra.md](cases/client-infra.md#rate-limiting-and-the-anti-cheat-layer)) |
 | A table sent through a remote arrives changed | Functions become `nil`, metatables are stripped so an OOP object arrives as plain data, non-string keys become strings, a `nil` inside truncates it, and instances the receiver cannot see arrive `nil` | Send ids and plain data; rebuild behavior from a shared catalog on the far side ([patterns/network.md](patterns/network.md#what-survives-a-remote-call)) |
 | Table identity used as a token across a remote | Every table is **copied**, so the two sides never share identity and an equality check always fails | Pass an explicit id |
-| A prompt, `ClickDetector`, or `DragDetector` "proves" the player was there | All of them fire from any distance regardless of `Enabled`, and a `DragDetector` with `RunLocally = true` replicates nothing | Re-verify distance and state server-side at execution time ([security.md](security.md#threat-model-assume-all-of-these-exist)) |
+| A prompt, `ClickDetector`, or `DragDetector` "proves" the player was there | An exploiter can fire them from any distance, mostly regardless of `Enabled` (only a prompt's `Triggered` has a server distance check), and a `DragDetector` with `RunLocally = true` replicates nothing | Re-verify distance and state server-side at execution time ([security.md](security.md#threat-model-assume-all-of-these-exist)) |
 | Client-reported position or time | Trivially forged | Treat as a hint; validate outcomes server-side |
 | Teleport data | Travels through the client and is tamperable | Re-validate on arrival, or pass a server-generated token |
 
@@ -157,7 +157,7 @@ Most rows here are failures the call itself reports as success, which is what ma
 | Code edits `StarterGui` at runtime | That is the template, not the live UI; nothing visible changes | Script the player's `PlayerGui` copy |
 | Position set on a child of a layout | `UIListLayout`/`UIGridLayout` own `Position` and `Size`; the assignment is silently discarded | Change `LayoutOrder`, padding, or the layout's properties ([ui-crossplatform.md](ui-crossplatform.md#position-size-and-who-wins)) |
 | A `SurfaceGui`/`BillboardGui` button that never responds | Buttons take input only when the GUI is under `PlayerGui` **and** the part has `CanQuery = true` | Check both before debugging the handler |
-| Rotated or rounded container expected to clip | `ClipsDescendants` ignores rotation without `StarterGui.ClipsDescendantsSupportsRotation`, and never clips to rounded corners | Use a `CanvasGroup` |
+| Rotated or rounded container expected to clip | `ClipsDescendants` clips rotated descendants, but a container that is itself rotated or has rounded corners does not clip to its shape | Use a `CanvasGroup` |
 | Localized text loses its formatting | Localization strips rich text tags | Reapply formatting to translated strings |
 | Text filtered as the player types | Filtering per keystroke burns the budget and is explicitly warned against | Filter on the server after submission ([ui-crossplatform.md](ui-crossplatform.md#text-input-and-filtering)) |
 

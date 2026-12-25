@@ -55,8 +55,8 @@ ROBLOX LUAU SKILL - INVARIANT CARD
    - It NEVER reduces what was asked for. Short because it does less = failed.
    - It NEVER costs readability. One statement per line, descriptive names,
      blank lines kept. Less code means less WORK, not less whitespace.
-10 No deprecated APIs: wait, spawn, delay, tick, lowercase :connect,
-   Humanoid:LoadAnimation, SetPrimaryPartCFrame, Body* movers.
+10 No deprecated APIs: wait, spawn, delay, lowercase :connect,
+   Humanoid:LoadAnimation, SetPrimaryPartCFrame, Body* movers. No tick().
 11 Facts are cited, not remembered, the engine's and the project's alike.
    Confirm a newer API against the version dump or an in-Studio probe.
    Never describe what a file contains without opening it: a confident

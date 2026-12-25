@@ -13,10 +13,10 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 | Preferred touch size and gap | `48x48` px, about `8` px apart | Android `48` dp **[Standard]** ([Android accessibility](https://developer.android.com/guide/topics/ui/accessibility/apps)) |
 | Physical touch zone | `9x9` mm | Roblox UI curriculum **[Roblox]** ([Choose an art style](https://create.roblox.com/docs/tutorials/curriculums/user-interface-design/choose-an-art-style)) |
 | Body text contrast | `4.5:1` | WCAG 1.4.3 **[Standard]** ([Contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)) |
-| Large text contrast | `3:1`; large is `36` px at 1080p on PC, `36` px at 100 DPI on mobile, `52` px at 1080p on console | WCAG 1.4.3, XAG 102 **[Standard]** ([XAG 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)) |
+| Large text contrast | `3:1`; large is `36` px at 1080p on PC, `36` px at 100 DPI on mobile, `52` px at 1080p on console | WCAG 1.4.3, XAG 102 **[Standard]** ([XAG 102](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast)) |
 | Icons, controls, focus rings | `3:1` against what surrounds them | WCAG 1.4.11 **[Standard]** |
 | Inactive (disabled) text | `3:1` | XAG 102 **[Standard]**; WCAG exempts inactive components |
-| Smallest text | Glyph height `18` px on PC and mobile, `26` px on console at 1080p, `52` px at 4K | XAG 101 **[Standard]** ([XAG 101](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101)) |
+| Smallest text | Glyph height `18` px on PC at 1080p, `18` px on mobile at 100 DPI (scale it with the DPI), `26` px on console at 1080p, `52` px at 4K | XAG 101 **[Standard]** ([XAG 101](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-101-text-display)) |
 | Scaled text floor | `MinTextSize` at least `9` | Roblox **[Roblox]** ([UITextSizeConstraint](https://create.roblox.com/docs/reference/engine/classes/UITextSizeConstraint)) |
 | Flashing | No more than three flashes in any one second | WCAG 2.3.1, XAG 118 **[Standard]** ([Three flashes](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)) |
 
@@ -44,7 +44,7 @@ All **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publ
 
 ## Color independence
 
-- Never carry health, rarity, readiness, or errors by color alone; add an icon, shape, pattern, pip count, or label **[Standard]** ([Use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [XAG 103](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103)). Two colors that differ in luminance by at least `3:1` also count as a second cue.
+- Never carry health, rarity, readiness, or errors by color alone; add an icon, shape, pattern, pip count, or label **[Standard]** ([Use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [XAG 103](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-103-additional-cues)). Two colors that differ in luminance by at least `3:1` also count as a second cue.
 - A greyed-out disabled state needs a second cue too, such as a lock icon **[Standard]**.
 - Red and green are the pair most players with color vision deficiency confuse; let players pick indicator colors where color matters to play **[Standard]**.
 - Check every screen in grayscale **[Roblox]**.

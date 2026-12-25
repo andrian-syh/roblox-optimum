@@ -16,7 +16,7 @@ Match familiar genre patterns (like bottom-bar inventory slots) so mobile player
 - **Obby:** climb, jump, and traverse sequential obstacle stages toward a course goal.
 - **Simulator:** repeat simple actions to fill capacity or upgrade tools, trading up tiers for multiplier progression.
 - **Roleplaying:** imaginative social exploration, avatar customization, and world interaction rather than linear scripted story.
-- **Genre lock:** genre and subgenre choices affect Charts sorting and can only be changed once every 3 months.
+- **Genre lock:** genre and subgenre choices affect Charts sorting and can only be changed once every 30 days per the docs; creators still report a 3-month lock.
 
 ## Onboarding (FTUE) and session pacing
 

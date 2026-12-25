@@ -1,6 +1,6 @@
 # API currency: engine, physics, and world
 
-Snapshot: 10 December 2026. Engine and API dump 750 (Studio `0.750.0.7502041` in the `MaximumADHD/Roblox-Client-Tracker` mirror's `version.txt`); release notes 746 and weekly notes through 2 November 2026; Studio probes on build 745. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs.
+Snapshot: 10 December 2026. Engine and API dump 750 (Studio `0.750.0.7502041` in the `MaximumADHD/Roblox-Client-Tracker` mirror's `version.txt`); release notes 746 and weekly notes through 2 November 2026; Studio probes on build 745. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs. All rows were reviewed on 25 December 2026 against the same versions and the docs of 24 December 2026; a row that no source covers keeps its earlier date; probe results stand as dated.
 
 ## Which source settles what
 
@@ -31,9 +31,9 @@ The documentation site lags the engine, so a member missing from a reference pag
 
    | Page | URL | Answers | How to read |
    | :--- | :--- | :--- | :--- |
-   | Versioned | `/docs/release-notes/release-notes-<N>` | What version N introduced, live and pending, each with a `Status` | No `.md`. Read `props.pageProps.data.releaseNoteContents.content` from `<script id="__NEXT_DATA__">` |
+   | Versioned | `/docs/release-notes/release-notes-<N>` | What version N introduced, live or not | Fetch `.md` |
    | Weekly | `/docs/updates/<YYYY-MM-DD>` (Mondays) | What went live that week | Fetch `.md`; HTML tables render client-side |
-   | Pending | `/docs/updates/pending` | Introduced but not live yet | No `.md`. Read `props.pageProps.data.pendingReleaseContents` (`introducedInVersion`) |
+   | Pending | `/docs/updates/pending` | Introduced but not live yet | Fetch `.md`. It can lag: check its `last_updated` and the DevForum announcement |
 
    "Introduced in version N" is not "available in version N": features ship behind flags and turn on later. Leaving the pending list does not mean live; confirm on a weekly page. Never size a version from a weekly page, since it lists only what went live. DevForum release-notes topics add flag names and staff replies. A name from any release note is provisional until step 2 confirms it.
 6. Run Studio CLI dumps (`RobloxStudioBeta.exe --api out.json`, `--fullApi`, `--apiV2`).
@@ -65,24 +65,28 @@ The documentation site lags the engine, so a member missing from a reference pag
 
 ## Settled [GA] engine features
 
-`Instance:QueryDescendants()`; custom terrain materials (up to 62; scripts create them with `Terrain:SetMaterialSlot()` and paint them in any place, while editing them in Studio needs Expanded Terrain on `Workspace`); `EditableMesh` and `EditableImage` (parallel-safe, no ID or 13+ requirement); Character Controller Library (`ControllerManager`, `AvatarAbilities`, `StarterPlayer.LuaCharacterController`; `Humanoid` is not deprecated); Animation Graphs; Extended Services; `SceneAnalysisService`; Studio Performance Simulator (graphics quality and memory only, not CPU or GPU speed); streaming (`ModelStreamingMode`, `RequestStreamAroundAsync`, `ModelStreamingBehavior`, `StreamingIntegrityMode`, `StreamOutBehavior`); `Workspace:ApplyRecommendedStreamingSettings()` (plugin); `Workspace.PhysicsSteppingMethod` (`Default` is `Adaptive`); `ImprovedPhysicsReplication`; `RunService:BindToAnimation()`/`BindToAnimationParallel()`; `WorldRoot` collision groups (`CollisionGroupSetCollidable`, not `SetCollisionGroupsCollidable`); `EnableSLIMAvatars`, `FrustumStreaming` (`Default` behaves like `Disabled`); Studio Script Sync, `InstanceFileSyncService` (`PluginSecurity`), Rojo `syncback`; Studio saves `MeshContent`, `TextureContent`, `ImageContent` (Rojo 7.7.1+; legacy names keep working, never a finding).
+`Instance:QueryDescendants()`; custom terrain materials (up to 62; scripts create them with `Terrain:SetMaterialSlot()` and paint them in any place, while editing them in Studio needs Expanded Terrain on `Workspace`); `EditableMesh` and `EditableImage` (reads such as `GetPosition` and `ReadPixelsBuffer` are parallel-safe, writes and draws are not); Character Controller Library (`ControllerManager`, `AvatarAbilities`, `StarterPlayer.LuaCharacterController`; `Humanoid` is not deprecated); Animation Graphs; Extended Services; `SceneAnalysisService`; Studio Performance Simulator (graphics quality and memory only, not CPU or GPU speed); streaming (`ModelStreamingMode`, `RequestStreamAroundAsync`, `ModelStreamingBehavior`, `StreamingIntegrityMode`, `StreamOutBehavior`); `Workspace:ApplyRecommendedStreamingSettings()` (plugin); `Workspace.PhysicsSteppingMethod` (`Default` is `Adaptive`); `ImprovedPhysicsReplication`; `RunService:BindToAnimation()`/`BindToAnimationParallel()`; `WorldRoot` collision groups (`CollisionGroupSetCollidable`, not `SetCollisionGroupsCollidable`); `EnableSLIMAvatars`, `FrustumStreaming` (`Default` behaves like `Disabled`); Studio Script Sync, `InstanceFileSyncService` (`PluginSecurity`), Rojo `syncback`; Studio saves `MeshContent`, `TextureContent`, `ImageContent` (Rojo 7.7.1+; legacy names keep working, never a finding).
 
 ## Transitional engine and physics items
 
 | Area | Status | Notes |
 | :--- | :--- | :--- |
-| Avatar Joint Upgrade: R15 joints become `AnimationConstraint` | Forced on for R15 games 18 February 2027, no opt-out | Staff post 1 December 2026 ([DevForum](https://devforum.roblox.com/t/5011479)). Existing `Motor6D`s stay; R6 and standalone NPC rigs keep `Motor6D`s. Set `AnimationConstraint.Transform` in `RunService:BindToSimulation`. |
-| `PlayerCharacterDestroyBehavior` `Default` = `Enabled` | Rolling out from 11 November 2026 | [DevForum](https://devforum.roblox.com/t/4975616). `Player` destroyed 5 s after `PlayerRemoving`; character right after `CharacterRemoving`. `Disabled` is a temporary opt-out. |
-| `ControlState` and `StateSchema` | **[Undocumented]** | `PlayerControlState` added v735, removed v738. `ControlState` is constructible (`Owner`, `GetState`, `GetChangedState`, `SetField`, `UpdateFields`, `GetReplicationWeight`, `OnStateChanged`). `StateSchema` (`Add*Field`) is not constructible with `Instance.new`. |
+| Avatar Joint Upgrade: R15 joints become `AnimationConstraint` | Forced on for R15 games 18 February 2027, no opt-out | Staff post 1 December 2026 ([DevForum](https://devforum.roblox.com/t/5011479)). Existing `Motor6D`s stay; R6 and standalone NPC rigs keep `Motor6D`s. Multiply offsets into `AnimationConstraint.Transform` in `RunService.PreSimulation`, or in `BindToSimulation` under `Workspace.UseFixedSimulation`. |
+| `PlayerCharacterDestroyBehavior` `Default` = `Enabled` | Rolling out from 11 November 2026 | [DevForum](https://devforum.roblox.com/t/4975616). `Player` destroyed 5 s after `PlayerRemoving`; character right after `CharacterRemoving`. `Disabled` is a temporary opt-out: the property is removed at the end of February 2027. |
+| `ControlState` | **[Undocumented]**, pending | Replicates scripted inputs under Server Authority; release note 749 lists it as not live. Constructible, with `Owner`, `Add*Field`, `SetField`, `UpdateFields`, `GetState`, `GetChangedState`, `GetReplicationWeight`, `OnStateChanged`. `PlayerControlState` and `StateSchema` are gone. |
+| `Workspace.NextGenerationPhysicsSolver` | **[Studio Beta]** 2 December 2026 | Set in Studio, never by a game script. Published games stay on the old solver, but one saved with `Enabled` switches when live opt-in starts, so set it back after testing ([DevForum](https://devforum.roblox.com/t/5012672)). |
+| Improved Navigation (`NavigationPathFollower`) | Early Access 16 December 2026 | Studio only, cannot be published, and names may change. Ship `PathfindingService` ([DevForum](https://devforum.roblox.com/t/5035446)). |
+| Consistent Gameplay "Use hitbox" | Default for new games 7 December 2026 | Touches and spatial queries hit one `HitboxPart`, never `Head` or a limb, and it is destroyed before `Died` handlers run ([DevForum](https://devforum.roblox.com/t/5022403)). |
 | `Workspace.ReplicationFrequency`, `ReplicationThroughput`, `Enum.ReplicationMode` | **[Verify]** | v742; reference pages now exist, but the weekly update of 5 October 2026 ties them to `NextGenerationReplication`, so confirm the place opts in. |
 | `Workspace.StreamingAdaptiveRadius` | **[Undocumented]** | v738. Reads and writes only from a plugin or Open Cloud (`PluginOrOpenCloud`) since v746. |
 | `WorldRoot:Simulate()`, `AutoSimulate`, `SimulationRate`, `GravityDirection`, `Wind`, `WindDirection` | **[Undocumented]**, gated | v737 to v738. Throws `lacking capability RobloxEngine`. Do not write them. |
 | `Player.PauseTeleports` | **[Undocumented]** | v738, an event, still `RobloxSecurity` at v745. |
-| `GeometryService:NegateAsync`/`SeparateAsync`, `SocialService:PromptRateExperienceAsync` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on them. |
+| `GeometryService:NegateAsync`/`SeparateAsync` | **[Undocumented]** | v747 to v748. Plugin or Open Cloud only (`PluginOrOpenCloud`); a game script cannot call them. |
+| `SocialService:PromptRateExperienceAsync` | **[Undocumented]** | v747 to v748, `None` security. Probe before relying on it. |
 | `Humanoid:GetCanCollideOnDeath`, `TeleportOptions.ForcePublicServer` | **[GA]** | v747 to v748; reference pages now exist. |
 | Place settings scripts cannot write | **[GA]** | Studio only: `PhysicsSteppingMethod`, `EnableSLIMAvatars`, `AuthorityMode` (readable since v746). `PluginOrOpenCloud`: `StreamingMinRadius`, `StreamingTargetRadius`, `StreamingIntegrityMode`, `StreamOutBehavior`, `PredictiveStreamingMode`, `StarterPlayer.CreateDefaultPlayerModule`, `Lighting.LightingStyle`, `PrioritizeLightingQuality`, `RenderFidelity`, `SmoothingAngle`, `CollisionFidelity`, `FluidFidelity`, `Model.LevelOfDetail`, `FallHeightEnabled`, `FallenPartsDestroyHeight`. `StreamingEnabled` and `LuauTypeCheckMode` say `None` but stay place settings. |
 
-Undocumented or unconfirmed engine items (nothing to write yet): `ViewportCamera` (v734; Studio upgrades a `Camera` pasted under a `ViewportFrame`), `AudioWindSynthesizer` (v734), terrain water flow (v735), `Stats:GetMemoryUsageMb*Filtered` (v742), Acoustic Occlusion and Reverb. `ScriptDebuggerService` is **[Beta]** (programmatic breakpoints).
+Undocumented or unconfirmed engine items (nothing to write yet): `AudioWindSynthesizer` (v734), terrain water flow (v735), `Stats:GetMemoryUsageMb*Filtered` (v742). `ScriptDebuggerService` is **[Beta]** (programmatic breakpoints).
 
 ## Deprecated and removed world APIs
 

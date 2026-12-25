@@ -92,6 +92,7 @@ Random rewards earned through play, with no Robux or purchased currency spent, a
 ## Ads in experiences
 
 - **Gate on `AreAdsAllowed`.** A player for whom it is `false` sees no ad unit and no ad offer.
+- **Pre-roll ads run before the player reaches the game.** Roblox shows them and pays the creator; no script places them. `PlayerAdded` fires while the ad still plays, so start rounds, timers, and tutorials only once `Player.Presence` is `Connected` ([currency/cloud-data-publishing.md](currency/cloud-data-publishing.md)).
 - **Rewarded video.** The reward is a developer product, never Robux and never a random item. `AdService:GetAdAvailabilityNowAsync` says whether an ad can show, `CreateAdRewardFromDevProductId` builds the reward, and `ShowRewardedVideoAdAsync` plays it; the grant arrives through `ProcessReceipt`, so the receipt rules above apply in full. Read the `AdService` reference for which side calls each one before writing the flow.
 - Roblox publishes placement guidance and genre playbooks (obby, simulator, tycoon, RPG, shooter, survival, sports) for where a rewarded offer fits ([rewarded video optimization](https://create.roblox.com/docs/production/promotion/rewarded-video-optimization)).
 - Check availability when the offer is about to show, not on join. The offer names its reward, the player opts in with one clear action, and the grant follows at once. An ad never gates progress or covers the screen, and the reward is small enough not to inflate the economy.

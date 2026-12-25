@@ -43,7 +43,7 @@ Code that follows the skill's normal rules (connect at setup time, react to even
 
 ## Attributes
 
-Attributes are `@name` annotations placed before a function that adjust compiler, analyzer, or runtime behavior. **They are not user-definable**: only the documented set exists, so never invent one. The parameterized form is `@[name(...)]`, and several attributes may share a single `@[]` block.
+Attributes are `@name` annotations placed before a function that adjust compiler, analyzer, or runtime behavior. **They are not user-definable**: only the documented set exists, so never invent one. The parameterized form is `@[name(...)]` with literal arguments, or `@[name {...}]` for one table, and several attributes may share a single `@[]` block.
 
 Two are documented today:
 
@@ -82,7 +82,7 @@ Use it when retiring a public function in a shared module instead of deleting it
 --[[
 	Grants a player their starting loadout.
 ]]
-@[deprecated(use = "Loadout.Grant", reason = "superseded by the loadout module")]
+@[deprecated {use = "Loadout.Grant", reason = "superseded by the loadout module"}]
 function Inventory.GiveStarterItems(player: Player)
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: growth-publishing
-description: "Manages Roblox store listing metadata, Maturity & Compliance questionnaires, Kids/Select age tiers, Recommended for You discovery signals, Ads Manager, Experience Events, and compliant marketing. Covers the 6 core RFY signals (QPTR, bounce, D1-D28 play days, 60-min capped playtime, intentional co-play, spend), Thumbnail Personalization, and anti-spam/no-off-platform-links rules."
+description: "Manages Roblox store listing metadata, Content Ratings (Maturity & Compliance) questionnaires, Kids/Select age tiers, Recommended for You discovery signals, Ads Manager, Experience Events, and compliant marketing. Covers the 6 core RFY signals (QPTR, bounce, D1-D28 play days, 60-min capped playtime, intentional co-play, spend), Thumbnail Personalization, and anti-spam/no-off-platform-links rules."
 license: MIT
 compatibility: "Roblox Creator Hub, Ads Manager, Experience Events, PolicyService"
 metadata:
@@ -44,7 +44,7 @@ ROBLOX PUBLISHING - INVARIANT CARD
 Read only the reference matching the task:
 
 - [discovery-and-listing.md](references/discovery-and-listing.md): `Recommended for You` 6 core signals, Home/Discover/Search surfaces, store listing rules, Ads Manager, Experience Events, and Update Announcements
-- [compliance-and-tiers.md](references/compliance-and-tiers.md): Maturity & Compliance Questionnaire, Roblox Kids/Select evaluation gates, IARC ratings, prohibited marketing rules, and the full launch readiness checklist (`code`/`place`/`hub`)
+- [compliance-and-tiers.md](references/compliance-and-tiers.md): Content Ratings Questionnaire, Roblox Kids/Select evaluation gates, IARC ratings, prohibited marketing rules, and the full launch readiness checklist (`code`/`place`/`hub`)
 
 ## Request workflows
 

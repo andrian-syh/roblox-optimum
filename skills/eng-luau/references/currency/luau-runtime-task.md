@@ -1,10 +1,10 @@
 # API currency: Luau runtime and task library
 
-Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 750. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs.
+Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 750. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs. All rows were reviewed on 25 December 2026 against the same versions and the docs of 24 December 2026; a row that no source covers keeps its earlier date.
 
 ## Settled [GA] Luau features
 
-`coroutine.finally` (RFC #187; never register on a `coroutine.wrap` coroutine); Script Editor method autocomplete and `require(instance:GetAttribute(...))` resolution (editor only); the `vector` library (native 32-bit 3-wide SIMD, distinct from `Vector3`); `table.clone`, `table.isfrozen`, `table.freeze` (freezes metatable lookup); `buffer` including `readbits`/`writebits` (1 GB ceiling); `math.map`, `math.lerp`, `math.isnan`/`isinf`/`isfinite`, constants `phi`, `sqrt2`, `e`, `nan`, `tau`; the `task` library (`wait`/`spawn`/`delay` globals stay deprecated); string interpolation backticks, generalized iteration, `continue`, compound assignment, `//`, if-expressions; `@deprecated` attribute; `const` bindings (freezes binding, not value); new type solver (default for `nocheck`/`nonstrict`, opt-in for `strict`) with `read`/`write` members, `pcall` inside `type function`, stricter generic bodies; cheaper `pcall`/`xpcall` (never strip `pcall` for cost); structured `LogService`, `Logger`, `Analytics Client CPU Time Breakdown`, `debug.profilebegin`/`profileend`, `debug.setmemorycategory`, `debug.dumpcodesize`; `CollectionService:GetCollections`, `TagAdded`/`TagRemoved` (place-wide; per instance use `GetInstanceAddedSignal`); Server Authority and prediction introspection (off by default).
+`coroutine.finally` (RFC #187; never register on a `coroutine.wrap` coroutine); Script Editor method autocomplete and `require(instance:GetAttribute(...))` resolution (editor only); the `vector` library (native 32-bit 3-wide SIMD, distinct from `Vector3`); `table.clone`, `table.isfrozen`, `table.freeze` (freezes metatable lookup); `buffer` including `readbits`/`writebits` (1 GB ceiling); `math.map`, `math.lerp`, `math.isnan`/`isinf`/`isfinite`, constants `phi`, `sqrt2`, `e`, `nan`, `tau`; the `task` library (`wait`/`spawn`/`delay` globals stay deprecated); string interpolation backticks, generalized iteration, `continue`, compound assignment, `//`, if-expressions; `@deprecated` attribute; `const` bindings (freezes binding, not value); new type solver (default for `nocheck`/`nonstrict`, opt-in for `strict`) with `read`/`write` members, `pcall` inside `type function`, stricter generic bodies; cheaper `pcall`/`xpcall` (never strip `pcall` for cost); structured `LogService`, `Logger`, `Analytics Client CPU Time Breakdown`, `debug.profilebegin`/`profileend`, `debug.setmemorycategory`, `debug.dumpcodesize`; `CollectionService` `TagAdded`/`TagRemoved` (place-wide; per instance use `GetInstanceAddedSignal`); Server Authority and prediction introspection (off by default).
 
 ## Transitional Luau and runtime items
 
@@ -20,13 +20,14 @@ Snapshot: 10 December 2026. Luau 0.749 (4 December 2026); Engine and API dump 75
 | `class` syntax | RFC merged only | RFC #191 behind `DebugLuauUserDefinedClasses` flags. Keep metatable OOP. |
 | Require aliases (`.config`) | **[GA]** 7 December 2026 | A ModuleScript named `.config` returns `{ luau = { aliases = { Shared = "./Shared" } } }`; paths resolve from its location and the nearest `.config` up the tree wins ([DevForum](https://devforum.roblox.com/t/5022154)). |
 | `SerializationService:SerializeValue`/`DeserializeValue` | **[GA]** 16 December 2026 | Synchronous, to and from `buffer`, on server, client, and plugin. No Instances, functions, or cycles; a mixed table keeps only its array part ([DevForum](https://devforum.roblox.com/t/5035493)). |
-| `@noinline` | Experimental | Upstream Luau 0.749; release note 749 lists it Pending. Do not write it. |
+| `@noinline` | Experimental | Upstream Luau 0.749; the release notes list it as on in Studio only. Do not write it. |
 | 64-bit integer type | Cancelled | RFC PR #269 withdrew it; Luau 0.747 removed the code. |
 | `buffer.readvectorf32x2`/`x3`, `buffer.writevectorf32x2`/`x3` | **[GA]** | Documented and checked in Studio 751; an `x2` read sets Z to 0. |
 | `DataModel.ServerLowMemoryWarning` | **[GA]** | Dump 745; live 2 November 2026 ([DevForum](https://devforum.roblox.com/t/4972486), titled `ServerMemoryWarning`; dump wins). Re-fires every 60 s. |
 | `TestService` suite runner (`RegisterSuite`, `RegisterTest`, `RunTestsAsync`, `TestSuite`, `TestCase`, `TestResult`) | **[GA]** | v741 to v745; reference pages now exist. `RegisterTest(testName, callback, options?)`, `TestCase:Require`/`Check(actual, expected, message?)` (old form `RequireLegacy`), `TestExecutionContext:Skip(reason)`. |
-| `CollectionService:CreateCollection(query, root?)`, `Collection` | **[Verify]**, not enabled | v734. Documented: `Enabled`, `ForEach`, `Destroy`, one-time `OnAdded`/`OnRemoved`/`OnHeartbeat`/`OnPreRender`/`OnPreAnimation`/`OnPreSimulation`/`OnPostSimulation`/`OnSimulate` (no `Root`, `Query`, `Id`, `GetSize`, `GetCount`). Studio 745 raises `Collections are not enabled`. Keep tag signals. |
-| `InstanceHandle` attributes | **[Beta]** 23 July 2026 | `InstanceHandle.new(instance?)`, `Get()`, `Wait(timeout?)`. Pass a timeout to `Wait`. |
+| `CollectionService:CreateCollection(query, root?)`, `GetCollections`, `Collection` | **[Verify]**, not enabled | v734, still pending in the release notes. Documented: `Enabled`, `Query`, `Root`, `ForEach`, `GetCount`, `Destroy`, and one-time `On…` callbacks, with none for `BindToSimulation` (no `Id`, `GetSize`). Studio 745 raises `Collections are not enabled`. Keep tag signals. |
+| `InstanceHandle` attributes | **[GA]** 24 September 2026 | `InstanceHandle.new(instance?)`, `Get()`, `Wait(timeout?)`. Pass a timeout to `Wait` ([DevForum](https://devforum.roblox.com/t/4753441)). |
+| Old type solver | Kept only through 2026 | Staff promise ([DevForum](https://devforum.roblox.com/t/4084991)); no removal date announced. `--!strict` still defaults to it: opt in with `UseNewLuauTypeSolver` and fix the new errors. |
 | Script capabilities (`Workspace.SandboxedInstanceMode = Experimental`) | **[Beta]** | Never a production default unasked. |
 
 Not for Roblox despite upstream Luau release notes: embedder C APIs (`lua_memorydump`, `lua_callhook`), and double-precision vector builds. Built-in require aliases (`@self`, `@game`) and custom `.config` aliases apply; `.luaurc` is not read inside the DataModel. Experiences opted into `PlayerScriptsUseInputActionSystem` can also `require("@rbx/PlayerModule")`.
@@ -38,10 +39,10 @@ Quote these from `create.roblox.com/docs/performance-optimization`:
 | Figure | Value |
 | :--- | :--- |
 | Frame budget | 60 FPS = 16.67 ms; 30 = 33.33 ms, 120 = 8.33 ms, 240 = 4.17 ms |
-| Baseline scene budget | Under 1,000 draw calls, under 1,000,000 triangles |
+| Scene budget | Under 1,000 draw calls and 1,000,000 triangles in a worked example for one baseline device, not a platform limit |
 | Server memory | `6.25 GiB + (100 MiB * largest_number_of_connected_players)`; keep below 50%; not released when players leave |
 | Server frame rate | Heartbeat capped at 60 Steps Per Sec |
-| Client crash rate | Investigate above 2 to 3% |
+| Client crash rate | Sample alerts fire above 2% overall and 3% on phones and tablets |
 | Device distribution | About 65% Android (60% at 2 to 4 GB RAM, 35% at 4 to 8 GB); 50%+ at 10,000 to 20,000 Passmark |
 | Thermal test | 10 to 15 minutes of active play |
 | GPU wait | Red above 2.5 ms in MicroProfiler |

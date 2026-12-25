@@ -31,7 +31,7 @@ Goal order: immediate fun within 5 minutes, clear three-part core loop, zero onb
 
 ## Core design workflow
 
-1. **Author `TPL-DES-01` before prototyping (`G0`):** lock target audience (Kids/Select vs 16+), genre/subgenre (changeable only once every 3 months), core loop (minute-to-minute interaction, repeated actions, progression engine), and whether paid random items exist.
+1. **Author `TPL-DES-01` before prototyping (`G0`):** lock target audience (Kids/Select vs 16+), genre/subgenre (changeable once every 30 days at most), core loop (minute-to-minute interaction, repeated actions, progression engine), and whether paid random items exist.
 2. **Validate core feel in Studio (`G1`):** build a reusable Studio prototype rather than paper-only mockups; verify the 30-second hook and 5-minute first cycle with directed playtests.
 3. **Eliminate onboarding friction:** start players in motion, teach via visual cues, contextual just-in-time prompts, and playtest-calibrated timed hints (for example highlighting a button after 10 seconds if playtests show median discovery at 10s).
 4. **Tune with `ConfigService` and `Experiments`:** externalize early XP thresholds, starter currency, and hint delays to Configs so designers tune live without server restarts.

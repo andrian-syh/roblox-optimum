@@ -67,7 +67,7 @@ Roblox documents the FBX settings `Path Mode = Copy` with `Embed Textures` on, `
 
 **Animation and shape keys:** both functions leave animation out unless `animated` is true; Blender's own defaults include it. `export_apply` applies modifiers but drops shape keys **[Standard]**, so apply modifiers by hand and turn it off for a mesh that needs them.
 
-glTF converts quads and n-gons to triangles on export, and every UV seam and flat-shaded edge adds vertices **[Standard]** ([glTF 2.0 in Blender](https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html)). glTF packs roughness and metalness into one image, while Roblox wants separate grayscale maps, so export those maps separately for `SurfaceAppearance`.
+glTF converts quads and n-gons to triangles on export, and every UV seam and flat-shaded edge adds vertices **[Standard]** ([glTF 2.0 in Blender](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html)). glTF packs roughness and metalness into one image, while Roblox wants separate grayscale maps, so export those maps separately for `SurfaceAppearance`.
 
 ## Measure a mesh
 

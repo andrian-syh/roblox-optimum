@@ -52,7 +52,7 @@ Blender reads arguments in order, so keep the safety flags before `--python`; ev
 
 - **Maya:** export FBX with Smooth Mesh and Referenced Asset Content on, Animation off unless the file carries animation, Embed Media on for textures, Units on Automatic, and Up Axis `Y` **[Roblox]** ([Export requirements](https://create.roblox.com/docs/art/modeling/export-requirements)).
 - **Roblox Blender add-on:** uploads selected meshes or collections as package assets and stores a `Roblox Package ID` so the next upload becomes a new version. Roblox maintains it as a reference implementation and takes bug fixes only **[Roblox]** ([repository](https://github.com/Roblox/roblox-blender-plugin)). Every upload is permanent, so a person presses the button.
-- **Pixel textures from Blockbench or MagicaVoxel:** enlarge small textures with nearest-neighbor scaling before upload so filtering does not blur them **[Heuristic]**.
+- **Pixel textures from Blockbench or MagicaVoxel:** upload them at their original size and set `ResampleMode` to `Pixelated` on the `SurfaceAppearance`, `Decal`, or `Texture` **[Roblox]** ([SurfaceAppearance](https://create.roblox.com/docs/reference/engine/classes/SurfaceAppearance)). It does not apply to `MeshPart.TextureID`, terrain, or `MaterialVariant`; only there, enlarge the image with nearest-neighbor scaling before upload **[Heuristic]**.
 - **Tools without an agent connection:** give the user the settings and the checklist, then take over again at the exported file.
 
 ## Safety

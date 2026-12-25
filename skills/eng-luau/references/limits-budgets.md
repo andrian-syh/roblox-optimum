@@ -98,7 +98,7 @@ Send ids and references, not data blobs; receivers re-read authoritative state f
 | Limit | Value | Scope |
 |---|---|---|
 | Supported types | booleans, numbers, strings, Roblox datatypes (`Vector3`, `Color3`, `UDim2`, ...) | Always. **No tables** |
-| Instance references | via **`InstanceHandle`** | **[Beta]** ([patterns/world.md](patterns/world.md#behavior-binding-works-with-any-framework)) |
+| Instance references | via **`InstanceHandle`** | **[GA]** ([patterns/world.md](patterns/world.md#behavior-binding-works-with-any-framework)) |
 | Replicated attribute count | **first 64 attributes** on the instance | **Server Authority only** |
 | Attribute name length | **≤ 50 characters** | Server Authority only |
 | String value length | **≤ 50 characters** | Server Authority only |
@@ -151,7 +151,7 @@ Layered animation designs (base locomotion + upper body + facial + emote + ...) 
 |---|---|
 | Client-to-server remote calls | **~500 per second, per client**, shared across every remote of the same type |
 | `UnreliableRemoteEvent` payload | **1000 bytes**; anything larger is **dropped**. Studio logs how many bytes it went over; the docs describe no signal outside Studio |
-| `RemoteEvent` overload | Buffers a large number of events, then throws `Remote event invocation discarded` |
+| `RemoteEvent` overload | Events over the rate limit are processed later, in order, not dropped (`UnreliableRemoteEvent` drops them). `Remote event invocation discarded` means the queue filled while no handler was connected |
 | `buffer` size | **1 GB**, as above |
 
 **The rate limit is per type, not per object.** Splitting one busy `RemoteEvent` into five raises nothing, because all five draw on the same allowance. The way under the ceiling is fewer calls carrying more each, which is what per-frame batching does ([performance.md](performance-profiling.md#network)).

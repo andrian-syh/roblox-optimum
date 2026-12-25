@@ -100,7 +100,7 @@ A remote handler that type-checks its arguments and **early-returns on bad input
 
 Every engine release creates a fresh crop of "that API does not exist" false positives, and its mirror image, confidently naming members that never shipped. Check [currency/engine-physics-world.md](currency/engine-physics-world.md) before doubting any of these, and the misremembered-API catalog in [style-rules.md](style-rules.md#commonly-misremembered-apis-check-before-writing-before-flagging) before asserting in either direction:
 
-- **`InstanceHandle` attributes**: an attribute *can* hold an Instance reference [Beta]. `GetAttribute` returning a handle rather than the Instance is the design, not a bug.
+- **`InstanceHandle` attributes**: an attribute *can* hold an Instance reference [GA]. `GetAttribute` returning a handle rather than the Instance is the design, not a bug.
 - **CCL instances and properties** (`ControllerManager`, `GroundController`, `AvatarAbilities`, `StarterPlayer.LuaCharacterController`): all real. Equally, a project still using `Humanoid` is correct; `Humanoid` is not deprecated.
 - **`Player:GetCameraState()`**, `GroupService:GetRolesInGroupAsync`, `game.ServerRestartScheduled`, DataStore version APIs, `Model.ModelStreamingMode`: all shipped.
 - **`vector` library, `buffer.readbits`/`writebits`, `math.map`/`lerp`/`isnan`/`isinf`/`isfinite`**: all shipped Luau.
@@ -108,7 +108,7 @@ Every engine release creates a fresh crop of "that API does not exist" false pos
 - **`read` / `write` table members** (`{ read x: number }`), **yielding inside a custom iterator**, and **`declare extern type`**: all shipped upstream. Verify the solver before flagging the first, and never "correct" `declare extern type` back to `declare class`, which was removed.
 - **The `@deprecated` attribute**: real, with optional `use` and `reason`. A project marking its own function deprecated is doing the right thing, not leaving dead code.
 - **UI classes that postdate a lot of training data:** `UIFlexItem` with `FlexMode` (flex lives on `UIListLayout`, and **`UIFlexLayout` is the invented name**, not this one), `UIDragDetector` and 3D `DragDetector`, `CanvasGroup`, `Path2D`, `UIShadow`, and the whole styling system (`StyleSheet`, `StyleRule`, `StyleLink`, `StyleDerive`, `StyleQuery`). `GuiButton.SecondaryActivated` is real too.
-- **Cloud members:** `DataStore:BatchGetAsync`, `DataStoreGetOptions.UseCache`, `DataStoreService:GetRequestBudgetForRequestType`, `HttpService:GetSecret` and the `Secret` datatype, `MemoryStoreService:GetHashMap`/`GetSortedMap`/`GetQueue`.
+- **Cloud members:** `OrderedDataStore:BatchGetAsync` (it throws on a standard `DataStore`), `DataStoreGetOptions.UseCache`, `DataStoreService:GetRequestBudgetForRequestType`, `HttpService:GetSecret` and the `Secret` datatype, `MemoryStoreService:GetHashMap`/`GetSortedMap`/`GetQueue`.
 - **`table.clone`, `table.isfrozen`, `debug.dumpcodesize`**: all shipped.
 - **`Script` with `RunContext = Client`** living in `ReplicatedStorage` or `ReplicatedFirst` is a supported modern shape, not a LocalScript in the wrong place. Equally, a project built entirely on LocalScripts is correct: `LocalScript` is not deprecated ([style-rules.md](style-rules.md#where-code-lives-and-what-runs-it)).
 

@@ -22,7 +22,7 @@ Goal order: the player finishes the task on every input, readable and accessible
 | Touch target | `44x44` px, `48` preferred, about `8` px apart; `24` px WCAG hard floor | Apple HIG, Android, WCAG 2.5.8 |
 | Text contrast | `4.5:1`; `3:1` for large or inactive text | WCAG 1.4.3, XAG 102 |
 | Icon and control contrast | `3:1` | WCAG 1.4.11 |
-| Smallest text | Glyph height `18` px on PC and mobile, `26` px on console at 1080p | XAG 101 |
+| Smallest text | Glyph height at 1080p `18` px on PC and `26` px on console; on mobile `18` px at 100 DPI | XAG 101 |
 | Interactive safe area | `ScreenInsets = CoreUISafeInsets` | Roblox |
 | Color | Never the only cue | WCAG 1.4.1 |
 

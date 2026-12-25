@@ -15,7 +15,7 @@ const TEXT_CONTRAST = 4.5;
 const LARGE_CONTRAST = 3;
 const MAX_CONTRAST = 21;
 
-/** XAG 101 minimum glyph heights at 1080p; TextSize is larger than glyph height, so this only advises. */
+/** XAG 101 minimum glyph heights, at 1080p for pc and console and at 100 DPI for mobile; TextSize is larger than glyph height, so this only advises. */
 const MIN_TEXT_SIZE = { mobile: 18, pc: 18, console: 26 };
 
 /** Community-reported UI image downscale threshold; unverified in Roblox docs. */
@@ -103,7 +103,7 @@ function checkTextSize(spec, platform, findings) {
       "text-size-too-small",
       "Advisory",
       "textSize",
-      `TextSize ${size} is below the ${floor}px XAG 101 glyph height target for ${platform} at 1080p.`,
+      `TextSize ${size} is below the ${floor}px XAG 101 glyph height target for ${platform}.`,
       "Raise TextSize, and check the rendered glyph height on the smallest supported screen.",
     ));
   }

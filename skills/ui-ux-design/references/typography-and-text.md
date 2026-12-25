@@ -15,7 +15,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 - Prefer fixed `TextSize` tokens with `AutomaticSize` and `TextWrapped`. They follow the player's `GuiService.PreferredTextSize`, while `TextScaled` text ignores it **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)).
 - Keep `TextScaled` for short display text, bounded by a `UITextSizeConstraint` whose `MinTextSize` is at least `9` **[Roblox]** ([UITextSizeConstraint](https://create.roblox.com/docs/reference/engine/classes/UITextSizeConstraint)). A `MaxTextSize` also stops the player's larger text setting from growing that label.
-- XAG 101 targets a glyph height of `18` px on PC and mobile and `26` px on console at 1080p **[Standard]**; `TextSize` is larger than glyph height, so a `TextSize` below those numbers is certainly too small, and one above them still needs a look on screen. `check_ui_spec` reports it as `text-size-too-small` (Advisory).
+- XAG 101 targets a glyph height of `18` px on PC and `26` px on console at 1080p, and `18` px at 100 DPI on mobile **[Standard]**; `TextSize` is larger than glyph height, so a `TextSize` below those numbers is certainly too small, and one above them still needs a look on screen. `check_ui_spec` reports it as `text-size-too-small` (Advisory).
 
 ## Fitting and truncating
 
@@ -54,7 +54,8 @@ Supported tags **[Roblox]** ([Rich text](https://create.roblox.com/docs/ui/rich-
 
 ## Filtering player text
 
-- Any player-written text shown to other players outside the chat (signs, pet names, notes) must pass `TextService:FilterStringAsync(text, fromUserId)` on the server, then be read for its audience from the returned `TextFilterResult` **[Roblox]** ([Text filtering](https://create.roblox.com/docs/ui/text-filtering)).
+- Any player-written text shown to other players outside the chat (signs, pet names, notes) must pass `TextService:FilterStringAsync(text, fromUserId)` on the server, then be read for its audience from the returned `TextFilterResult` **[Roblox]** ([Text filtering](https://create.roblox.com/docs/ui/text-filtering)). The call throws when the author is not in that server.
+- Accept at most one submission per player every 60 seconds on such a surface, enforced on the server **[Roblox]** ([Temporary limits](https://create.roblox.com/docs/ui/temporary-limits)). Anything faster counts as chat and belongs in `TextChatService`; show the player when they can submit again.
 - It yields and can fail: wrap it in `pcall` and show nothing, never the raw text, when it fails **[Heuristic]**.
 - Chat through `TextChatService` is filtered automatically; style it with `ChatWindowConfiguration`, `BubbleChatConfiguration`, and `TextChannelWindow` **[Roblox]**.
 

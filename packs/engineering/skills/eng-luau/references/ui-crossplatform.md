@@ -47,7 +47,7 @@ Three containers, three different lifetimes. Picking the wrong one is the most c
 2. **Size constraints override the layout** when both apply.
 3. `UIScale` multiplies the final result, which makes it the right knob for a whole-panel zoom.
 
-**Clipping has a real limit.** `ClipsDescendants` clips rotated descendants (the old `StarterGui.ClipsDescendantsSupportsRotation` opt-in is gone from the engine), but it never clips to rounded corners. For that, use a **`CanvasGroup`**, which renders its children to a buffer first (and gives you `GroupTransparency` for fading a whole panel in one property).
+**Clipping has a real limit.** `ClipsDescendants` clips rotated descendants (`StarterGui.ClipsDescendantsSupportsRotation` is on by default and being removed), but it never clips to rounded corners or to a container that is itself rotated. For that, use a **`CanvasGroup`**, which renders its children to a buffer first (and gives you `GroupTransparency` for fading a whole panel in one property).
 
 ## Layouts
 
@@ -88,8 +88,9 @@ A full cascade exists in the engine, and hand-setting properties across dozens o
 - **`TextSize`** from a fixed type scale, with `TextWrapped` and `AutomaticSize` handling length, keeps text legible and respects the player's text-size setting. **`TextScaled`** ignores that setting, so keep it, with a `UITextSizeConstraint`, for decorative display text. Read the player's own preference with `GuiService.PreferredTextSize` and `GuiService.ViewportDisplaySize` instead of inferring from raw pixels, and react through their change signals. The `GuiService` UI-scale multiplier members are **RobloxScriptSecurity** and unusable from shipped code, as are its getters ([currency/ui-input-audio.md](currency/ui-input-audio.md)): the preference properties above are the supported route, not a fallback.
 - **Rich text** is per-object (`RichText = true`) and supports `<b>`, `<i>`, `<u>`, `<s>`, `<uc>`, `<sc>`, `<mark>`, `<stroke>`, `<br/>`, and `<font>` with `color`, `size`, `face`/`family`, `weight`, and `transparency`. Escape literals as `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&amp;`. **Localization strips the tags**, so translated strings need their formatting reapplied.
 - **`TextBox`** reports through `FocusLost` (which tells you whether Enter was pressed) and `GetPropertyChangedSignal("Text")` for live validation; `PlaceholderText` states what belongs there.
-- **Filtering is mandatory for any text a player did not author on their own screen**, and it is a platform requirement, not a style choice ([security.md](security.md#user-generated-text-filtering)). Two rules specific to UI:
+- **Filtering is mandatory for any text a player did not author on their own screen**, and it is a platform requirement, not a style choice ([security.md](security.md#user-generated-text-filtering)). Three rules specific to UI:
   - **Filter on the server, after submission**: send the text over a remote on `FocusLost`, filter there, and display the result. **Never filter per character as it is typed.**
+  - **Accept one submission per player every 60 seconds** on a surface other players see, checked on the server, and show the wait in the UI. Faster exchange is chat and must use `TextChatService`.
   - `TextService:FilterStringAsync` returns a `TextFilterResult`; use `GetNonChatStringForBroadcastAsync()` for text everyone sees and `GetNonChatStringForUserAsync(userId)` for one recipient. The same applies to text from a DataStore, a web endpoint, or a random generator: anything you do not fully control.
 
 ## Interaction objects

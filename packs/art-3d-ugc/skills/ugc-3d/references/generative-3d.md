@@ -32,8 +32,8 @@ Defaults often exceed Roblox's `20,000` triangles per mesh, so send a cap in eve
 
 | Tool | Agent access | Face cap | Watch for |
 | :--- | :--- | :--- | :--- |
-| Meshy | Hosted MCP server at `https://mcp.meshy.ai/mcp`, CLI, REST ([repository](https://github.com/meshy-dev/meshy-mcp-server)) | `target_polycount` with `topology: "triangle"` | Pick the low-poly model its docs name for face budgets; reuse one `request_id` when you retry |
-| Tripo | `tripo-cli` with a bundled agent skill, REST ([CLI](https://developers.tripo3d.ai/en/docs/cli)) | `--face-limit` | Options differ by model version |
+| Meshy | Hosted MCP server at `https://mcp.meshy.ai/mcp`, CLI, REST ([repository](https://github.com/meshy-dev/meshy-mcp-server)) | `target_polycount` with `topology: "triangle"`; a standard model ignores both unless `should_remesh` is `true` | For a face budget, use the Smart Topology model its docs name; reuse one `request_id` when you retry |
+| Tripo | `tripo-cli` with a bundled agent skill and `tripo mcp`, REST ([CLI](https://developers.tripo3d.ai/en/docs/cli)) | `-p face_limit=N` when generating | `--face-limit` belongs to `tripo mesh decimate`, a later paid step; options differ by model version |
 | Rodin | REST ([specification](https://docs.hyper3d.ai/en/api-specification/rodin-gen2-5.md)) | `quality_override`, at least `500` | `Raw` presets run from `20,000` to `1,000,000` faces; an error can arrive with HTTP `201`, so read the error field; `Shaded` material has baked lighting, so ask for `PBR` |
 | TRELLIS.2 | Self-hosted on Linux with a `24` GB NVIDIA GPU ([repository](https://github.com/microsoft/TRELLIS.2)) | `decimation_target` | Its example uses `1,000,000`; it can produce non-manifold geometry |
 

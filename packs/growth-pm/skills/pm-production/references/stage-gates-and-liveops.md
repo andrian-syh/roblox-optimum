@@ -49,4 +49,4 @@ Separate technical impact (**Severity**) from release scheduling (**Priority**),
   - `I2 Medium`: major feature failure for subset, post-release error spike, or budget regression. Mandatory postmortem.
   - `I3 Low`: bounded impact with workaround. Postmortem optional.
 - **`Transaction Refunded` webhook runbook:** verify webhook secret/signature, extract `PurchaseId`/`ProductId`/`PlayerId`, mark the receipt refunded in `DataStoreService`, revoke durable pass/item grants idempotently, and record an audit entry.
-- **Right to Erasure (`RTBF`):** process Roblox daily erasure messages and `Right to Erasure Request` webhooks across all DataStores and external logs within `30` days.
+- **Right to Erasure (`RTBF`):** process Roblox daily erasure messages and `Right to Erasure Request` webhooks across all DataStores and external logs within `30` days ([RTBF](https://create.roblox.com/docs/cloud-services/data-stores/right-to-be-forgotten)).

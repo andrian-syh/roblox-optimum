@@ -45,7 +45,7 @@ Scale duration with distance: a move across the whole screen takes longer than o
 
 `GuiService.ReducedMotionEnabled` is `true` when the player turns on Reduce Motion, and Roblox asks that UI snap to its target when it is set **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)). No documentation says tweens, Styling Transitions, or UI particles honor it on their own, so handle it yourself:
 
-- Replace slides, scaling, shakes, and particles with an instant change or a short fade, and keep the information the motion carried **[Standard]** ([HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)).
+- Replace slides, scaling, shakes, and particles with an instant change or a short fade, and keep the information the motion carried **[Standard]** ([HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [XAG 117](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-117-visual-distractions-motion)).
 - The player can turn it on mid-session: listen with `GuiService:GetPropertyChangedSignal("ReducedMotionEnabled")` and stop looping motion when it changes.
 - For styled motion, a custom `StyleQuery` with the `ReducedMotionEnabled` condition can swap in zero-duration transitions **[Roblox]** ([StyleQuery](https://create.roblox.com/docs/reference/engine/classes/StyleQuery)). A built-in `@ReducedMotionEnabled` selector is not documented **[Verify]**.
 

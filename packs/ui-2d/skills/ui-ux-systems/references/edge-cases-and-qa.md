@@ -76,7 +76,7 @@ The server is the authority; UI only displays **[Heuristic]**, following the `en
 | Forged price or cooldown | Server trusts client arguments | Client sends only the item id; the server looks up price and time |
 | Double spend | Check, yield, then write | Lock per player or update atomically |
 | Item granted when the prompt closes | `PromptProductPurchaseFinished` treated as success | Grant only in `ProcessReceipt` **[Roblox]** |
-| Unfiltered player text | Raw string shown | Server-side `FilterStringAsync` in `pcall`; show nothing on failure **[Roblox]** |
+| Unfiltered player text | Raw string shown | Server-side `FilterStringAsync` in `pcall`; show nothing on failure; one submission per player every 60 seconds **[Roblox]** |
 | Trade changed after acceptance | Acceptance not tied to the offer | Version the offer; any change clears both acceptances |
 
 ## Checking order

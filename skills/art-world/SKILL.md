@@ -49,7 +49,7 @@ Read only the reference the task needs:
 
 - Keep unspawned assets in `ServerStorage`; everything in `ReplicatedStorage` downloads to every client on join.
 - Set collision, streaming, and fidelity properties in Edit; scripts cannot change them at runtime.
-- Write procedural joint offsets into `Transform` during `RunService.PreSimulation`, and query joints by class instead of assuming `Motor6D`.
+- Write procedural joint offsets into `Transform` during `RunService.PreSimulation` (`BindToSimulation` under fixed simulation), and query joints by class instead of assuming `Motor6D`.
 - Build new audio with `AudioPlayer`, `AudioEmitter`, `AudioListener`, `AudioFader`, `AudioCompressor`, and `Wire`, never `Sound` or `SoundGroup`.
 
 ## Connected skills

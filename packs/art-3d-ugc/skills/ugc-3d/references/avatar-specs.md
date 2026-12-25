@@ -8,7 +8,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 | Asset | Triangles | Texture | Source |
 | :--- | :--- | :--- | :--- |
-| Rigid accessory | `4,000` | Marketplace at most `2048x2048` | [Rigid accessories](https://create.roblox.com/docs/avatar/rigid-accessories/specifications) **[Roblox]** |
+| Rigid accessory | `4,000` | Marketplace at most `2048x2048`; PBR maps other than color at most `256x256` ([texture budget](https://create.roblox.com/docs/art/modeling/texture-specifications)) | [Rigid accessories](https://create.roblox.com/docs/avatar/rigid-accessories/specifications) **[Roblox]** |
 | Layered accessory | `4,000` | Marketplace at most `2048x2048` | [Layered accessories](https://create.roblox.com/docs/avatar/layered-accessories/specifications) **[Roblox]** |
 | Body: head | `4,000` | | [Character bodies](https://create.roblox.com/docs/avatar/character-bodies/specifications) **[Roblox]** |
 | Body: torso (`UpperTorso` plus `LowerTorso`) | `1,750` | | same |
@@ -26,7 +26,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 ## Layered accessories
 
-- One mesh, skinned to the R15 rig, with an `_InnerCage` and an `_OuterCage` that import as a `WrapLayer` **[Roblox]**. R6 rigs cannot wear layered items.
+- One mesh, skinned to the R15 rig, with an `_InnerCage` and an `_OuterCage` that import as a `WrapLayer` **[Roblox]**. Marketplace layered items need R15. A custom model can wear a layer built for its own cage inside your experience, but that item cannot be sold on Marketplace ([Appearance](https://create.roblox.com/docs/characters/appearance)).
 - Start from Roblox's cage templates; never delete cage vertices or edit cage UVs, and keep the inner and outer cages from intersecting **[Roblox]**.
 
 ## Character bodies
@@ -67,4 +67,5 @@ Roblox recommends authoring as many of the remaining base poses as possible, and
 
 1. Run `check_asset_spec` with the measured triangle count, `textureSize`, `bonesPerVertex`, cage flags, and, for a head, `facsPoses`.
 2. Import through the 3D Importer with `Validate UGC Body` on for bodies, and clear every Avatar Setup warning.
-3. Try the item on Classic, Normal, and Slender mannequins and look for clipping at the shoulders, hips, and neck.
+3. If validation fails, load the Studio MCP skill `rbx-ugc-validation`: it explains the errors and repairs a copy, never uploads, and asks before a visible change **[Roblox]**.
+4. Try the item on Classic, Normal, and Slender mannequins and look for clipping at the shoulders, hips, and neck.

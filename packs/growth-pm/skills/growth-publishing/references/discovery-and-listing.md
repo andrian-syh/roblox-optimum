@@ -28,7 +28,7 @@ Optimize organic discovery, store conversion, and LiveOps reach using signals Ro
 
 - **Title:** concise, zero repeated spam words, at most `1` or `2` emoji; avoid renames once players recognize the brand.
 - **Description:** state what the experience is and what players do in the first sentence; include relevant keywords once without stuffing; localize for each target market.
-- **Genre & subgenre:** match true gameplay (changeable roughly once per 3 months; mis-tagging causes early bounces and reclassification).
+- **Genre & subgenre:** match true gameplay (changeable once every `30` days per the docs, though creators report 3 months; mis-tagging causes early bounces and reclassification).
 - **Reduced exposure triggers:** metadata promising currency/rewards ("Robux!", "free"), misleading claims, or near-clones trigger a daily Creator Dashboard exposure warning (recoverable on update).
 - **Thumbnails & video:** up to `10` items on the details page (`16:9`, `1920x1080`, `< 3 MB` for Personalization); activate `2` to `5` thumbnails in Thumbnail Personalization (include the incumbent winner in new tests). Video uploads cap at `3` per month (rejected uploads count), are hidden on Xbox/PlayStation/VR, and must show real in-game footage without voice-over, lyrics, or promo overlays.
 
@@ -37,7 +37,7 @@ Optimize organic discovery, store conversion, and LiveOps reach using signals Ro
 - **Ads Manager:** traffic accelerates discovery consideration only; ad players are excluded from RFY ranking. Automated bidding sets bids from daily or lifetime budget; data can lag `48` hours (`24`h learning phase, `30`-day attribution; recent audience requires `10,000` recent players, lapsed requires `20,000`). If metrics fail to improve after `3` to `5` days, stop spend and fix onboarding before scaling. New under-16 experiences spend initial weeks testing with `16+` audiences, making a Roblox Kids and Select campaign useful for crossing the threshold. Goals: All plays, Only longer plays (Beta), Earnings, and Roblox Kids and Select.
 - **Search placement:** Ads Manager campaigns show automatically on Home and in search results; see currency/cloud-data-publishing.md (in `eng-luau`).
 - **Experience Events, Updates, & Notifications:** up to `10` active/upcoming events (with up to `5` event thumbnails each, able to deep-link into non-start places; `1,000+` RSVPs in week 1 can enter Trending Events; submit off-platform featuring `7+` days ahead); update announcements cap at `60` characters once every `3` days; Experience Notifications unlock at `100+` visits (`13+` opted-in users, max 1/player/day, `99` chars; a send can be scheduled with `payload.scheduleTime`, at most 3 pending per player, and cancelled before delivery); `5` free badges/day.
-- **Payout programs:** Creator Rewards pays for Daily Engagement (Active Spenders playing `>= 10` min among first 3 games of the day) plus Audience Expansion (requires ID verification and `100+` daily players over `60` days); `Roblox Plus` sign-ups via `PromptRobloxSubscriptionPurchase` and `PromptRobuxTransferAsync` share revenue; `DevEx` requires `>= 30,000` Earned Robux (check currency shard for current rates).
+- **Payout programs:** Creator Rewards pays for Daily Engagement (Active Spenders playing `>= 10` min among first 3 games of the day) plus Audience Expansion (requires ID verification and `100+` daily players over `60` days); `Roblox Plus` sign-ups via `PromptRobloxSubscriptionPurchase` and `PromptRobuxTransferAsync` share revenue; `DevEx` requires `>= 30,000` Earned Robux (check currency shard for current rates and the U.S. move to Roblox Wallet).
 
 ## When impressions fall
 
@@ -48,7 +48,7 @@ Check the four official causes before assuming a code bug: (1) your own update c
 | Days | Goal | Actions | Read |
 | :--- | :--- | :--- | :--- |
 | `-14` to `0` | Ready to test | Complete launch checklist, playtest first session, prep `3-5` thumbnails, video, `10+` ad creatives | Error and crash reports |
-| `0` to `7` | Trigger retrieval | Run small broad test campaign (or Engagement if under-16 eval pending); invite community | Cost per play, first-session retention, QPTR |
+| `0` to `7` | Trigger retrieval | Run small broad test campaign (or the Roblox Kids and Select goal if under-16 eval pending); invite community | Cost per play, first-session retention, QPTR |
 | `3` to `10` | Fix before scaling | Stop spend if flat after `3-5` days and fix largest funnel drop | Daily cohort D1, onboarding funnel |
 | `7` to `30` | Prove D1 and D7 | Scale only while cost per play stays below expected earnings; ship first small update and event | D1/D7 vs similar-games band, ARPDAU |
 | `30` to `60` | Hold days 8 to 28 | Minor updates every `2-4` weeks; refresh thumbnails keeping incumbent winner; submit events `7+` days early | Days 8-28 play days, co-play, exposure banner |

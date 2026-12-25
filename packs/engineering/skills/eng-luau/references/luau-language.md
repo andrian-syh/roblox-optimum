@@ -53,7 +53,7 @@ The rules that silently produce wrong behavior rather than an error. None is exo
 Reached **[GA] general release** ([DevForum announcement](https://devforum.roblox.com/t/4084991), [currency/luau-runtime-task.md](currency/luau-runtime-task.md)). It is a rewrite, not a tweak: better inference, fewer false positives, read-only table properties, refinements that track variable changes, type functions, and relaxed casting rules.
 
 - **Default for `--!nocheck` and `--!nonstrict`** for all users. Projects on those modes are already using it.
-- **`--!strict` stays on the old solver by default** and must opt in explicitly.
+- **`--!strict` stays on the old solver by default** and must opt in explicitly. Roblox promised the old solver only for a limited time ([currency/luau-runtime-task.md](currency/luau-runtime-task.md)), so move strict projects over.
 - Configure per place with the workspace properties **`UseNewLuauTypeSolver`** and **`LuauTypeCheckMode`** (nocheck / nonstrict / strict).
 - **`nonstrict` was redesigned to report only definite runtime errors**, not speculative warnings. A nonstrict file that stays quiet is behaving correctly: never flag that as missing type safety.
 - It is **not fully backwards compatible**: enabling it under strict mode on a large existing codebase can surface a wall of new errors. That is a migration project the user chooses, never something this skill starts on its own (invariant card item 8).

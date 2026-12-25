@@ -23,7 +23,7 @@ The icon page sets no safe area, file format, or file size cap. Do not invent on
 Roblox asks for an icon that expresses the theme, tone, and genre, stays unique and relevant, avoids ambiguous graphics, and uses color and contrast that match the mood **[Roblox]**. In practice:
 
 - One subject, large and centered, with a silhouette that reads at `150x150` **[Heuristic]**.
-- Strong separation between subject and background through value contrast, not color alone **[Standard]** ([XAG 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)).
+- Strong separation between subject and background through value contrast, not color alone **[Standard]** ([XAG 102](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast)).
 - No small text, no corner symbols, and nothing that only reads at full size.
 
 Check it by exporting a `150x150` copy and viewing it next to three icons from the same genre. If the subject is not obvious in one glance, simplify.
@@ -51,7 +51,7 @@ An inventory or shop needs dozens of icons that read as one set **[Heuristic]**:
 
 - One camera angle and field of view per category, one light direction (Material uses a virtual light from the top left **[Standard]**, [Material iconography](https://m2.material.io/design/iconography)), the same padding, and the same outline weight.
 - No thin strokes that vanish at small sizes.
-- Rarity drawn as a separate frame layer with a shape, pip count, or label, never color alone **[Standard]** ([XAG 102](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)). The gray, green, blue, purple, orange ladder is a genre habit **[Heuristic]**; check each tier color against the real card background at `3:1` or better.
+- Rarity drawn as a separate frame layer with a shape, pip count, or label, never color alone **[Standard]** ([XAG 102](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast)). The gray, green, blue, purple, orange ladder is a genre habit **[Heuristic]**; check each tier color against the real card background at `3:1` or better.
 
 Ways to produce item icons, cheapest at runtime first:
 
