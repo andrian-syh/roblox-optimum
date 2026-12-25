@@ -64,6 +64,29 @@ const TIERS = [
   ["POST", "/v2/sponsored-campaigns/create", "deny"],
   ["POST", "/v2/sponsored-games/create", "deny"],
   ["GET", "/v2/sponsored-games", "R"],
+  ["POST", "/universe-session-metadata-service/v1/universes/1/play-sessions/query", "R"],
+  ["POST", "/universe-analytics-insights/v2/universes/1/insights/metrics-summary", "R"],
+  ["POST", "/ads-management/v1/performance-estimates", "R"],
+  ["POST", "/ads-management/v1/campaigns:validate", "R"],
+  ["POST", "/creator-asset-tooling-api/v1/dependencies", "R"],
+  ["POST", "/creator-asset-tooling-api/v1/deep-copy", "X"],
+  ["POST", "/legacy-localization-tables/v1/localization-table/tables/t/entries/translation-history", "R"],
+  ["POST", "/legacy-game-internationalization/v1/name-description/games/translation-history", "R"],
+  ["PATCH", "/legacy-localization-tables/v1/localization-table/tables/t", "W"],
+  ["PUT", "/log-attribute-http-service/v1/universe-regexes/5/reorder", "W"],
+  ["DELETE", "/log-attribute-http-service/v1/universe-regexes/5", "X"],
+  ["POST", "/analytics-custom-dashboards/v1/universes/1/custom-dashboards", "W"],
+  ["POST", "/analytics-custom-dashboards/v1/universes/1/custom-dashboards/d/delete", "X"],
+  ["POST", "/creator-configs-public-api/v1/experimentation/universes/1/experiments", "W"],
+  ["PATCH", "/legacy-badges/v1/badges/9", "W"],
+  ["POST", "/legacy-badges/v1/universes/1/badges", "X"],
+  ["POST", "/cloud/v2/universes/1/data-stores:snapshot", "W"],
+  ["POST", "/place-version-history-api/v1/2/version/3/notes", "W"],
+  ["POST", "/core-content/v1/transaction/1", "deny"],
+  ["PUT", "/service-efficiency-api/v1/accounts/users/5", "deny"],
+  ["DELETE", "/service-efficiency-api/v1/payment_profiles/users/5", "deny"],
+  ["GET", "/service-efficiency-api/v1/bills/users/5", "R"],
+  ["POST", "/ownership-transfer/v1/transfers/cancel", "deny"],
   ["POST", "/ads-management/v1/campaigns:batchGetStatus", "R"],
   ["POST", "/cloud/v2/universes/1/memory-store%3Aflush", "deny"],
   ["POST", "/cloud/v2/universes/1/memory-store:flush/", "deny"],
@@ -103,6 +126,7 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
     assert.equal(classify("POST", update).tier, "W", update);
   }
   assert.match(classify("PATCH", "/cloud/v2/creator-store-products/1").reason, /Creator Store/);
+  assert.equal(classify("PATCH", "/legacy-badges/v1/badges/9", { scopes: ["legacy-universe.badge:manage-and-spend-robux"] }).tier, "X");
   assert.match(classify("POST", "/matchmaking-api/v1/game-instances/shutdown").reason, /shuts down/);
   assert.equal(classify("POST", "/x:search", { scopes: ["universe:publish"] }).tier, "X");
   assert.match(classify("POST", "/game-runtime/v1/universes/1/places/2/versions/3/game-servers").reason, /Team Test/);
@@ -112,6 +136,24 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
   assert.match(classify("POST", "/cloud/v2/universes/1/made-up-thing").reason, /openapi\.json/);
   assert.match(classify("PATCH", "/cloud/v2/universes/1/data-stores/S/entries/k").reason, /execute_luau/);
   assert.equal(universeOf("/CLOUD/V2/UNIVERSES/123/x"), "123");
+});
+
+test("a documented call names its effect instead of being called unknown", () => {
+  for (const [method, path, effect] of [
+    ["POST", "/legacy-badges/v1/universes/1/badges", /charge/],
+    ["POST", "/game-passes/v1/game-passes/4:revokeOwnership", /away from a player/],
+    ["POST", "/legacy-develop/v1/universes/1/deactivate", /opens or closes/],
+    ["POST", "/webhook-configuration/v1/universes/1/webhooks", /outside URL/],
+    ["POST", "/virtual-events/v3/universes/1/game-events", /event players can see/],
+    ["PATCH", "/cloud/v2/universes/1", /live game/],
+    ["PATCH", "/cloud/v2/universes/1/places/2", /live game/],
+    ["PATCH", "/legacy-game-internationalization/v1/name-description/games/1", /game page/],
+    ["POST", "/assets/v1/operations/o:multipartUploadComplete", /permanent/],
+  ]) {
+    const { tier, reason } = classify(method, path);
+    assert.equal(tier, "X", path);
+    assert.match(reason, effect, path);
+  }
 });
 
 test("a universe counts as dev only when the project lists it", () => {
