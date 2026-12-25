@@ -25,14 +25,17 @@ Virtualize when a list can grow past what one or two screens show, or when Micro
 5. **Use cheap icons.** Use pre-rendered atlas cells or `rbxthumb` images in cells. A live `ViewportFrame` per cell renders a 3D scene each and belongs in a single preview pane **[Heuristic]**.
 6. **Batch changes.** When the inventory changes, replace the item array once and render once, not once per item.
 7. **Clean up.** Disconnect the scroll and resize listeners and destroy the pool when the screen closes for good.
+8. **Account for `UIScale`.** `AbsoluteSize`, `AbsoluteWindowSize`, and `CanvasPosition` are in scaled pixels, while `Position`, `Size`, and `CanvasSize` are not **[Roblox]** (probed in Studio). A grid that mixes them leaves empty rows at the bottom of a scaled panel, so the module divides by the scale of every ancestor.
 
 ## Module
 
-The module below is a client `ModuleScript`. It reads only `AbsoluteSize` and `CanvasPosition` from the frame and owns nothing else in the tree.
+The module below is a client `ModuleScript`. It reads the frame's size and scroll position and the `UIScale` objects above it, and owns nothing else in the tree.
 
 ```lua
 -- // VARIABLES // --
 local GuiService = game:GetService("GuiService")
+
+local ROUNDING = 0.5
 
 local VirtualGrid = {}
 VirtualGrid.__index = VirtualGrid
@@ -56,15 +59,33 @@ type Grid = typeof(setmetatable({} :: {
 
 -- // FUNCTIONS // --
 --[[
-	Counts the columns that fit the frame's current width, never fewer than one.
+	Multiplies every UIScale that applies to the frame, from itself up to its ScreenGui.
+
+	@return number
+]]
+function VirtualGrid.scale(self: Grid): number
+	local scale = 1
+	local current: Instance? = self.frame
+
+	while current and current:IsA("GuiBase2d") do
+		local modifier = current:FindFirstChildWhichIsA("UIScale")
+		scale *= if modifier then modifier.Scale else 1
+		current = current.Parent
+	end
+
+	return math.max(scale, 0.01)
+end
+
+--[[
+	Counts the columns that fit beside the scroll bar, never fewer than one.
 
 	@return number
 ]]
 function VirtualGrid.columns(self: Grid): number
 	local step = self.options.cellSize.X + self.options.gap
-	local width = self.frame.AbsoluteSize.X + self.options.gap
+	local width = self.frame.AbsoluteWindowSize.X / self:scale() + self.options.gap
 
-	return math.max(1, math.floor(width / step))
+	return math.max(1, math.floor((width + ROUNDING) / step))
 end
 
 --[[
@@ -81,19 +102,24 @@ function VirtualGrid.release(self: Grid, index: number)
 end
 
 --[[
-	Moves gamepad focus off a parked cell onto the first shown cell, so focus never lands on a hidden frame.
+	Moves gamepad focus off a parked cell, or a button inside one, onto the first shown cell, or clears it when none is shown.
 
 	@param first number -- the first shown item index
-	@param last number -- the last shown item index
 ]]
-function VirtualGrid.keepFocus(self: Grid, first: number, last: number)
+function VirtualGrid.keepFocus(self: Grid, first: number)
 	local selected = GuiService.SelectedObject
 
-	if not selected or not table.find(self.spare, selected) or first > last then
+	if not selected then
 		return
 	end
 
-	GuiService.SelectedObject = self.active[first]
+	for _, cell in self.spare do
+		if selected == cell or selected:IsDescendantOf(cell) then
+			local target = self.active[first]
+			GuiService.SelectedObject = if not target or target.Selectable then target else target:FindFirstChildWhichIsA("GuiButton", true)
+			return
+		end
+	end
 end
 
 --[[
@@ -107,8 +133,10 @@ function VirtualGrid.render(self: Grid)
 
 	self.frame.CanvasSize = UDim2.fromOffset(0, math.max(0, rows * rowStep - options.gap))
 
-	local firstRow = math.floor(self.frame.CanvasPosition.Y / rowStep)
-	local lastRow = math.ceil((self.frame.CanvasPosition.Y + self.frame.AbsoluteSize.Y) / rowStep)
+	local scale = self:scale()
+	local top = self.frame.CanvasPosition.Y / scale
+	local firstRow = math.floor(top / rowStep)
+	local lastRow = math.ceil((top + self.frame.AbsoluteSize.Y / scale) / rowStep)
 	local first = math.max(1, firstRow * columns + 1)
 	local last = math.min(#self.items, (lastRow + 1) * columns)
 
@@ -135,7 +163,7 @@ function VirtualGrid.render(self: Grid)
 		cell.Visible = true
 	end
 
-	self:keepFocus(first, last)
+	self:keepFocus(first)
 end
 
 --[[
@@ -201,6 +229,9 @@ function VirtualGrid.new(frame: ScrollingFrame, options: Options): Grid
 	table.insert(self.connections, frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		self:render()
 	end))
+	table.insert(self.connections, frame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function()
+		self:render()
+	end))
 
 	return self
 end
@@ -234,11 +265,12 @@ Read the clicked item from the `ItemIndex` attribute at click time, never from a
 
 ## Gamepad focus
 
-Recycled cells keep their `Selectable` state but change content under the selection. After each render, `keepFocus` moves `GuiService.SelectedObject` off a parked cell onto the first shown cell **[Heuristic]**. Set the first focus when the screen opens; the grid only keeps focus valid.
+Recycled cells keep their `Selectable` state but change content under the selection. After each render, `keepFocus` moves `GuiService.SelectedObject` off a parked cell, or a button inside one, onto the first shown cell **[Heuristic]**. When the list becomes empty it clears the focus, so the screen selects its own next control, such as Close. Set the first focus when the screen opens; the grid only keeps focus valid.
 
 ## Proof
 
 1. Fill the grid with `1000` items in Play and confirm the cell count under the frame never exceeds the visible rows plus one, times the columns.
 2. Scroll to the end and back and confirm no cell shows a previous item's icon or count.
-3. Capture a MicroProfiler frame while flinging the list on the lowest-end target device and compare it with a plain `UIGridLayout` build of the same list.
-4. Run `check_luau` on the module and the bind function.
+3. Set a `UIScale` of `0.85` on the panel, scroll, and confirm that no empty rows appear.
+4. Capture a MicroProfiler frame while flinging the list on the lowest-end target device and compare it with a plain `UIGridLayout` build of the same list.
+5. Run `check_luau` on the module and the bind function.

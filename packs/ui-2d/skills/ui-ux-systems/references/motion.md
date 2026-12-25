@@ -47,7 +47,7 @@ Scale duration with distance: a move across the whole screen takes longer than o
 
 - Replace slides, scaling, shakes, and particles with an instant change or a short fade, and keep the information the motion carried **[Standard]** ([HIG accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [XAG 117](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-117-visual-distractions-motion)).
 - The player can turn it on mid-session: listen with `GuiService:GetPropertyChangedSignal("ReducedMotionEnabled")` and stop looping motion when it changes.
-- For styled motion, a custom `StyleQuery` with the `ReducedMotionEnabled` condition can swap in zero-duration transitions **[Roblox]** ([StyleQuery](https://create.roblox.com/docs/reference/engine/classes/StyleQuery)). A built-in `@ReducedMotionEnabled` selector is not documented **[Verify]**.
+- For styled motion, a rule on the built-in `@ReducedMotionEnabledTrue` selector can swap in zero-duration transitions without a `StyleQuery` instance **[Roblox]** ([StyleRule](https://create.roblox.com/docs/reference/engine/classes/StyleRule)).
 
 ## Flashing and shake
 
@@ -252,7 +252,7 @@ return Motion
 
 ## Particles, haptics, and sound
 
-- **`ParticleEmitter2D`** emits particles inside UI: `Rate` for streams, `Emit(count)` for bursts, plus lifetime, speed, drag, spread, color, and transparency **[Roblox]** ([ParticleEmitter2D](https://create.roblox.com/docs/reference/engine/classes/ParticleEmitter2D)). Roblox publishes no particle cap **[UNVERIFIED]**, so cap bursts yourself, skip them under Reduce Motion, and reuse emitters instead of creating one per reward.
+- **`ParticleEmitter2D`** emits particles inside UI: `Rate` for streams, `Emit(count)` for bursts, plus lifetime, speed, drag, spread, color, and transparency **[Roblox]** ([ParticleEmitter2D](https://create.roblox.com/docs/reference/engine/classes/ParticleEmitter2D)). Roblox publishes no particle cap, so cap bursts yourself, skip them under Reduce Motion, and reuse emitters instead of creating one per reward.
 - **Haptics:** `HapticEffect` (`Type` such as `UIClick` or `GameplayExplosion`, then `Play()`) works on Android and iOS phones with haptics, PlayStation, Xbox, and Quest controllers, and supersedes `HapticService` **[Roblox]** ([HapticEffect](https://create.roblox.com/docs/reference/engine/classes/HapticEffect)). Keep haptics short, rate-limit them, and never make them the only cue.
 - **Sound:** UI sounds play through an `AudioPlayer` wired to an `AudioDeviceOutput` **[Roblox]** ([Audio objects](https://create.roblox.com/docs/audio/objects)). Throttle repeated sounds (one coin sound per short window), and raise pitch slightly along a streak for reward feel **[Heuristic]**.
 

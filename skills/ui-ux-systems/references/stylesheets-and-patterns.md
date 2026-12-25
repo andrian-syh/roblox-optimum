@@ -21,9 +21,9 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 | State | `Enum.GuiState` | `.PrimaryButton:Hover`, `:Press`, `:NonInteractable` |
 | Pseudo-instance | A modifier the rule creates | `.Card::UICorner`, `.PrimaryButton::UIStroke` |
 | Combinator | Direct child or descendant | `#HudBar > Frame`, `#Shop >> TextLabel` |
-| Built-in query | Viewport or input | `@ViewportDisplaySizeSmall`, `@PreferredInputTouch` |
+| Built-in query | Viewport, input, or a player setting | `@ViewportDisplaySizeSmall`, `@ReducedMotionEnabledTrue` |
 
-- The docs show built-in queries for `ViewportDisplaySize` and `PreferredInputTouch` **[Roblox]** ([Style editor](https://create.roblox.com/docs/ui/styling/editor)). Other built-in names, such as one for Reduce Motion, are not documented **[Verify]**; for those, add a `::StyleQuery` pseudo-instance with the condition and an `@Name` rule.
+- Built-in queries need no `StyleQuery` instance: `@ViewportDisplaySize` with `Small`, `Medium`, or `Large`; `@PreferredInput` with `Touch`, `Gamepad`, or `KeyboardAndMouse`; `@PreferredTextSize` with `Medium`, `Large`, `Larger`, or `Largest`; and `@ReducedMotionEnabled` with `True` or `False`, each written as one word such as `@ReducedMotionEnabledTrue` **[Roblox]** ([StyleRule](https://create.roblox.com/docs/reference/engine/classes/StyleRule)). Size and aspect ratio conditions have no built-in name; add a `::StyleQuery` pseudo-instance with the condition and an `@Name` rule.
 - `StyleQuery:SetCondition` and `SetConditions` fail silently on a misspelled name **and** on a value of the wrong type (a `UDim2` for `MaxSize`, a string for `ReducedMotionEnabled`) **[Roblox]** ([StyleQuery](https://create.roblox.com/docs/reference/engine/classes/StyleQuery)). Read `GetConditions()` back after setting them.
 - Never change, inside a query rule, the size that its `MinSize`, `MaxSize`, or `AspectRatioRange` measures; the query re-evaluates and flickers **[Roblox]** ([StyleQuery release](https://devforum.roblox.com/t/4566519)).
 

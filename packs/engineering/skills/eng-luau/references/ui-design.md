@@ -90,7 +90,7 @@ Roblox's docs give no numbers of their own [Roblox]. Measure contrast with `Colo
 
 Cheapest first. Stop at the first step that fails and fix before going on.
 
-1. **Read-back for violations.** One call that walks the screen and returns only problems: an `AbsoluteSize` of zero, a box outside `Camera.ViewportSize`, `TextBounds` larger than its box, an interactive element under the touch floor, a contrast pair under its ratio. A list of nothing is the pass.
+1. **Read-back for violations.** One call that walks the screen and returns only problems: an `AbsoluteSize` of zero, a box outside its `ScreenGui`, `TextBounds` larger than its box, an interactive element under the touch floor. A list of nothing is the pass. The script does not measure contrast: check each token pair once with `check_ui_spec`.
 2. **Device sweep.** In Edit, read `GetDeviceListAsync`, pick devices by `GetDeviceInfoAsync(id).Name` or `DeviceForm` (ids are internal strings), call `SetDeviceAsync` and `SetOrientationAsync` inside `pcall`, wait about 0.2 seconds after each setter, rerun step 1 per device, and finish with `StopSimulationAsync`. Probed in 748: the smallest phone gave a 666 by 374 viewport and 374 by 666 in portrait. During Play, setters work from the Client DataModel and error from the Server one ("cannot change device in current game state"), probed in 748. The scaling mode is never reset, so leave it alone. Four or five devices, including a portrait phone and a console, cover most failures. Studio UI that is built at runtime shows nothing in Edit; sweep it in Play instead.
 3. **Play.** `execute_luau` with the Client DataModel reads `Players.LocalPlayer.PlayerGui` and its `AbsoluteSize` values during a playtest (probed in 748). A `ScreenGui` with `IgnoreGuiInset` reports a taller size than one without; check both. Read the console for errors.
 4. **Look last.** A screenshot judges appearance only, never whether something exists. `screen_capture` captures the viewport in Edit and Play and can also record video during a playtest, but check the live tool list: some builds offer video only through `video_capture` (Client DataModel, returns file paths). With no still capture, steps 1 and 3 are the proof; record video only for motion or timing (studio-mcp.md (see `studio-ops`)).
@@ -135,7 +135,8 @@ end
 ]]
 local function findProblems(root: ScreenGui): { string }
 	local problems = {}
-	local viewport = workspace.CurrentCamera.ViewportSize
+	local topLeft = root.AbsolutePosition
+	local bottomRight = topLeft + root.AbsoluteSize
 
 	for _, object in root:GetDescendants() do
 		if not object:IsA("GuiObject") or not isShown(object, root) then
@@ -147,11 +148,11 @@ local function findProblems(root: ScreenGui): { string }
 
 		if size.X <= 0 or size.Y <= 0 then
 			table.insert(problems, object:GetFullName() .. " has no size")
-		elseif not object:FindFirstAncestorWhichIsA("ScrollingFrame") and (position.X < 0 or position.Y < 0 or position.X + size.X > viewport.X or position.Y + size.Y > viewport.Y) then
+		elseif not object:FindFirstAncestorWhichIsA("ScrollingFrame") and (position.X < topLeft.X or position.Y < topLeft.Y or position.X + size.X > bottomRight.X or position.Y + size.Y > bottomRight.Y) then
 			table.insert(problems, object:GetFullName() .. " leaves the screen")
 		end
 
-		if object:IsA("TextLabel") or object:IsA("TextButton") then
+		if object:IsA("TextLabel") or object:IsA("TextButton") or object:IsA("TextBox") then
 			if object.TextBounds.X > size.X or object.TextBounds.Y > size.Y then
 				table.insert(problems, object:GetFullName() .. " overflows its text")
 			end
@@ -181,7 +182,7 @@ end
 return table.concat(report, "\n")
 ```
 
-Content inside a `ScrollingFrame` is skipped by the off-screen check, because scrolled rows sit outside the viewport by design. Run it in the Client DataModel during Play. In Edit, point it at `StarterGui` after a device switch. `TOUCH_FLOOR` is `44`, the same floor `check_ui_spec` uses; raise it to `48` when the project holds every button to the preferred size.
+The off-screen check compares with the `ScreenGui`, never with `Camera.ViewportSize`: `AbsolutePosition` starts below the top bar, while `ViewportSize` includes it [Roblox]. Content inside a `ScrollingFrame` is skipped by the off-screen check, because scrolled rows sit outside the viewport by design. Run it in the Client DataModel during Play. In Edit, point it at `StarterGui` after a device switch. `TOUCH_FLOOR` is `44`, the same floor `check_ui_spec` uses; raise it to `48` when the project holds every button to the preferred size.
 
 ## Agent failure modes
 
