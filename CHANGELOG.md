@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-26
+
+Brought 2D and UI work to the level of the 3D guidance: agents can use Figma, Canva, Adobe, Google Stitch, and image generators, and rebuild the result as native Roblox UI. Corrected the UI scripts after runs in Studio 0.751.
+
+### Added
+
+- Added a reference for 2D tools: Figma, Canva, Adobe, Affinity, Penpot, and Aseprite, with limits and safety rules.
+- Added a reference for Google Stitch and AI image generators: transparency, spending, and a licence gate.
+- Added one set of intake steps for every image, with a script that measures a PNG and spreads its edge color.
+- Added a guide that turns a Figma frame, Stitch screen, or web mockup into native Roblox UI.
+- Added user flows and wireframes, logo and key art, and sizes for product icons and classic clothing.
+- Added Roblox's content rules for icons and thumbnails, such as no firearm crosshairs or casino games.
+
+### Changed
+
+- Rewrote open points in the skills as steps to take, such as reading the terms of the current plan.
+- Listed optional design and art tool servers, and the rules for access, consent, and keys, in the documentation.
+
+### Fixed
+
+- Corrected the built-in style queries: `@ReducedMotionEnabledTrue` and `@PreferredTextSizeLargest` are documented.
+- Corrected the UI read-back script, which missed elements below the screen and flagged full-screen backgrounds.
+- Fixed the virtual grid: focus on a button inside a recycled cell, scroll bar width, and empty rows under a `UIScale`.
+- Replaced outdated GitHub Copilot instructions, which named skills and a command from version 1.
+
 ## [2.1.5] - 2026-12-25
 
 Reviewed every skill and reference against engine 751, Luau 0.751, and the Creator Docs of 24 December 2026, and corrected the statements that led to broken code or wrong decisions. Added workflows for the new Open Cloud APIs, and taught the Open Cloud gate to recognize them.
@@ -1067,7 +1092,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...v2.1.3

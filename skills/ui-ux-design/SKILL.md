@@ -4,7 +4,7 @@ description: "Designs Roblox UI and UX across touch, gamepad, keyboard and mouse
 license: MIT
 compatibility: "Roblox Studio Device Emulator, Controller Emulator, WCAG 2.2, Xbox Accessibility Guidelines"
 metadata:
-  version: "2.1.5"
+  version: "2.1.6"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---

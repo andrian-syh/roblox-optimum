@@ -1,6 +1,6 @@
 {
   "name": "engineering",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "description": "Luau authoring standards, Blocker/Correctness/Advisory code review, state-ownership debugging, and read-only auditor subagent.",
   "tags": [
     "engineering",

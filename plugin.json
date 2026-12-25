@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
   "author": {
     "name": "andrian-syh",

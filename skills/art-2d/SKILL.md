@@ -4,7 +4,7 @@ description: "Produces Roblox 2D art and UI visual language: style choice, shape
 license: MIT
 compatibility: "Figma, Canva, Adobe, Penpot, and Stitch MCP servers, Aseprite CLI, Node.js 22.2 or later, Roblox Studio 9-Slice Editor"
 metadata:
-  version: "2.1.5"
+  version: "2.1.6"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---
