@@ -27,7 +27,7 @@ All `AnalyticsService` events (`Economy`, `Funnel`, `Journey`, `Custom`) execute
 
 ## Open Cloud Analytics Query API
 
-Use Open Cloud (`universe.analytics:read` API key scope; Tier `R` read call under `studio-ops`) to pull aggregated `DAU`, revenue, and retention series filtered/grouped by platform, country, and age group for external reporting or post-release checkups.
+Use Open Cloud (`universe.analytics:read` API key scope; Tier `R` read call under `studio-ops`) to pull aggregated `DAU`, revenue, and retention series filtered/grouped by platform, country, and age group for external reporting or post-release checkups. The same scope reads Roblox's own insights and the scorecard against similar games; calls and a report recipe are in open-cloud-workflows.md (in `studio-ops`).
 
 ## Experiments and ConfigService readouts
 

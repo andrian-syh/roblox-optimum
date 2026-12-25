@@ -69,7 +69,7 @@ For the full diagnostic loop and stop conditions, read [diagnosis.md](../eng-lua
    - Run a single-client playtest watching the value in question.
    - Run a two-client playtest (via `studio-ops`) whenever remotes, replication, or `StreamingEnabled` are involved.
    - Run a server-side probe emitting structured output on the suspect path.
-   - Check live telemetry when the defect appears only at scale (report user IDs and aggregates only, never raw player values).
+   - Check live telemetry when the defect appears only at scale or only on players' devices: `studio-ops` reads live errors, sessions, and logs through Open Cloud (report user IDs and aggregates only, never raw player values).
 6. Report the confirmed failing path, evidence, and reproduction conditions, then hand off.
 
 ## Non-defect outcomes and reporting

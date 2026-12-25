@@ -173,7 +173,7 @@ What to reach for before giving up:
   The environment table above lists what each adds.
 - **Ask for the missing half of the observation.** Frequency, timing, device, player count, and
   whether it survived a rejoin are usually absent from the first report and usually decisive.
-- **Read what the live game already recorded.** The Analytics **Error Report** keeps client and server errors with stack traces and filters to errors new since a place version; the Developer Console **Luau Heap** snapshots, compared over time on client or server, show what still pins an unparented instance in a live session. Creator Hub **Monitoring > Observability > Sessions** shows the client log of one real session with its device, FPS, memory, and place version.
+- **Read what the live game already recorded.** The Analytics **Error Report** keeps client and server errors with stack traces and filters to errors new since a place version; the Developer Console **Luau Heap** snapshots, compared over time on client or server, show what still pins an unparented instance in a live session. Creator Hub **Monitoring > Observability > Sessions** shows the client log of one real session with its device, FPS, memory, and place version. With Studio MCP or an API key, read the same errors and logs yourself (open-cloud-workflows.md (in `studio-ops`)).
 - **Observe without editing.** A Studio **logpoint** logs values without pausing or changing code, and **Trigger At** limits it to Client, Server, or Edit, so it leaves nothing to remove.
 - **Add the observation to the game rather than the guess.** Structured logging on the suspect
   path turns the next occurrence into evidence. This is the honest answer when the symptom is
