@@ -9,7 +9,7 @@ Roblox Optimum separates domain logic from harness integration using a Ports and
 | Core kernel | Pack discovery, currency cache sync, session hook queue, project detection, reports | `scripts/lib/core/` |
 | Domain validators | Deterministic checks for Luau, Open Cloud calls, 3D/UGC assets, and UI accessibility | `scripts/lib/validators/` |
 | Dual-Era MCP server | Tools, reference resources, `io.modelcontextprotocol/skills`, and `ui://` inspector app | `scripts/roblox-mcp.mjs`, `scripts/lib/mcp/` |
-| Role packs | Six composable domain packs holding skills, references, and subagents | `packs/` |
+| Role packs | Six composable domain packs holding skills, references, subagents, and the scripts printed in references | `packs/` |
 | Host adapters | Independent capability facets translating packs and hook events per harness | `scripts/lib/adapters/` |
 
 Core modules never import from `scripts/lib/adapters/`. Every adapter implements `compile(catalog, outDir)` and an optional `handleHook(event, payload, helpers)` handler.
@@ -42,4 +42,4 @@ The repository isolates five manifest ecosystems so native package managers do n
 
 ## Build and sync pipeline
 
-Running `node scripts/sync-rules.mjs` mirrors pack skills from `packs/` into top-level `skills/` and generates glob-scoped `rules/roblox-luau.md` from `AGENTS.md`. Running `node scripts/build-packs.mjs` compiles all adapter targets into root manifests, Antigravity `agents/`, and `dist/`.
+Running `node scripts/sync-rules.mjs` mirrors pack skills from `packs/` into top-level `skills/`. It also generates glob-scoped `rules/roblox-luau.md` and `.github/copilot-instructions.md` from `AGENTS.md`, and the read-only Copilot agents in `.github/agents/` from the pack subagents. Running `node scripts/build-packs.mjs` compiles all adapter targets into root manifests, Antigravity `agents/`, and `dist/`.

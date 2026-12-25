@@ -34,6 +34,7 @@ Contributions must preserve every repository safety boundary:
 - Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
 - Keep both subagents (`scout` and `auditor`) read-only on every host: no shell, edit, or inherited MCP tools in Antigravity, and a ruleset that starts with a blanket deny in OpenCode V2.
 - Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
+- Guide third-party tools and never bundle them: no vendor server, client, or key enters the package, and a page names the vendor's official server first.
 - Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
 
 ## Hooks, scripts, and evaluations
@@ -55,11 +56,12 @@ Each rule below comes from a defect the test suite now guards, and names the hel
 - Data ownership: pack metadata lives in `pack.json`, an agent's tier in its frontmatter, and rules in `catalog.mjs`. Adapters and scripts read them and never keep a parallel list.
 - Side effects: importing a module never reads the user's cache, touches the network, or writes files. The CLI, MCP server, and OpenCode plugin load the live overlay with `loadOverlayOnce()`.
 - Build tooling: report a malformed pack, an unreadable file, or a stale generated file with its path; never skip it.
+- Published scripts: a script printed in a reference page is shipped code. Extract it from the page in a test and run it, as `test/image-intake.test.mjs` does.
 - Tests: give every gate a negative test that fails when the check is removed, every new rule a lookalike negative, and every fixture the real host payload shape. Tests run offline against an empty cache (`test/setup.mjs`). Run a new test against the old code first to prove it catches the bug, and restore files from a copy, never with `git checkout -- <file>`.
 
 ## Compatibility and breaking changes
 
-Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/` and `rules/roblox-luau.md`, and compiled outputs under root manifests, `agents/`, and `dist/`. Never hand-edit generated files.
+Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `rules/roblox-luau.md`, `.github/copilot-instructions.md`, and `.github/agents/`, and compiled outputs under root manifests, `agents/`, and `dist/`. Never hand-edit generated files.
 
 Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `.agents/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
 
@@ -109,7 +111,7 @@ Never move or delete a published tag. Fix a bad release with a new patch version
 
 ## Documentation and pull request checklist
 
-Keep documentation examples safe to copy with neutral fixtures and read-only previews. A pull request is ready for review when:
+Keep documentation examples safe to copy with neutral fixtures and read-only previews. Rewrite the section a change touches so the page still reads as one text, and follow the [wording of open points](docs/governance.md#evidence-tiers). A pull request is ready for review when:
 
 - Authorship is disclosed accurately and a human reviewed the full diff.
 - `npm test`, `npm run eval:fast`, `sync-rules.mjs --check`, and `build-packs.mjs --check` exit `0`.

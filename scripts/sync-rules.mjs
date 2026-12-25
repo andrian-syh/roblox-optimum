@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
  * Mirrors pack skills from `packs/` into top-level `skills/` for unified installs, and
- * generates glob-scoped `rules/roblox-luau.md` from root `AGENTS.md`.
+ * generates `rules/roblox-luau.md` and the GitHub Copilot files from `AGENTS.md` and `packs/`.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import { cleanAgentBody } from "./lib/adapters/shared/agents.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";
 
 const GENERATED_NOTICE = "<!-- Generated from AGENTS.md. Edit that file. -->";
+const COPILOT_RULES = ".github/copilot-instructions.md";
+const COPILOT_AGENTS = ".github/agents";
 const RULE_FRONTMATTER = [
   "---",
   "trigger: glob",
@@ -30,6 +33,21 @@ function collectTree(dir, out = new Map(), base = dir) {
   return out;
 }
 
+/** Renders a pack subagent as a read-only GitHub Copilot custom agent. */
+function copilotAgent({ name, description, body }, source) {
+  return [
+    "---",
+    `name: roblox-${name}`,
+    `description: ${JSON.stringify(description)}`,
+    'tools: ["read", "search"]',
+    "---",
+    `<!-- Generated from ${source}. Edit that file. -->`,
+    "",
+    cleanAgentBody(body).trim(),
+    "",
+  ].join("\n");
+}
+
 function desiredOutputs(root = PACKAGE_ROOT) {
   const { packs } = loadPacks(root);
   const desired = new Map();
@@ -46,18 +64,30 @@ function desiredOutputs(root = PACKAGE_ROOT) {
   const agentsBody = readFileSync(join(root, "AGENTS.md"), "utf8").replace(/\r\n/g, "\n");
   desired.set("rules/roblox-luau.md", Buffer.from(`${RULE_FRONTMATTER}\n${GENERATED_NOTICE}\n\n${agentsBody}`, "utf8"));
 
+  if (existsSync(join(root, ".github"))) {
+    desired.set(COPILOT_RULES, Buffer.from(`${GENERATED_NOTICE}\n\n${agentsBody}`, "utf8"));
+    for (const pack of packs) {
+      for (const agent of pack.agents) {
+        const text = copilotAgent(agent, `packs/${pack.name}/agents/${agent.name}.md`);
+        desired.set(`${COPILOT_AGENTS}/roblox-${agent.name}.agent.md`, Buffer.from(text, "utf8"));
+      }
+    }
+  }
+
   return desired;
 }
 
 function existingSynced(root = PACKAGE_ROOT) {
   const existing = new Map();
-  for (const top of ["skills", "rules"]) {
+  for (const top of ["skills", "rules", COPILOT_AGENTS]) {
     const dir = join(root, top);
     if (!existsSync(dir)) continue;
     for (const [rel, buf] of collectTree(dir).entries()) {
       existing.set(`${top}/${rel}`, buf);
     }
   }
+  const copilotRules = join(root, COPILOT_RULES);
+  if (existsSync(copilotRules)) existing.set(COPILOT_RULES, readFileSync(copilotRules));
   return existing;
 }
 
@@ -77,7 +107,8 @@ function pruneEmptyDirs(dir) {
 }
 
 /**
- * Synchronizes top-level `skills/` and `rules/roblox-luau.md` from `packs/` and `AGENTS.md`.
+ * Synchronizes top-level `skills/`, `rules/roblox-luau.md`, and a checkout's GitHub Copilot
+ * files from `packs/` and `AGENTS.md`.
  */
 export function syncRules({ root = PACKAGE_ROOT, check = false } = {}) {
   const desired = desiredOutputs(root);

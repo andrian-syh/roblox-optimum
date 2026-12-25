@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -35,12 +35,22 @@ test("build-packs reports an edited artifact and a stale one, and a build clears
 test("sync-rules reports an edited synced file", () => {
   const root = mkdtempSync(join(tmpdir(), "ro-sync-"));
   try {
-    for (const entry of ["packs", "skills", "rules", "AGENTS.md", "package.json"]) {
+    for (const entry of ["packs", "skills", "rules", ".github", "AGENTS.md", "package.json"]) {
       cpSync(join(PACKAGE_ROOT, entry), join(root, entry), { recursive: true });
     }
     assert.deepEqual(syncRules({ root, check: true }).drifted, []);
     writeFileSync(join(root, "rules", "roblox-luau.md"), "edited by hand\n");
-    assert.ok(syncRules({ root, check: true }).drifted.length > 0);
+    writeFileSync(join(root, ".github", "copilot-instructions.md"), "edited by hand\n");
+    writeFileSync(join(root, ".github", "agents", "roblox-scout.agent.md"), "edited by hand\n");
+    assert.deepEqual(syncRules({ root, check: true }).drifted.sort(), [
+      ".github/agents/roblox-scout.agent.md",
+      ".github/copilot-instructions.md",
+      "rules/roblox-luau.md",
+    ]);
+
+    rmSync(join(root, ".github"), { recursive: true });
+    syncRules({ root });
+    assert.equal(existsSync(join(root, ".github")), false, "an installed package gains no .github folder");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

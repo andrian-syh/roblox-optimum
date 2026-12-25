@@ -2,12 +2,9 @@
 
 # Roblox and Luau standards
 
-Scope: every `.luau` and `.lua` file in a Roblox project. These rules govern how each script is
-written, not how the project is structured, so they hold under any framework or folder layout.
+Scope: every `.luau` and `.lua` file in a Roblox project. These rules govern how each script is written, not how the project is structured, so they hold under any framework or folder layout.
 
-They are active instruction, not background reading. Carry them forward verbatim into any
-summary, handoff, or task note. Never reconstruct them from memory: a half-remembered layout
-rule looks deliberate and is worse than none.
+Carry this invariant card forward verbatim into any summary, handoff, or task note. Never reconstruct it from memory.
 
 ```text
 ROBLOX LUAU SKILL - INVARIANT CARD
@@ -53,8 +50,8 @@ ROBLOX LUAU SKILL - INVARIANT CARD
    - It NEVER reduces what was asked for. Short because it does less = failed.
    - It NEVER costs readability. One statement per line, descriptive names,
      blank lines kept. Less code means less WORK, not less whitespace.
-10 No deprecated APIs: wait, spawn, delay, tick, lowercase :connect,
-   Humanoid:LoadAnimation, SetPrimaryPartCFrame, Body* movers.
+10 No deprecated APIs: wait, spawn, delay, lowercase :connect,
+   Humanoid:LoadAnimation, SetPrimaryPartCFrame, Body* movers. No tick().
 11 Facts are cited, not remembered, the engine's and the project's alike.
    Confirm a newer API against the version dump or an in-Studio probe.
    Never describe what a file contains without opening it: a confident
@@ -62,37 +59,25 @@ ROBLOX LUAU SKILL - INVARIANT CARD
 12 User authority outranks these rules. Recommend; never refactor unasked.
 ```
 
-## Full standards
+## Role skills
 
-This card is the part that must survive a summary. The complete standards, with the reference
-files behind each rule, live in five skills:
+Load the skill matching your task:
 
 | Skill | Covers |
-|---|---|
-| `best-practices` | Writing and refactoring Luau |
-| `code-review` | Reviewing, auditing, and scoring existing code |
-| `diagnose` | Finding the cause of a reported symptom, before any file is named |
-| `studio-ops` | Studio MCP and Open Cloud through it, sync toolchains, verifying in a running session |
-| `publishing` | Store listing, discovery, audience gates, launch readiness, ads, and live ops, outside the code |
+| :--- | :--- |
+| `studio-ops` | Studio MCP safety, sync toolchains, Open Cloud tiers, live playtests |
+| `eng-luau` | Authoring and refactoring Luau scripts and gameplay systems |
+| `eng-review` | Reviewing, auditing, and scoring existing Luau code |
+| `eng-debug` | Tracing reported symptoms to root causes before editing code |
 
-Read the one whose task matches. Each reference file is self-contained, so read one, not the set.
+Specialist role packs (`art-3d-ugc`, `ui-2d`, `design-economy`, `growth-pm`) cover 3D assets, UI systems, economy design, and publishing workflows.
 
-Where they are depends on how they were installed. As a plugin they are invoked by name, such as
-`/roblox-optimum:best-practices`. Copied into the project they are directories named
-`roblox-best-practices`, `roblox-code-review`, `roblox-diagnose`, `roblox-studio-ops`, and
-`roblox-publishing`, under an `.agents` or `.claude` skills directory. If neither is present, `npx roblox-optimum install skills` writes them.
+## Static checks
 
-## The checks run outside you
-
-The checker reports deprecated APIs, known hazards such as `InvokeClient`, a yield inside an
-`UpdateAsync` callback, `ProcessReceipt` assigned in more than one file, out-of-order section
-headers, a `while true do` that can neither yield nor exit, and server-only or client-only members
-used on the wrong side of a `.server.luau` or `.client.luau` filename. Every check is
-deterministic, with no model involved.
-Run it on the files you touched before you report work as done:
+Run the deterministic checker on modified `.luau` and `.lua` files before reporting work complete:
 
 ```bash
 npx roblox-optimum --check <files>
 ```
 
-It exits 1 when a file has findings, and each finding names the line and the replacement.
+It exits 1 when findings exist, naming each line and replacement.
