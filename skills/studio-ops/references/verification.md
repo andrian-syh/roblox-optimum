@@ -8,6 +8,7 @@ How to prove a change works in the running engine, not just by reading the code,
 - **Condition-driven waits, not blind sleeps.** Test code waits for the observable condition with a bounded timeout (`repeat task.wait(0.1) until done or os.clock() > deadline`) instead of a fixed `task.wait(3)`: fixed sleeps make tests both slow and flaky. (Polling is legitimate *in test code*; the no-polling rule targets production code.)
 - **Assert through observable markers.** Emit structured, greppable lines (`print("[TEST] key=", value)`) at the assertion points and read them from console output: a verification whose pass/fail can't be seen from the log wasn't a verification.
 - **Replication needs multiple clients.** Anything involving remotes, replication timing, or StreamingEnabled gets a multi-client session (**Server & Clients**, up to eight clients; a Team Test is for collaborators, each of whom can run their own or join another, not a multi-client harness): a single-Play session hides every networking bug.
+- **Know what a playtest publishes.** With asset draft status on, **Play** and **Run** publish the drafts the place uses. To test without publishing them, use a Team Test (currency/cloud-data-publishing.md (in `eng-luau` / `eng-review`)).
 - **Leave no residue.** Test scripts, tags, and instances created for verification are removed when done; prefer mechanisms that clean themselves up (see play-mode note below).
 
 ## Studio-native / MCP environments

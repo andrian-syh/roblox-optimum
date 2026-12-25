@@ -50,7 +50,7 @@ Two rules follow:
 
 ## Studio Script Sync
 
-Roblox's own feature, generally available, with no plugin or CLI. In the Explorer, right-click an instance, choose **Sync to…**, and pick a local directory. Studio resumes the sync on restart.
+Roblox's own feature, generally available, with no plugin or CLI. In the Explorer, right-click a folder, choose **Script Sync > Sync with Directory…**, and pick a local directory. Prefer a folder over single scripts, so new and renamed children sync by themselves. Studio resumes the sync on restart.
 
 **It syncs only `Script`, `LocalScript`, `ModuleScript`, and `Folder`.** A `Model`, `Part`, or `RemoteEvent` in the synced tree is not on disk.
 
@@ -58,10 +58,12 @@ Roblox's own feature, generally available, with no plugin or CLI. In the Explore
 |---|---|
 | `name.luau` | `ModuleScript` |
 | `name.server.luau` | `Script`, `RunContext = Server` |
-| `name.client.luau` or `name.local.luau` | `LocalScript` |
+| `name.client.luau` | `Script`, `RunContext = Client` |
+| `name.local.luau` | `LocalScript` |
 | `name.legacy.luau` | `Script`, `RunContext = Legacy` |
 | `name.plugin.luau` | `Script`, `RunContext = Plugin` |
 | a directory | `Folder` |
+| `name/init.*.luau` | a script with children, its type set by the same suffixes |
 
 **Data-loss trap, from Roblox's docs:** the sync ignores attributes and tags on a synced script, so they can be lost. Before syncing a tree, check whether its scripts carry tags or attributes the game reads (patterns/world.md (in `eng-luau` / `eng-review`)).
 
@@ -79,7 +81,7 @@ For a full IDE, Roblox's answer is Script Sync plus the **Luau LSP** VS Code ext
 
 ## Rojo
 
-Filesystem-first: the project on disk defines the place, and `rojo serve` pushes it into Studio through the Rojo plugin, whose major version must match the CLI. **Use Rojo 7.7.1 or later.** `Content` values (the `MeshContent`, `TextureContent`, `ImageContent` properties Studio now saves, currency/engine-physics-world.md (in `eng-luau` / `eng-review`)) are supported from 7.5.0; 7.7.1 adds Windows path and plugin fixes on top. Install the plugin with `rojo plugin install`, which also upgrades it. `rojo serve` listens on `127.0.0.1:34872` and checks request origins; binding it to a network address exposes the session, so keep the default.
+Filesystem-first: the project on disk defines the place, and `rojo serve` pushes it into Studio through the Rojo plugin, whose major version must match the CLI. **Use Rojo 7.7.1 or later, and 7.8.0 or later for `rojo upload`,** which moved to the current publishing endpoint and changed the API key scopes ([team-workflow.md](team-workflow.md#shipping)). `Content` values (the `MeshContent`, `TextureContent`, `ImageContent` properties Studio now saves, currency/engine-physics-world.md (in `eng-luau` / `eng-review`)) are supported from 7.5.0; 7.7.1 adds Windows path and plugin fixes on top. Install the plugin with `rojo plugin install`, which also upgrades it. `rojo serve` listens on `127.0.0.1:34872` and checks request origins; binding it to a network address exposes the session, so keep the default.
 
 **`rojo upload --cookie` takes a `.ROBLOSECURITY` cookie, an account credential.** Never put one in a proposed command, script, config file, repository, or chat. A leaked cookie is a full account takeover that a password change does not revoke. In CI it belongs only in the runner's secret store (security.md (see `eng-luau` or `eng-review`)).
 
@@ -167,7 +169,7 @@ None of these sync anything. Roblox lists several on its third-party tools page 
 | Instances disappear after connecting | `Keep Unknowns` off, `$ignoreUnknownInstances`, or `--destructive` | restore from the saved place; these are opt-in destructive settings |
 | Tags or attributes lost on a script | Script Sync ignores both | keep tag-bound configuration off the script instance |
 | The language server flags real APIs as unknown | stale or missing `sourcemap.json` | regenerate it; not an engine-fact question (currency/engine-physics-world.md (in `eng-luau` / `eng-review`)) |
-| Terrain, `MeshId`, or `HttpEnabled` will not sync | the plugin API cannot set them | change them in Studio |
+| Terrain or `HttpEnabled` will not sync, or a changed `MeshPart` lost its references | the plugin API cannot set them; Rojo recreates the `MeshPart` instead | change them in Studio, and re-link the references |
 | Two teammates overwrite each other | both syncing and editing the same script | one owner per synced tree |
 | A `.luau` file regenerates after editing | roblox-ts or darklua output | edit the source, not the artifact |
 | A Lune script errors on an API that works in Studio | Lune implements a subset of the Instance API | check its API-status page |
