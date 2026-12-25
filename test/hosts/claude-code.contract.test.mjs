@@ -13,11 +13,22 @@ import claudeAdapter from "../../scripts/lib/adapters/claude-code.mjs";
 import { cacheDir, overlayPath } from "../../scripts/lib/core/overlay.mjs";
 import { readLiveCurrencyResource, triggerBackgroundSyncIfStale, writeAtomic } from "../../scripts/lib/core/currency-sync.mjs";
 import { runHook } from "../../scripts/lib/core/hooks-handler.mjs";
+import { parseFrontmatter } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT, pluginDataDir } from "../../scripts/lib/core/project.mjs";
 
 function readRepoJson(relPath) {
   return JSON.parse(readFileSync(join(PACKAGE_ROOT, relPath), "utf8"));
 }
+
+test("Claude Code allows exactly the MCP tools an agent declares, under the plugin's server name", () => {
+  const list = (value) => JSON.parse(value ?? "[]");
+  for (const path of readRepoJson(".claude-plugin/plugin.json").agents) {
+    const { fields } = parseFrontmatter(readFileSync(join(PACKAGE_ROOT, path), "utf8"));
+    const allowed = list(fields.tools).filter((tool) => tool.startsWith("mcp__"));
+    const declared = list(fields.mcpTools).map((tool) => `mcp__plugin_roblox-optimum_roblox-optimum__${tool}`);
+    assert.deepEqual(allowed, declared, path);
+  }
+});
 
 test("Claude Code manifests and hooks schema match v2.0.0 contract", () => {
   const plugin = readRepoJson(".claude-plugin/plugin.json");

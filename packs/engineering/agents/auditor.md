@@ -1,7 +1,7 @@
 ---
 name: auditor
 description: Audits a multi-file Roblox project or performs an independent second read on changes touching money, saved data, or remotes, returning a scored report instead of file contents. Read-only. For single-file reviews, use eng-review directly.
-tools: ["Read", "Grep", "Glob"]
+tools: ["Read", "Grep", "Glob", "mcp__plugin_roblox-optimum_roblox-optimum__check_luau", "mcp__plugin_roblox-optimum_roblox-optimum__explain_finding"]
 disallowedTools: ["Write", "Edit", "Bash"]
 model: inherit
 effort: high
@@ -48,7 +48,7 @@ Three is a passing score. The gap between 3 and 5 is never reported as findings 
 1. Scope the named systems and list skipped directories.
 2. Establish environment facts: Server Authority mode, community libraries, `StreamingEnabled`, rig type, strictness header, and sync setup. Report unresolved facts explicitly.
 3. Sample entry points, persistence modules, and remote handlers first.
-4. Gather evidence before assigning scores.
+4. Gather evidence before assigning scores. Where the `check_luau` tool is available, run it on each script you read and treat its output as leads.
 5. Pass every candidate finding through the confidence gate.
 
 ## Output format
