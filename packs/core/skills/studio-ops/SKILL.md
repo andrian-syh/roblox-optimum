@@ -1,6 +1,6 @@
 ---
 name: studio-ops
-description: "Operates Roblox project tooling safely: Studio MCP connections, filesystem sync with Rojo, Argon, Script Sync, or Azul, Open Cloud tiers, and multi-client playtest verification. Use before the first Studio MCP call, when sync overwrites edits, or to prove runtime behavior."
+description: "Operates Roblox project tooling safely: Studio MCP connections, filesystem sync with Rojo, Argon, Script Sync, or Azul, Open Cloud tiers and workflows (live error logs, test servers, API keys), and multi-client playtest verification. Use before the first Studio MCP call, when sync overwrites edits, or to prove runtime behavior."
 license: MIT
 compatibility: "Roblox Studio MCP, Rojo 7.7+, Argon, Azul 2.5+, Script Sync"
 metadata:
@@ -54,8 +54,9 @@ Read only the file matching the current task. Each reference is self-contained:
 | Studio MCP preflight, DataModel routing, irreversible calls, token limits | [studio-mcp-safety.md](references/studio-mcp-safety.md) |
 | Non-script Instances in Studio (parts, meshes, welds, read-back) | `roblox-optimum://references/instances.md#build-and-read-back-recipe` (in `eng-luau`) |
 | Open Cloud calls (`open_cloud_invoke`), MCP Permissions, R/W/X tiers | [open-cloud.md](references/open-cloud.md) |
+| Live errors and player sessions, test servers without Studio, releases, localization, API keys | [open-cloud-workflows.md](references/open-cloud-workflows.md) |
 | Playtests, multi-client sessions, telemetry, testable architecture | [verification.md](references/verification.md) |
-| Multi-developer git beside place files, branch places, tree ownership | [team-workflow.md](references/team-workflow.md) |
+| Multi-developer git beside place files, environments, tree ownership | [team-workflow.md](references/team-workflow.md) |
 
 ## Before the first tool call
 

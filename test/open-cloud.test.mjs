@@ -146,6 +146,7 @@ test("a documented call names its effect instead of being called unknown", () =>
     ["POST", "/webhook-configuration/v1/universes/1/webhooks", /outside URL/],
     ["POST", "/virtual-events/v3/universes/1/game-events", /event players can see/],
     ["PATCH", "/cloud/v2/universes/1", /live game/],
+    ["POST", "/legacy-localization-tables/v1/autolocalization/games/1/autolocalizationtable", /creates it/],
     ["PATCH", "/cloud/v2/universes/1/places/2", /live game/],
     ["PATCH", "/legacy-game-internationalization/v1/name-description/games/1", /game page/],
     ["POST", "/assets/v1/operations/o:multipartUploadComplete", /permanent/],

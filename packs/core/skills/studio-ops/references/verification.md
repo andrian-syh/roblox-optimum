@@ -52,6 +52,8 @@ Once a finding passes all four steps, assign it a severity (**Blocker**, **Corre
 - **Profiling:** MicroProfiler/ScriptProfiler workflow and memory-leak watching per performance.md (see `eng-luau` or `eng-review`).
 - **Cloud paths need the right session.** DataStore access is off in Studio until enabled, and **secrets resolve only in live servers and Team Test, unless they are also set under Local Secrets**: a local playtest silently takes the failure branch of any code that reads one. Drive save, load, and purchase flows in a session where those calls actually reach the backend, and force a shutdown mid-session to test the flush path.
 
+- **No Studio, or a check in CI:** start a Team Test server through Open Cloud and run the assertions there ([open-cloud-workflows.md](open-cloud-workflows.md#test-on-a-server-without-studio)). It proves server logic, not replication or UI.
+
 ## Performance & memory verification (proof of performance)
 
 Before closing any performance-sensitive system or optimization pass, validate against these gates:
@@ -79,6 +81,7 @@ Verification does not end at the playtest, because the playtest is two people on
 
 - **Correlate with releases.** Read the dashboard against the dates you shipped changes; a memory line that starts climbing on a release day names its own cause.
 - **Watch trends, not snapshots.** Memory that grows across a session is the shape of a leak; a single reading cannot show it.
+- **Read the session, not only the chart.** Open Cloud returns the errors, sessions, and logs behind a line that moved ([open-cloud-workflows.md](open-cloud-workflows.md#debug-from-live-evidence)).
 - **Client crash rate above 2 to 3% is an investigation**, and usually a memory one on low-end devices.
 - **Reproduce in Studio with a long session**, then use Scene Analysis and `debug.setmemorycategory` attribution to find which system is growing (performance.md (see `eng-luau` or `eng-review`)).
 

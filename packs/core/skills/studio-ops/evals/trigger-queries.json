@@ -15,6 +15,10 @@
   { "query": "open_cloud_invoke keeps returning Scope not authorized, what now", "should_trigger": true },
   { "query": "which MCP Permissions level should the agent run with on my live game", "should_trigger": true },
   { "query": "pakai open cloud untuk ubah data pemain lewat agent, aman nggak?", "should_trigger": true },
+  { "query": "pull the live error logs and player sessions for version 212 through open cloud", "should_trigger": true },
+  { "query": "run my server tests on a team test server from CI without opening studio", "should_trigger": true },
+  { "query": "which scopes does my roblox api key need to publish a place and read crash sessions", "should_trigger": true },
+  { "query": "ambil log server dan client dari game live biar ketahuan error-nya", "should_trigger": true },
   { "query": "use execute_luau to spawn 500 welded parts in workspace and read back their count", "should_trigger": true },
   { "query": "gunakan execute_luau untuk membuat Model dengan PointLight dan cek hasilnya pakai inspect_instance", "should_trigger": true },
 

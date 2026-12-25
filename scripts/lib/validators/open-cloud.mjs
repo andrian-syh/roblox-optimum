@@ -43,6 +43,7 @@ const IRREVERSIBLE = [
   [/^\/legacy-develop\/v1\/universes\/\d+\/teamcreate/i, "changes Team Create for every collaborator"],
   [/^\/experience-guidelines-service\/.*\/creator-controls-/i, "changes which players can join"],
   [/^\/legacy-game-internationalization\/v1\/(?:name-description|source-language|supported-languages|game-icon)\/games\//i, "changes what the game page shows players"],
+  [/^\/legacy-localization-tables\/v1\/autolocalization\/games\/\d+\/autolocalizationtable$/i, "returns the localization table, or creates it when missing"],
   [/^\/thumbnail-personalization-api\/.*\/personalization\/(?:create|update)$/i, "replaces the thumbnails players see on Home"],
   [/^\/virtual-events\/v3\//i, "creates or changes an event players can see"],
   [/^\/game-update-notifications\/v1\/publish\//i, "sends a game update to players"],
