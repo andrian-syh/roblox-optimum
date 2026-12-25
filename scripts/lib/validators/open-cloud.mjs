@@ -12,11 +12,13 @@ const BREAK_GLASS = [
   [/^\/cloud\/v2\/groups\/\d+\/(?:memberships|join-requests)/i, "changes group membership or roles"],
   [/^\/service-efficiency-api\/v1\/payments\//i, "submits a payment"],
   [/^\/ads-management\/v\d+\/campaigns/i, "creates or changes an ad campaign, which spends Robux"],
+  [/^\/v\d+\/sponsored-(?:campaigns|games)\/create$/i, "creates a sponsored ad, which spends Robux"],
 ];
 
 const IRREVERSIBLE = [
   [/:publishMessage$|messaging-service\/v1\/.*\/topics\//i, "publishes to every live server"],
   [/user-restrictions/i, "bans or unbans a player"],
+  [/\/queues\/[^/]+\/items:discard$/i, "discards memory store queue items, which cannot be restored"],
   [/luau-execution-session-tasks/i, "runs Luau on a server"],
   [/^\/game-runtime\/v1\//i, "starts, stops, or runs Luau on a Team Test or Team Create server"],
   [/\/places\/\d+\/versions/i, "publishes a place version"],
