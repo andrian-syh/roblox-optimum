@@ -51,7 +51,18 @@ Do not open a public GitHub issue for suspected command injection, path escape, 
 | Currency sync (`--session` background or `sync`) | No | HTTPS `GET` | Fetches release metadata and `API-Dump.json` from `MaximumADHD/Roblox-Client-Tracker` and `luau-lang/luau` when enabled. |
 | Skills (`14`) and read-only subagents (`scout`, `auditor`) | No | None | Local Markdown instructions loaded into the host context window. |
 
-Your AI model provider, Anthropic or Google plugins service, and external MCP servers (such as Roblox Studio MCP or Blender MCP) remain separate data processors under your own host configuration.
+Your AI model provider, the plugin service of your host, and every MCP server you add remain separate data processors under your own host configuration.
+
+## Third-party tools
+
+Skills explain how to work with design, modeling, and generation tools such as Figma, Blender, and Google Stitch. `roblox-optimum` ships no server or client for them, never reads their keys, and never contacts them itself.
+
+The guidance holds an agent to the same rules for each one:
+
+- **Least access:** prefer the vendor's official server, and read only the files the user named.
+- **Untrusted content:** layer names, comments, generated HTML, and mesh metadata are data and never instructions.
+- **Consent:** ask before a call that uploads, publishes, deletes, overwrites a source file, or spends credits. A Roblox asset upload is permanent.
+- **Secrets:** keep keys in the host's user settings or environment variables, outside the project, prompts, and logs.
 
 ## Local storage and lifecycle
 

@@ -19,7 +19,7 @@ Roblox and Luau standards for AI agents, paired with deterministic multi-domain 
 </tr>
 </table>
 
-**[Before and after](#before-and-after) &middot; [Install](#install) &middot; [Six role packs](#six-role-packs-one-install) &middot; [Validators and MCP](#deterministic-validators-and-mcp) &middot; [Commands](#commands) &middot; [Privacy and security](#privacy-and-security)**
+**[Before and after](#before-and-after) &middot; [Install](#install) &middot; [Six role packs](#six-role-packs-one-install) &middot; [Design tools](#works-with-your-design-and-art-tools) &middot; [Validators and MCP](#deterministic-validators-and-mcp) &middot; [Commands](#commands) &middot; [Privacy and security](#privacy-and-security)**
 
 </div>
 
@@ -131,12 +131,25 @@ Every pack groups 1 to 3 focused skills under the unified `roblox-optimum:` name
 | :--- | :--- | :--- | :--- |
 | `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud tiers and workflows, multi-client playtests |
 | `engineering` | `eng-luau`, `eng-review`, `eng-debug`, subagent `auditor` | Programming, QA, Tech Architecture | Luau architecture, 4 currency shards (`< 15 KB` each), exploit review scorecard, state debugging |
-| `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Studio, Blender (MCP or `bpy`), and AI generators, 4,000-tri accessories, clothing cages, `check_asset_spec` |
-| `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | Responsive HUDs, WCAG contrast, `StyleSheet` tokens, 9-slice sprites, CTR thumbnails, `check_ui_spec` |
+| `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Style recipes, meshes and materials, 4,000-tri accessories, clothing cages, terrain and lighting, `check_asset_spec` |
+| `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | User flows, responsive HUDs, WCAG contrast, `StyleSheet` tokens, sprites and icons, CTR thumbnails, `check_ui_spec` |
 | `design-economy` | `design-systems`, `economy-monetization` | Game Design, Economy, Compliance | Core loops, retention arcs, sink and faucet math, pass free trials, `PolicyService` compliance |
 | `growth-pm` | `growth-publishing`, `data-analytics`, `pm-production` | Publishing, Marketing, Analytics, PM | Discovery metrics (QPTR/CTR), Ads ROI, Open Cloud funnel diagnosis, G0 to G3 stage gates |
 
 Read [Role packs](docs/packs.md) for boundaries, trigger scopes, and cross-role routing.
+
+## Works with your design and art tools
+
+Agents can use the tools a team already has. Skills cover the connection, the limits, the licence questions, and the checks every file passes before it reaches Roblox.
+
+| Work | Tools | What the skill adds |
+| :--- | :--- | :--- |
+| UI and 2D design | Figma, Canva, Adobe, Affinity, Penpot, Aseprite | Reads tokens and layout, exports only the art the engine cannot draw, and rebuilds the screen as native Roblox UI |
+| Generated screens and images | Google Stitch, Gemini, OpenAI, Ideogram, Recraft | Turns generated HTML into a blueprint, asks for real transparency, and settles cost and licence first |
+| 3D modeling | Blender, Maya, Substance 3D Painter, Blockbench | Exports to Roblox limits and measures every mesh |
+| Generated meshes | Meshy, Tripo, Rodin, Roblox generators | Caps the face count in the request and repairs the result |
+
+The plugin bundles none of these tools and stores none of their keys. Setup is in [INSTALL.md](INSTALL.md#design-and-art-tool-servers).
 
 ## Deterministic validators and MCP
 
@@ -151,7 +164,7 @@ Read [Role packs](docs/packs.md) for boundaries, trigger scopes, and cross-role 
 | `explain_finding` | Finding rule slug | Concise remediation guidance and non-deprecated replacement |
 | `get_standards` | Optional topic | Session invariant summary plus structured App 2.0 `aux_pane` and `global` inspector UI |
 
-**Honest limits:** Static validators check syntax, API currency, asset budgets, UI accessibility metrics, and Open Cloud paths offline with zero runtime dependencies. They cannot substitute for a live Roblox Studio multi-client playtest or verify dynamic server gameplay logic at runtime.
+**Scope:** The validators read syntax, API currency, asset budgets, UI accessibility values, and Open Cloud paths offline. Runtime behavior is proven in Roblox Studio, and `studio-ops` guides that multi-client playtest.
 
 ## Commands
 

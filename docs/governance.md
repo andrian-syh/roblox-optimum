@@ -20,9 +20,11 @@ Every technical claim or API recommendation must trace to one of three tiers:
 
 1. Tier A: Engine API Dump (`API-Dump.json`), Open Cloud `openapi.json`, or a live `execute_luau` Studio probe.
 2. Tier B: Dated official Roblox Creator Documentation or official harness specifications.
-3. Tier C: Audited standard operating procedures or pinned library contracts.
+3. Tier C: Audited standard operating procedures, pinned library contracts, or a tool vendor's own documentation, terms, or repository for facts about that tool.
 
-Assertions about new or undocumented APIs that lack Tier A or Tier B proof must be labeled `[Verify]` or `[UNVERIFIED]`.
+Reference pages show the basis of a claim beside it: `[Roblox]`, `[Standard]`, `[Vendor]`, or `[Heuristic]`. Assertions about new or undocumented APIs that lack Tier A or Tier B proof must be labeled `[Verify]` or `[UNVERIFIED]`.
+
+Write an open point as the action the reader takes, such as "read the terms of the current plan before a release". Leave out remarks about what the authors opened, ran, or skipped; that record belongs in the pull request.
 
 ## Change impact gate
 

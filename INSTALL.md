@@ -283,6 +283,22 @@ npx roblox-optimum sync
 
 </details>
 
+## Design and art tool servers
+
+These servers are optional and come from their vendors. Add only the ones you use, follow the vendor's page for your host, and keep each key in the host's user settings or an environment variable.
+
+| Tool | Vendor setup | Used by |
+| :--- | :--- | :--- |
+| Figma | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) | `art-2d`, `ui-ux-systems` |
+| Canva | [Canva connector](https://claude.com/marketplace/plugins/canva-connector) | `art-2d` |
+| Adobe | [Adobe connector](https://claude.com/marketplace/plugins/adobe-creativity) | `art-2d` |
+| Penpot | [Penpot MCP server](https://help.penpot.app/mcp/) | `art-2d`, `ui-ux-systems` |
+| Google Stitch | [Stitch skills and MCP server](https://github.com/google-labs-code/stitch-skills) | `art-2d`, `ui-ux-systems` |
+| Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | `ugc-3d` |
+| Meshy | [Meshy MCP server](https://github.com/meshy-dev/meshy-mcp-server) | `ugc-3d` |
+
+Skills work without any of them: export the file from the tool, and the agent continues from there. Ask for a tool by name, for example "rebuild this Figma frame as Roblox UI".
+
 ## Git pre-commit hook and CI
 
 With Git installed, run staged Luau validation before commits in `.git/hooks/pre-commit`:
