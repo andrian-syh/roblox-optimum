@@ -13,6 +13,9 @@
   { "query": "players see 0 coins for a moment on join before their data loads", "should_trigger": true },
   { "query": "StyleQuery SetCondition does nothing and shows no error", "should_trigger": true },
   { "query": "pakai HapticEffect dan ParticleEmitter2D untuk efek reward yang hemat performa", "should_trigger": true },
+  { "query": "rebuild this Stitch HTML screen as native Roblox UI", "should_trigger": true },
+  { "query": "turn my Figma auto layout frame into UIListLayout and StyleSheet tokens", "should_trigger": true },
+  { "query": "what is the Roblox equivalent of CSS box-shadow, linear-gradient and media queries", "should_trigger": true },
 
   { "query": "check if 48x48 touch targets and 4.5:1 contrast pass WCAG on my mockup", "should_trigger": false },
   { "query": "how do I fix black outlines on transparent PNG icons in Roblox", "should_trigger": false },
@@ -24,5 +27,7 @@
   { "query": "diagnose why leaderstats reset when players rejoin", "should_trigger": false },
   { "query": "what WCAG contrast ratio and touch size should my shop buttons meet", "should_trigger": false },
   { "query": "design the experience icon and thumbnail for the home page", "should_trigger": false },
-  { "query": "susun layout layar inventory dan shop untuk semua genre", "should_trigger": false }
+  { "query": "susun layout layar inventory dan shop untuk semua genre", "should_trigger": false },
+  { "query": "which image generator gives real transparent PNG icons", "should_trigger": false },
+  { "query": "connect Canva MCP and export event art", "should_trigger": false }
 ]

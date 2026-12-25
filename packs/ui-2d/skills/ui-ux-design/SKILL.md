@@ -36,15 +36,16 @@ Read only the reference the task needs:
 - [typography-and-text.md](references/typography-and-text.md): type system, `FontFace`, text sizing and truncation, `GetTextBoundsAsync`, RichText tags and escaping, graphemes, `TextBox` and the on-screen keyboard, filtering, localization, right-to-left text, number formatting
 - [layout-and-world-ui.md](references/layout-and-world-ui.md): list, flex, grid, table, page, and scroll layouts, Scale and breakpoints, `StyleQuery` conditions, `ScreenInsets` and screen shapes, `BillboardGui` and `SurfaceGui`
 - [input-and-focus.md](references/input-and-focus.md): `Activated` and `SecondaryActivated`, `PreferredInput` and glyphs, touch gestures, gamepad selection and focus, `UIDragDetector`, `InputSink`
-- [screen-recipes.md](references/screen-recipes.md): `DisplayOrder` layers and the modal queue, HUD, shop, inventory, modal, combat, economy, gacha, trade, RPG, onboarding, notification, settings, and loading screens, and the five states every screen needs
+- [screen-recipes.md](references/screen-recipes.md): user flows, grayscale wireframes, and playtest questions, `DisplayOrder` layers and the modal queue, HUD, shop, inventory, modal, combat, economy, gacha, trade, RPG, onboarding, notification, settings, and loading screens, and the five states every screen needs
 
 ## Workflow
 
-1. **Assume every input** (touch, gamepad, keyboard and mouse) and every screen shape unless the project rules some out. Branch on `ViewportDisplaySize` and `PreferredInput`, never on `TouchEnabled`.
-2. **Plan the hierarchy:** one primary action per screen, the layer each screen lives on, and the five states it must show.
-3. **Plan the text:** the type scale, what wraps and what truncates, what is player-written and needs escaping and filtering, and what localizes.
-4. **Check the floors** above with `check_ui_spec` on measured values.
-5. **Hand off** tokens, states, and focus order to `ui-ux-systems`, and icon and panel briefs to `art-2d`.
+1. **Map the flow first** for anything larger than one screen: see the start of `screen-recipes.md`.
+2. **Assume every input** (touch, gamepad, keyboard and mouse) and every screen shape unless the project rules some out. Branch on `ViewportDisplaySize` and `PreferredInput`, never on `TouchEnabled`.
+3. **Plan the hierarchy:** one primary action per screen, the layer each screen lives on, and the five states it must show.
+4. **Plan the text:** the type scale, what wraps and what truncates, what is player-written and needs escaping and filtering, and what localizes.
+5. **Check the floors** above with `check_ui_spec` on measured values.
+6. **Hand off** tokens, states, and focus order to `ui-ux-systems`, and icon and panel briefs to `art-2d`.
 
 ## Connected skills
 

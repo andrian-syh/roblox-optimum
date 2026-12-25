@@ -13,6 +13,8 @@
   { "query": "how big should text be on console TV and what contrast does disabled text need", "should_trigger": true },
   { "query": "my BillboardGui nameplates clutter the screen in crowded servers", "should_trigger": true },
   { "query": "rancang layar dialog NPC dan quest tracker yang enak dipakai di mobile dan gamepad", "should_trigger": true },
+  { "query": "map the user flow for buying and equipping a pet before we draw screens", "should_trigger": true },
+  { "query": "buat wireframe grayscale menu utama sebelum masuk desain visual", "should_trigger": true },
 
   { "query": "write a StyleSheet with StyleRule selectors and StyleDerive theme switching", "should_trigger": false },
   { "query": "refactor my Fusion UI component cleanup with Scope", "should_trigger": false },
@@ -24,5 +26,6 @@
   { "query": "debug why DataStore UpdateAsync loses player coins", "should_trigger": false },
   { "query": "animate a coin counter with a count-up tween that respects Reduce Motion", "should_trigger": false },
   { "query": "draw a sci-fi frame with Path2D and UIStroke bevel joins", "should_trigger": false },
-  { "query": "buat tween pop-up panel yang terasa memuaskan dengan UIScale", "should_trigger": false }
+  { "query": "buat tween pop-up panel yang terasa memuaskan dengan UIScale", "should_trigger": false },
+  { "query": "set up the Figma MCP server and download assets", "should_trigger": false }
 ]

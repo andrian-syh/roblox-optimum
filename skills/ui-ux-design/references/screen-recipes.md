@@ -4,6 +4,16 @@ Most Roblox games reuse the same screens. Each recipe gives the skeleton, the st
 
 Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Standard]** an external standard or platform guideline (WCAG, Xbox Accessibility Guidelines, Apple HIG, Material), **[Heuristic]** design practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
 
+## Before the first screen
+
+1. **List what players must know and do** from the moment they join, and sort it into the goal, the action at hand, and the player's own state **[Roblox]** ([Choose an art style](https://create.roblox.com/docs/tutorials/curriculums/user-interface-design/choose-an-art-style)).
+2. **Draw one flow per task**, from what triggers it to its result, with a separate path for touch, gamepad, and mouse where they differ **[Roblox]** ([Wireframe your layouts](https://create.roblox.com/docs/tutorials/curriculums/user-interface-design/wireframe-your-layouts)). Add the exits: closing halfway, leaving the game, a lost connection, and a refused purchase.
+3. **Count the steps.** A task done every minute gets the shortest path; a purchase or a deletion gets a confirmation **[Heuristic]**.
+4. **Wireframe in grayscale** with plain boxes, on a phone and a desktop frame, with the chat and player list open and the touch controls drawn in **[Roblox]**.
+5. **Test the wireframe** with a few players of the real audience. Give them a task, stay silent, and note where they stop or tap the wrong thing **[Heuristic]**. Fix the flow before anyone draws art.
+
+After release, compare two layouts with Experiments **[Roblox]** ([UI and UX design](https://create.roblox.com/docs/production/game-design/ui-ux-design)); `data-analytics` covers reading the result.
+
 ## Layers and the modal queue
 
 - A higher `ScreenGui.DisplayOrder` draws on top **[Roblox]** ([On-screen containers](https://create.roblox.com/docs/ui/on-screen-containers)). Give each layer a band and keep every screen in its band: HUD, then panels, then modals, then tooltips, then toasts, then loading and transitions **[Heuristic]**; Roblox publishes no numbers.

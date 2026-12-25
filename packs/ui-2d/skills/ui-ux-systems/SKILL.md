@@ -1,6 +1,6 @@
 ---
 name: ui-ux-systems
-description: "Implements Roblox UI systems: StyleSheet, StyleRule, StyleDerive, and StyleQuery tokens and themes, Fusion, React-Lua, or Vanilla Luau idioms, ScreenGui performance and UpdateUILayouts cost, ResetOnSpawn lifecycle, loading and optimistic server states, motion and juice (TweenService, SmoothDamp, Styling Transitions, UIScale, Path2D, sprite sheets, ParticleEmitter2D, HapticEffect, UI audio), live ReducedMotionEnabled, burst caps, virtualized inventory grids with gamepad focus, an edge-case matrix for devices, input races, text, visuals, lifecycle, and security, and the check_ui_spec, read-back, device sweep, and MicroProfiler checking order."
+description: "Implements Roblox UI systems: turning Figma frames, Stitch screens, and HTML or CSS mockups into native UI, StyleSheet, StyleRule, StyleDerive, and StyleQuery tokens and themes, Fusion, React-Lua, or Vanilla Luau idioms, ScreenGui performance and UpdateUILayouts cost, ResetOnSpawn lifecycle, loading and optimistic server states, motion and juice (TweenService, SmoothDamp, Styling Transitions, UIScale, Path2D, sprite sheets, ParticleEmitter2D, HapticEffect, UI audio), live ReducedMotionEnabled, burst caps, virtualized inventory grids with gamepad focus, an edge-case matrix for devices, input races, text, visuals, lifecycle, and security, and the check_ui_spec, read-back, device sweep, and MicroProfiler checking order."
 license: MIT
 compatibility: "Roblox Studio 750+, StyleSheet/StyleEditor, Fusion, React-Lua, Vide"
 metadata:
@@ -31,6 +31,7 @@ Goal order: correct state under every failure, one source of tokens, framework c
 Read only the reference the task needs:
 
 - [stylesheets-and-patterns.md](references/stylesheets-and-patterns.md): token architecture and themes, selectors and `StyleQuery`, framework idioms, performance and `UpdateUILayouts`, `ResetOnSpawn` lifecycle, data states, optimistic UI, purchases, and the build and check steps
+- [design-handoff.md](references/design-handoff.md): a Figma frame, Stitch screen, or web mockup into native Roblox UI, with a translation table from CSS and auto layout
 - [motion.md](references/motion.md): animation principles in UI, timing and easing, which API carries which move, Reduce Motion, flashing limits, a kit for press, open, close, count-up, and fly-to-counter, sprite-sheet animation, `ParticleEmitter2D`, `HapticEffect`, UI sound, and burst caps
 - [inventory-virtualization.md](references/inventory-virtualization.md): when to virtualize, recycling rules, the `VirtualGrid` module, bind functions that reset every field, and keeping gamepad focus on shown cells
 - [edge-cases-and-qa.md](references/edge-cases-and-qa.md): the failure matrix for screens, input races, text and data, visuals, motion bursts, focus and lifecycle, and security, and the checking order from `check_ui_spec` to the manual pass
