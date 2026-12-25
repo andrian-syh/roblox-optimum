@@ -38,7 +38,7 @@ Every triangle and texture number in the style table below is a starting budget 
 
 - **Blender:** block out, bevel or subdivide, then decimate or retopologize to the budget. Use Smooth by Angle, which replaced Auto Smooth in Blender 4.1, with a Weighted Normal modifier for clean highlights ([Weighted Normal](https://docs.blender.org/manual/en/latest/modeling/modifiers/normals/weighted_normal.html) **[Standard]**). Paint the color map or map UVs onto a gradient strip, and multiply a light baked AO into it.
 - **Studio:** spheres and cylinders unioned with `SmoothingAngle` between `30` and `70`, on `SmoothPlastic` **[Roblox]** ([Solid modeling](https://create.roblox.com/docs/parts/solid-modeling)).
-- Whether custom normals survive import unchanged is not documented **[UNVERIFIED]**: import one beveled test cube with weighted normals and inspect it in Studio before committing a set.
+- Import can change custom normals **[Heuristic]**: import one beveled cube with weighted normals and inspect it in Studio before committing a set.
 
 ### Studs and classic
 

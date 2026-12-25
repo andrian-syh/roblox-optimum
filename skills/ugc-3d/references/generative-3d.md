@@ -23,7 +23,7 @@ Generated meshes rarely share a grid, a texel density, or a palette, so a map bu
 - `generate_mesh` makes a textured mesh from text. In Assistant the triangle cap is optional and defaults to `10,000`, a selected Part sets the size, and a request takes text or an image, not both **[Roblox]** ([Assistant](https://create.roblox.com/docs/assistant/guide)). Ask for far fewer triangles on small props.
 - Procedural models are limited to `50` per rolling `24` hours **[Roblox]**.
 - `generate_texture` replaces the source mesh, so duplicate it first. Tool behavior and job handling are in `studio-ops` `references/studio-mcp.md`.
-- Whether a mesh made with Roblox's generators may be exported and used elsewhere is not settled here **[UNVERIFIED]**; check the current Roblox terms before doing so.
+- Keep a mesh made with Roblox's generators inside Roblox, and read the current Roblox terms before the user exports it for another platform **[Heuristic]**.
 - **During play:** `GenerationService:GenerateModelAsync` generates models from player input. An experience that lets players trigger a generative model must disclose it in the Content Ratings Questionnaire and show a notice **[Roblox]** ([Generative AI](https://create.roblox.com/docs/generative-AI)). Write that code with `eng-luau`.
 
 ## External generators
@@ -54,7 +54,7 @@ Settle every row before the asset goes into a game people can play:
 
 | Question | Known cases |
 | :--- | :--- |
-| Does this plan allow commercial use? | Meshy's free plan licenses output under CC BY 4.0, which needs credit; paid plans give private output with commercial use **[Vendor]** ([docs](https://docs.meshy.ai/en/webapp/pricing)). Tripo's free terms could not be confirmed **[UNVERIFIED]** |
+| Does this plan allow commercial use? | Meshy's free plan licenses output under CC BY 4.0, which needs credit; paid plans give private output with commercial use **[Vendor]** ([docs](https://docs.meshy.ai/en/webapp/pricing)). For Tripo, read the terms of the user's current plan |
 | Does the licence cover every region the game reaches? | The Hunyuan3D 2.1 open-weight licence excludes the European Union, the United Kingdom, and South Korea, and forbids using its output there **[Vendor]** ([licence](https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/main/LICENSE)), so do not ship it in a public experience |
 | Is credit required? | Keep a credits screen or list with names; links out of an experience follow `eng-luau` `references/monetization-policy.md` |
 | Does it copy a brand, character, or person? | Do not prompt for one. The uploader answers for the rights, whoever or whatever made the mesh |

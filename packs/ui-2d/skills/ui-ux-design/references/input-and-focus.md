@@ -46,7 +46,7 @@ All **[Roblox]** ([GuiBase2d](https://create.roblox.com/docs/reference/engine/cl
 
 ## Keeping input out of the world
 
-- `GuiObject.InputSink` is `None` (the default for frames), `Activate` (the default for buttons: taps are taken, hover passes), or `All` **[Roblox]** ([InputSink](https://create.roblox.com/docs/reference/engine/enums/InputSink)). Its release status is not announced **[UNVERIFIED]**, and it does not save with the place, so set it from a script; the older `Active` boolean is its predecessor.
+- `GuiObject.InputSink` is `None` (the default for frames), `Activate` (the default for buttons: taps are taken, hover passes), or `All` **[Roblox]** ([InputSink](https://create.roblox.com/docs/reference/engine/enums/InputSink)). It does not save with the place, so set it from a script; the older `Active` boolean is its predecessor.
 - Give modal backdrops and full panels a sinking background so a tap on the panel never fires a `ClickDetector`, `DragDetector`, or tool behind it **[Heuristic]**.
 
 ## Proof

@@ -8,7 +8,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 - Use one or two families: a display face for titles and numbers, a readable face for body text, and at most four or five sizes and two weights, all held as `StyleSheet` tokens **[Heuristic]**.
 - Set fonts with `FontFace` and a `Font`: `Font.new(family, weight, style)`, `Font.fromEnum`, `Font.fromName`, or `Font.fromId` for Creator Store fonts; `TextService:GetFamilyInfoAsync` lists a family's faces **[Roblox]** ([Font](https://create.roblox.com/docs/reference/engine/datatypes/Font)).
-- `OpenTypeFeatures` turns on a supported subset of OpenType features, such as `zero` and `ss03`; unsupported ones are reported in `OpenTypeFeaturesError` **[Roblox]** ([OpenType features](https://devforum.roblox.com/t/3065736)). Tabular figures (`tnum`) are not documented as supported **[UNVERIFIED]**, so give counters, timers, and currency a monospaced family or a fixed-width right-aligned box so the digits do not jitter **[Heuristic]**.
+- `OpenTypeFeatures` turns on a supported subset of OpenType features, such as `zero` and `ss03`; unsupported ones are reported in `OpenTypeFeaturesError` **[Roblox]** ([OpenType features](https://devforum.roblox.com/t/3065736)). The supported list does not include tabular figures (`tnum`), so give counters, timers, and currency a monospaced family or a fixed-width right-aligned box so the digits do not jitter **[Heuristic]**.
 - Keep body lines short enough to read in one sweep, and left-align body text; center only titles and short labels **[Heuristic]**.
 
 ## Sizing text that scales
@@ -63,14 +63,14 @@ Supported tags **[Roblox]** ([Rich text](https://create.roblox.com/docs/ui/rich-
 
 - `AutoLocalize` captures and translates UI text. Turn it off for player names, numbers, and filtered player text **[Roblox]** ([GuiBase2d](https://create.roblox.com/docs/reference/engine/classes/GuiBase2d)). Automatic capture takes only `PlaceholderText` from a `TextBox`, so register strings that scripts set at runtime yourself **[Roblox]**.
 - In scripts, `Translator:FormatByKey(key, args)` takes an array for numbered parameters and a table for named ones, and throws on a missing key or argument, so wrap it in `pcall` **[Roblox]** ([Translator](https://create.roblox.com/docs/reference/engine/classes/Translator)).
-- Plural and gender forms are not documented **[UNVERIFIED]**; use one key per form, chosen in code **[Heuristic]**.
+- For plural and gender forms, use one key per form and choose it in code **[Heuristic]**.
 - Leave about `30` to `40` percent extra room for translated text **[Heuristic]**, and test with a pseudo-localized string about `140` percent of the English length.
-- Right-to-left text is on by default (`StarterGui.RtlTextSupport`), and `TextDirection` sets `Auto`, `LeftToRight`, or `RightToLeft` per label; Arabic is a supported language **[Roblox]** ([RTL text](https://devforum.roblox.com/t/2502404)). Layouts do not mirror automatically **[UNVERIFIED]**, so check right-to-left screens by hand.
-- Automatic translation covers languages including Arabic, Chinese, Japanese, Korean, Thai, Vietnamese, Hindi, and Indonesian **[Roblox]** ([Automatic translations](https://create.roblox.com/docs/production/localization/automatic-translations)). Thai has no spaces between words and CJK fonts fall back to other faces; neither is documented **[UNVERIFIED]**, so look at both on screen.
+- Right-to-left text is on by default (`StarterGui.RtlTextSupport`), and `TextDirection` sets `Auto`, `LeftToRight`, or `RightToLeft` per label; Arabic is a supported language **[Roblox]** ([RTL text](https://devforum.roblox.com/t/2502404)). Text direction does not reorder a layout, so check right-to-left screens by hand **[Heuristic]**.
+- Automatic translation covers languages including Arabic, Chinese, Japanese, Korean, Thai, Vietnamese, Hindi, and Indonesian **[Roblox]** ([Automatic translations](https://create.roblox.com/docs/production/localization/automatic-translations)). Thai has no spaces between words, and CJK text can fall back to another face, so look at both on screen **[Heuristic]**.
 
 ## Numbers
 
-- Roblox has no built-in compact or currency formatter **[UNVERIFIED]**. Write one formatter for the whole game: floor balances, never round them up; handle negatives and zero; switch suffixes at clean boundaries (so `999,950` never shows as `1000K`); show the exact value on the detail or confirm view **[Heuristic]**.
+- Roblox documents no compact or currency formatter. Write one formatter for the whole game: floor balances, never round them up; handle negatives and zero; switch suffixes at clean boundaries (so `999,950` never shows as `1000K`); show the exact value on the detail or confirm view **[Heuristic]**.
 - `Translator:FormatByKey` formats numbers in localized strings with specifiers such as `{1:int}` and `{Amount:fixed}` **[Roblox]** ([Localize with scripting](https://create.roblox.com/docs/production/localization/localize-with-scripting)).
 
 ## Proof

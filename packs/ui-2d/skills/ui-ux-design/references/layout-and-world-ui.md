@@ -40,7 +40,7 @@ All **[Roblox]** ([ScreenInsets](https://create.roblox.com/docs/reference/engine
 | TV at 1080p and 4K | Phone-sized text and edge content the TV crops | The `Large` layout, larger text, content kept away from the edges **[Roblox]** ([Console guidelines](https://create.roblox.com/docs/production/publishing/console-guidelines)) |
 | VR | The virtual cursor is always on, and many `SurfaceGui`s cost render time **[Roblox]** ([VR guidelines](https://create.roblox.com/docs/production/publishing/vr-guidelines)) | Test in a headset; no layout rules are published |
 
-Roblox publishes no numeric TV-safe margin or foldable guidance **[UNVERIFIED]**.
+Roblox publishes no numeric TV-safe margin or foldable guidance, so check both shapes in Device Emulator.
 
 ## World-space UI
 

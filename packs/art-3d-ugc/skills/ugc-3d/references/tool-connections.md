@@ -23,7 +23,7 @@ All **[Heuristic]**: Roblox publishes no usage figures. Use what the project alr
 
 Take the first option that is available:
 
-1. **Official Blender connector.** The Blender developers made an MCP connector that Claude and other MCP clients can use **[Vendor]** ([announcement](https://www.anthropic.com/news/claude-for-creative-work)). Its tool list and security model are not covered here **[UNVERIFIED]**, so read its own documentation and treat it as able to run code.
+1. **Official Blender connector.** The Blender developers made an MCP connector that Claude and other MCP clients can use **[Vendor]** ([announcement](https://www.anthropic.com/news/claude-for-creative-work)). Read its own documentation for its tools and permissions, and treat it as able to run code.
 2. **`mcp-for-blender`**, the community server formerly named `blender-mcp`, set up as below.
 3. **Headless Blender** with a script you can show the user. It needs no server and suits measuring, converting, and batch exports.
 

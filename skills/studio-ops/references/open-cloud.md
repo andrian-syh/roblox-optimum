@@ -14,7 +14,7 @@ How to use `open_cloud_invoke`, the Studio MCP tool that calls Roblox Open Cloud
 - [Permission profiles by project phase](#permission-profiles-by-project-phase)
 - [Errors and when to stop](#errors-and-when-to-stop)
 - [Rate limits](#rate-limits)
-- [Verified and unverified](#verified-and-unverified)
+- [Sources and points to check](#sources-and-points-to-check)
 
 ## What the tool is
 
@@ -192,10 +192,10 @@ Responses may carry `x-ratelimit-limit`, `x-ratelimit-remaining`, and `x-ratelim
 
 The Open Cloud [risk levels](https://create.roblox.com/docs/cloud/reference/risk-levels) (Low to Critical) apply to the docs "try it out" feature and OAuth 2.0, not to MCP, and `openapi.json` carries no risk field, so this page does not use them.
 
-## Verified and unverified
+## Sources and points to check
 
 Facts here come from the [Open Cloud with Studio MCP](https://create.roblox.com/docs/studio/mcp-open-cloud) and [Studio MCP](https://create.roblox.com/docs/studio/mcp) pages, the tool schema, `openapi.json`, and live probes in a private dev experience; dates live in currency/cloud-data-publishing.md (in `eng-luau` / `eng-review`).
 
 - **Documented:** everything on this page that the two lists below do not name.
 - **Probed:** client and server denial; no gate on `multi_edit` or `http_get`; upload folder enforcement; Instance API as an operation; messaging publish with no dialog; data store reads refused through `open_cloud_invoke` even when granted.
-- **Unverified:** exactly which scopes each access level turns on; whether the `Edit` DataModel reaches `DataStoreService` once Studio API access is on (probes before the docs saw it refused; use the `Server` DataModel); whether the MCP token accepts `POST /assets/v1/assets/{id}:archive`, which `openapi.json` lists under `asset:write`; whether `extended-services:*` scopes and the operations with no `x-roblox-scopes` are reachable at all; the Studio token's own rate limits; whether `universe.place.instance:read` reads the saved place or the open session.
+- **Check in the target game first:** exactly which scopes each access level turns on; whether the `Edit` DataModel reaches `DataStoreService` once Studio API access is on (probes before the docs saw it refused; use the `Server` DataModel); whether the MCP token accepts `POST /assets/v1/assets/{id}:archive`, which `openapi.json` lists under `asset:write`; whether `extended-services:*` scopes and the operations with no `x-roblox-scopes` are reachable at all; the Studio token's own rate limits; whether `universe.place.instance:read` reads the saved place or the open session.

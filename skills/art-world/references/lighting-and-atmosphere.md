@@ -42,7 +42,7 @@ All **[Roblox]** ([Lighting](https://create.roblox.com/docs/reference/engine/cla
 
 ## Day and night
 
-Roblox gives no cost figure for changing `ClockTime` every frame **[UNVERIFIED]**. Change it in small steps on a timer from one script, swap `Atmosphere` and post-effect settings at a few key times instead of every frame, and measure the transition in MicroProfiler **[Heuristic]**.
+Roblox publishes no cost figure for changing `ClockTime` every frame. Change it in small steps on a timer from one script, swap `Atmosphere` and post-effect settings at a few key times instead of every frame, and measure the transition in MicroProfiler **[Heuristic]**.
 
 ## Proof
 

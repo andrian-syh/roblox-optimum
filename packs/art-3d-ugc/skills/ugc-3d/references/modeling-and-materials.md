@@ -10,7 +10,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 - **Scale:** one stud is `28` cm, and the engine converts no units **[Roblox]** ([Units](https://create.roblox.com/docs/physics/units)). Model with Blender's Unit System set to None so one unit imports as one stud.
 - **Hard surface:** bevel the edges that catch light and use a Weighted Normal modifier so flat faces stay flat beside the bevels; keep poles away from curved highlights **[Standard]** ([Weighted Normal](https://docs.blender.org/manual/en/latest/modeling/modifiers/normals/weighted_normal.html), [Normals](https://docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/normals.html)).
 - **Organic and deforming:** even quads with at least three edge loops around elbows, knees, and other joints so they bend without collapsing **[Heuristic]**.
-- **Normals in Roblox:** a mesh needs tangents for its normal map to show; re-export with tangents if a normal map has no effect **[Roblox]** ([SurfaceAppearance](https://create.roblox.com/docs/art/modeling/surface-appearance)). Whether custom split normals import exactly is not documented **[UNVERIFIED]**; test one asset before committing a set.
+- **Normals in Roblox:** a mesh needs tangents for its normal map to show; re-export with tangents if a normal map has no effect **[Roblox]** ([SurfaceAppearance](https://create.roblox.com/docs/art/modeling/surface-appearance)). Import can change custom split normals **[Heuristic]**, so inspect one asset in Studio before committing a set.
 
 ## Collision
 
