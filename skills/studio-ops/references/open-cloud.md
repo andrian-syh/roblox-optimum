@@ -87,7 +87,7 @@ Classify by method and path, never by the tool name. Unknown means X.
 | Tier | Examples | Rule |
 |---|---|---|
 | **R** (read) | Any `GET` except a queue `items:read`; `POST` that only reads: `:query`, `:batchGet…`, `:search…`, play session queries, ad estimates, `experiments:calculateMde`, analytics `metrics`, `dimension-values`, and `benchmarks` | Send. Keep the result small: page sizes, specific paths, never the root of a large tree |
-| **W** (write, reversible) | Data store or ordered data store entry update with a recorded version, memory store queue or sorted-map item (a queue `items:read` hides items, so it is W), config or experiment draft, localization table, asset update or rollback, instance edit, thumbnail | Show method, path, target universe, and the body. Ask once. One call per approval |
+| **W** (write, reversible) | Data store or ordered data store entry update with a recorded version, memory store queue or sorted-map item (a queue `items:read` hides items, so it is W), config or experiment draft, localization table, asset update or rollback, instance edit, thumbnail. Declaring a high-impact scope such as `universe:write` makes any of them X | Show method, path, target universe, and the body. Ask once. One call per approval |
 | **X** (outward or irreversible) | Any `DELETE`; a queue `items:discard`; asset creation (`POST /assets/v1/assets` or `POST /assets/v1/assets:multipartUpload`) and any call with `files`; messaging publish; publishing a live place version or a config repository (a `JourneysConfig` publish is W); price changes; badge creation (it can charge Robux); opening or closing a game; webhooks; bans; Luau execution tasks and Game Server API calls (`/game-runtime/...`, experimental, `firstPartyOAuthOnly` scopes); user notifications; server restarts and matchmaking shutdowns; starting, completing, or scheduling an experiment | Name it as irreversible, show the rollback point or say there is none, ask, then send exactly once. Never retry automatically. Any game pass or developer product write, and any place version publish, `Saved` included, is X: the method and path cannot tell metadata from price, or staging from live |
 
 Apply this table yourself before every call. Where roblox-optimum is installed, its PreToolUse hook (Claude Code, Antigravity) applies it too: R passes, W and X ask the user with the call, the universe, and whether it is listed as dev, and the break-glass calls below are denied; its MCP server's `classify_open_cloud_call` returns the same tier offline when given the method, endpoint, `files`, and `scopes`. Without either, this page is the whole check.
@@ -119,7 +119,7 @@ Each recipe lists the least scope it needs. Ask for that, not a whole section.
 
 **Live ops** (`universe:write`). Write the config as a draft, show it, publish only on an explicit yes: a publish reaches live servers at once. Before a restart, read the forecast. A messaging publish is X even on a quiet server.
 
-**Publish a place version** (`universe:publish`; here `universe-places:write` only saves, but on the older `/versions` endpoint it publishes too). `PATCH /assets/v1/assets/{placeId}` with the file, `assetType: Place`, and `published: true` ([shipping](team-workflow.md#shipping)). Only on an explicit instruction that names the place. Record the current version number first. Treat an asset call on a place id as X, also without a file: the path cannot tell a place from another asset.
+**Publish a place version** (`universe:publish`; on the Assets API `universe-places:write` only saves, but on the older `/versions` endpoint it publishes too). This tool accepts no place files, so it takes an API key from a shell or CI ([shipping](team-workflow.md#shipping)), or Studio's own publish. Only on an explicit instruction that names the place. Record the current version number first. Treat an asset call on a place id as X, also without a file: the path cannot tell a place from another asset.
 
 **Change a price** (`developer-product:write` or `game-pass:write`). Only when the user names the product and the number. Show the old and new price side by side before sending.
 
@@ -141,7 +141,7 @@ Each recipe lists the least scope it needs. Ask for that, not a whole section.
 | Asset upload | None through Open Cloud; the Creator Dashboard can remove it | Say there is none |
 | Place version publish | Publish the previous version again | Current version number |
 | Asset update | Asset rollback to an earlier version | Current asset version |
-| Config publish | Restore an earlier revision; players saw the change meanwhile | Current revision |
+| Config publish | Restore an earlier revision, which clears the current draft, then publish it; players saw the change meanwhile | Current revision |
 | Price change | Set the old price again; purchases made meanwhile stand | Old price |
 
 ## Permission profiles by project phase
