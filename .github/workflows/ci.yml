@@ -53,7 +53,8 @@ jobs:
           npm pack --dry-run --json > "$RUNNER_TEMP/pack.json"
           node -e '
             const fs = require("fs");
-            const files = JSON.parse(fs.readFileSync(process.argv[1], "utf8"))[0].files.map((f) => f.path);
+            // npm 11 prints an array, npm 12 an object keyed by package name.
+            const files = Object.values(JSON.parse(fs.readFileSync(process.argv[1], "utf8")))[0].files.map((f) => f.path);
             const stray = files.filter((p) => /^(test|evals|bin)\/|\/evals\//.test(p));
             const missing = fs.readdirSync("scripts/lib", { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`).filter((p) => !files.includes(p));
             for (const p of stray) console.log(`::error::ships ${p}, which is not for users`);
