@@ -13,6 +13,12 @@
   { "query": "is UIBlur safe to ship in a published game or is it still studio beta", "should_trigger": true },
   { "query": "nested rounded panels look wrong, how should inner corner radius relate to padding", "should_trigger": true },
   { "query": "buat palet warna peran dan warna rarity yang aman untuk colorblind di UI game", "should_trigger": true },
+  { "query": "connect the Figma MCP server and export our icon set for Roblox", "should_trigger": true },
+  { "query": "generate a set of potion icons with an AI image model and real transparency", "should_trigger": true },
+  { "query": "use Google Stitch to explore ideas for our game menu", "should_trigger": true },
+  { "query": "can I use Canva stock elements in my Roblox game logo", "should_trigger": true },
+  { "query": "export an Aseprite walk cycle as a sprite sheet with frame data", "should_trigger": true },
+  { "query": "ubah ikon SVG dari Figma jadi PNG yang siap diupload ke Roblox", "should_trigger": true },
 
   { "query": "write a StyleSheet with StyleRule hover states and StyleDerive theme tokens", "should_trigger": false },
   { "query": "check WCAG 4.5:1 contrast and 48x48 touch target compliance", "should_trigger": false },
@@ -24,5 +30,7 @@
   { "query": "write a server-side ProcessReceipt handler for developer products", "should_trigger": false },
   { "query": "write a virtualized inventory grid module with pooled cells", "should_trigger": false },
   { "query": "escape player names before putting them in a RichText label", "should_trigger": false },
-  { "query": "bagaimana layout HUD supaya tidak tertutup notch di HP", "should_trigger": false }
+  { "query": "bagaimana layout HUD supaya tidak tertutup notch di HP", "should_trigger": false },
+  { "query": "convert this Figma frame into StyleSheet tokens and UIListLayout", "should_trigger": false },
+  { "query": "generate a treasure chest mesh with Meshy", "should_trigger": false }
 ]

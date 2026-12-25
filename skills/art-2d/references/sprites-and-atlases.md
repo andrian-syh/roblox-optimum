@@ -1,4 +1,4 @@
-# 2D sprites, 9-slice frames, atlases, flipbooks, and exports
+# 2D sprites, 9-slice frames, atlases, and flipbooks
 
 Roblox resamples, moderates, and sometimes downscales every uploaded image, so a sprite has to be authored for that pipeline before it reaches a `GuiObject`.
 
@@ -28,7 +28,7 @@ Use 9-slice for bordered buttons and panels that stretch without distorting corn
 
 ## Edges, transparency, and resampling
 
-- **Transparent edges:** Roblox sets fully transparent pixels to black on upload, which draws a dark outline around scaled images **[Roblox]** ([ImageLabel](https://create.roblox.com/docs/reference/engine/classes/ImageLabel)). Dilate the edge color `2` to `4` px into the transparent area before export (PixelFix or a dilate filter), then inspect the uploaded result at the sizes the UI uses. Community reports disagree on whether the dilated color survives upload **[Heuristic]**, so treat the dilation as a mitigation to verify, not a guaranteed fix.
+- **Transparent edges:** Roblox sets fully transparent pixels to black on upload, which draws a dark outline around scaled images **[Roblox]** ([ImageLabel](https://create.roblox.com/docs/reference/engine/classes/ImageLabel)). Spread the edge color `2` to `4` px into the transparent area with the script in [image-intake.md](image-intake.md#measure-and-bleed), then inspect the first uploaded result at the sizes the UI uses before you upload the rest of the set **[Heuristic]**.
 - **Pixel art:** set `ResampleMode = Enum.ResamplerMode.Pixelated` and keep the original pixel size; never upscale before upload. Pixelated images are stored uncompressed and cost more memory per pixel **[Roblox]** ([Textures and decals](https://create.roblox.com/docs/parts/textures-decals)).
 - **Smooth art:** keep the default resampler for illustrations, icons, and gradients.
 
@@ -44,13 +44,8 @@ Frame-by-frame UI animation ships as a sprite sheet: equal-sized frames in a gri
 
 ## Exports from art tools
 
-- **Aseprite:** export sprite sheets with a fixed cell size and a border padding, at `1x` for pixel art **[Heuristic]**.
-- **Illustrator, Affinity, Photoshop:** export icons and illustrations as PNG at the display size, or at `2x` with `SliceScale` or a `UIScale` of `0.5`; never export frames, corners, or gradients the engine can draw (see [native-drawing.md](native-drawing.md)) **[Heuristic]**.
-
-## Figma and Canva exports
-
-- Roblox ships no official Figma importer. Third-party exporters map auto-layout, corners, strokes, and gradients to `UIListLayout`, `UICorner`, `UIStroke`, and `UIGradient`, and flatten blur or drop shadow into images **[Heuristic]**. Treat their output as a draft and review it like hand-written UI.
-- Export only what the engine cannot draw: illustrations, textured badges, and icons, at the size they display. Rebuild containers, corners, strokes, shadows (`UIShadow`), and linear gradients natively with `StyleSheet` rules from `ui-ux-systems`.
+- Export only what the engine cannot draw: illustrations, textured badges, and icons, at the size they display. Rebuild containers, corners, strokes, shadows, and gradients natively; see [native-drawing.md](native-drawing.md).
+- Commands, servers, and limits for Figma, Canva, Adobe, Aseprite, and others are in [tool-connections.md](tool-connections.md). Every export passes [image-intake.md](image-intake.md).
 - Keep text out of exported images, except logotypes. Live `TextLabel` text localizes through `AutoLocalize`, follows `PreferredTextSize`, and keeps its contrast adjustable **[Standard]** ([XAG 102](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-102-contrast)).
 
 ## Proof

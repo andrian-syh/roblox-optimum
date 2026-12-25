@@ -238,7 +238,7 @@
       "name": "roblox-optimum-ui-2d",
       "version": "2.1.5",
       "source": "./packs/ui-2d",
-      "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
+      "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, high-CTR thumbnails, and Figma or Stitch designs rebuilt as native Roblox UI.",
       "author": {
         "name": "andrian-syh",
         "url": "https://github.com/andrian-syh"
@@ -251,7 +251,7 @@
       },
       "category": "productivity",
       "relevance": {
-        "topic": "Roblox 2D UI systems, accessibility, and HUD icons",
+        "topic": "Roblox 2D UI, accessibility, HUD icons, and Figma designs",
         "signals": {
           "filesRead": [
             "*.luau",

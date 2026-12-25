@@ -13,10 +13,30 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 | Thumbnail Personalization | `2` to `5` active images, each under `3 MB` at `1920x1080`; ranks by qualified play-through rate **[Roblox]** | [Thumbnails](https://create.roblox.com/docs/production/publishing/thumbnails) |
 | Home recommendations | At least one custom thumbnail is required to be eligible, per a DevForum announcement whose author role was not confirmed **[Verify]** | [DevForum announcement](https://devforum.roblox.com/t/4945086) |
 | Pass icon | Up to `512x512` px; `.jpg`, `.png`, `.bmp`; displayed as a circle **[Roblox]** | [Passes](https://create.roblox.com/docs/production/monetization/passes) |
+| Developer product icon | Up to `512x512` px; `.jpg`, `.png`, `.bmp`; keep details inside the circle **[Roblox]** | [Developer products](https://create.roblox.com/docs/production/monetization/developer-products) |
+| Subscription cover | Required; the docs give no size **[Roblox]** | [Subscriptions](https://create.roblox.com/docs/production/monetization/subscriptions) |
+| Event thumbnail | One made for the event; without it the main thumbnail is used **[Roblox]** | [Experience events](https://create.roblox.com/docs/production/promotion/experience-events) |
+| Classic T-shirt | Square, such as `512x512` px **[Roblox]** | [Classic clothing](https://create.roblox.com/docs/avatar/classic-clothing) |
+| Classic shirt or pants | Paint on Roblox's template, `.png` or `.jpg`; torso front and back are `128x128` px **[Roblox]** | [Classic clothing](https://create.roblox.com/docs/avatar/classic-clothing) |
 | Badge icon | `512x512` template; cropped to a circle, so keep key content and text inside it **[Roblox]** | [Badges](https://create.roblox.com/docs/production/publishing/badges) |
 | `rbxthumb` item image | `type=Asset` serves only `150x150` and `420x420` **[Roblox]** | [Assets](https://create.roblox.com/docs/projects/assets) |
 
 The icon page sets no safe area, file format, or file size cap. Do not invent one and present it as a Roblox rule.
+
+Many avatars on the Marketplace no longer show classic clothing, and each upload costs `80` Robux **[Roblox]** ([Classic clothing](https://create.roblox.com/docs/avatar/classic-clothing)). Test it on a `Block Avatar` rig with a `ShirtGraphic`, `Shirt`, or `Pants` object before the user pays.
+
+## Content rules for icons and thumbnails
+
+Listing art must suit a broad audience, whatever the game's own content rating is, and must show the real game **[Roblox]** ([content guidelines](https://create.roblox.com/docs/production/publishing/experience-icons#content-guidelines)). Never draw, generate, or capture art with:
+
+- Age-restricted content, or heavy bloodshed, realistic or not
+- Violent contact, a firearm pointed at the viewer or at a character, or a firearm crosshair
+- Horrifying characters: disfigurement, exposed organs, bleeding eyes, open wounds
+- Toilets, or graphic bodily functions
+- Gambling or casino games in use, such as a paying slot machine or a spinning roulette wheel
+- Weapons in or near schools, hospitals, theaters, offices, arenas, or playgrounds
+
+A shooter's normal HUD breaks the crosshair rule, so hide the HUD before capturing.
 
 ## Experience icon
 
@@ -27,6 +47,14 @@ Roblox asks for an icon that expresses the theme, tone, and genre, stays unique 
 - No small text, no corner symbols, and nothing that only reads at full size.
 
 Check it by exporting a `150x150` copy and viewing it next to three icons from the same genre. If the subject is not obvious in one glance, simplify.
+
+## Logo and key art
+
+A game needs one mark and one main picture that every icon, thumbnail, event, and social post builds on **[Heuristic]**:
+
+- **Logo:** draw it as a vector, in a full version and a small one that still reads at `150x150`. Keep a one-color version for dark and light backgrounds, and never use a font or element whose licence forbids logos.
+- **Key art:** one scene with the main character, the place, and the promise of the game, painted or rendered at `3840x2160` so crops stay sharp. Leave calm space for the logo, and keep characters, logo, and background on separate layers.
+- **Crops:** plan the square icon, the `16:9` thumbnail, and the event art from the same scene, and compose each again instead of cutting it out blindly.
 
 ## Thumbnails
 
@@ -67,5 +95,6 @@ Before an icon or thumbnail ships:
 
 1. View the experience icon at `150x150` and the thumbnail at phone Home-row size.
 2. Cover the bottom tenth of each thumbnail and confirm nothing essential is lost.
-3. Confirm every pictured item, mechanic, and reward exists in the live build.
-4. Lay the full item icon set out in one grid and look for an icon whose angle, light, or padding differs from the rest.
+3. Check the art against every content rule above.
+4. Confirm every pictured item, mechanic, and reward exists in the live build.
+5. Lay the full item icon set out in one grid and look for an icon whose angle, light, or padding differs from the rest.

@@ -1,14 +1,16 @@
 {
   "name": "ui-2d",
   "version": "2.1.5",
-  "description": "Cross-platform Roblox UX ergonomics, WCAG accessibility, native StyleSheet design tokens, Fusion/React-Lua state patterns, 2D sprite atlases, 9-slice, and high-CTR thumbnails.",
+  "description": "Cross-platform Roblox UX ergonomics, WCAG accessibility, native StyleSheet design tokens, Fusion/React-Lua state patterns, 2D sprite atlases, 9-slice, high-CTR thumbnails, and safe use of Figma, Canva, Adobe, and Stitch.",
   "tags": [
     "ui-2d",
     "ui",
     "ux",
     "accessibility",
     "stylesheets",
-    "art-2d"
+    "art-2d",
+    "figma",
+    "stitch"
   ],
   "skills": [
     "ui-ux-design",
@@ -20,9 +22,9 @@
     "core"
   ],
   "marketplace": {
-    "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, and high-CTR thumbnails.",
+    "description": "Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons, high-CTR thumbnails, and Figma or Stitch designs rebuilt as native Roblox UI.",
     "relevance": {
-      "topic": "Roblox 2D UI systems, accessibility, and HUD icons",
+      "topic": "Roblox 2D UI, accessibility, HUD icons, and Figma designs",
       "signals": {
         "filesRead": [
           "*.luau",
