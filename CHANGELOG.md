@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-25
+
+Reviewed every skill and reference against engine 751, Luau 0.751, and the Creator Docs of 24 December 2026, and corrected the statements that led to broken code or wrong decisions. Added workflows for the new Open Cloud APIs, and taught the Open Cloud gate to recognize them.
+
+### Added
+
+- Added Open Cloud workflows: debug from live errors, sessions, and logs, and test on a server without Studio.
+- Added release, localization, and reporting recipes for Open Cloud, and rules for handling an API key safely.
+- Added pre-roll ads to the round-flow guidance: wait for `Player.Presence`, because `PlayerAdded` fires too early.
+- Added the limit of one text submission per player every 60 seconds to the UI and security references.
+- Added Roblox Wallet, `.rbx` archives, asset drafts, the new physics solver, and Improved Navigation.
+- Added Animation Graphs, the `rbx-ugc-validation` skill, and the 256 px budget for non-color maps on rigid accessories.
+- Added the "Use hitbox" detection mode, which stops headshot and per-limb damage checks from working.
+
+### Changed
+
+- Rewrote the team workflow around Roblox's three file-based workflows, separate games per environment, and `rbx-merge`.
+- Moved place publishing guidance to `PATCH /assets/v1/assets/{placeId}` with the `universe:publish` scope.
+- Marked `InstanceHandle` attributes as generally available, and `MicroGamepad` and distributed counters as pending.
+- Followed two renames: Content Ratings Questionnaire, and the Roblox Kids and Select ad goal.
+- Let read-only `POST` queries, such as play sessions and ad estimates, through the Open Cloud gate without asking.
+- Named the effect of about 60 more documented calls in the Open Cloud gate instead of calling them unknown.
+
+### Fixed
+
+- Let the Claude Code `auditor` call `check_luau` and `explain_finding`, which its tool list left out.
+- Corrected joint offsets: write `Transform` after the Animator, never in `BindToAnimation`, where it is overwritten.
+- Corrected `BatchGetAsync`: only `OrderedDataStore` supports it, and a standard `DataStore` throws.
+- Corrected frustum streaming, which adds instances and memory, and named `Opportunistic` as the early stream-out mode.
+- Corrected text filtering at display time, which throws when the author has left the server.
+- Corrected `RemoteEvent` overload: excess events are delayed, not discarded.
+- Corrected the `@[deprecated {...}]` syntax, and which `EditableMesh` and `EditableImage` calls are parallel-safe.
+- Corrected Script Sync: `.client.luau` becomes a `Script` with the `Client` run context.
+- Corrected ad rules for players under 13, contest rules, early testers, and how often a genre can change.
+- Corrected the Meshy and Tripo face-cap options, and replaced upscaled pixel art with `ResampleMode`.
+- Removed figures that no source supports, and replaced dead or archived links.
+
+### Security
+
+- Denied publishing deposits, billed Roblox services, ownership transfers, and sponsored ads in the Open Cloud gate.
+- Raised a memory store queue `items:discard` call to tier X, because discarded items cannot be restored.
+- Told agents never to use a `.ROBLOSECURITY` cookie, although Roblox's `llms.txt` suggests looking for one.
+
 ## [2.1.4] - 2026-12-24
 
 Made offline mode cover the `sync` command, stopped the asset and UI validators from passing misspelled fields, added guidance for 3D tools and AI generators, and corrected 3D guidance and documentation claims.
@@ -1024,7 +1067,8 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...HEAD
+[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.1...v2.1.2

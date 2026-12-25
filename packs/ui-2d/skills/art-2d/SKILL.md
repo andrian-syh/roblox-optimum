@@ -4,7 +4,7 @@ description: "Produces Roblox 2D art and UI visual language: style choice, shape
 license: MIT
 compatibility: "Figma, Canva, Roblox Studio 9-Slice Editor, Open Cloud Assets API"
 metadata:
-  version: "2.1.4"
+  version: "2.1.5"
   pack: "ui-2d"
 allowed-tools: "Read Grep Glob"
 ---

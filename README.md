@@ -129,7 +129,7 @@ Every pack groups 1 to 3 focused skills under the unified `roblox-optimum:` name
 
 | Pack | Skills and subagents | Covered disciplines | Primary workflows |
 | :--- | :--- | :--- | :--- |
-| `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud Tiers, multi-client playtests |
+| `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud tiers and workflows, multi-client playtests |
 | `engineering` | `eng-luau`, `eng-review`, `eng-debug`, subagent `auditor` | Programming, QA, Tech Architecture | Luau architecture, 4 currency shards (`< 15 KB` each), exploit review scorecard, state debugging |
 | `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Studio, Blender (MCP or `bpy`), and AI generators, 4,000-tri accessories, clothing cages, `check_asset_spec` |
 | `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | Responsive HUDs, WCAG contrast, `StyleSheet` tokens, 9-slice sprites, CTR thumbnails, `check_ui_spec` |

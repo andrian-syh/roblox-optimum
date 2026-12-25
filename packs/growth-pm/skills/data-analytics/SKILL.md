@@ -4,7 +4,7 @@ description: "Diagnoses Roblox acquisition, engagement, retention, and monetizat
 license: MIT
 compatibility: "Roblox AnalyticsService, Creator Hub Analytics, Experiments, Open Cloud Analytics Query API"
 metadata:
-  version: "2.1.4"
+  version: "2.1.5"
   pack: "growth-pm"
 allowed-tools: "Read Grep Glob"
 ---

@@ -6,7 +6,7 @@ Roblox Optimum organizes 14 role-focused skills and 2 read-only subagents across
 
 | Pack | Status | Skills | Subagents | Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| `core` | Active | `studio-ops` | `scout` | Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, multi-client verification |
+| `core` | Active | `studio-ops` | `scout` | Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers and workflows, multi-client verification |
 | `engineering` | Active | `eng-luau`, `eng-review`, `eng-debug` | `auditor` | Luau authoring standards, security and leak review, state-ownership debugging, architecture scoring |
 | `art-3d-ugc` | Active | `ugc-3d`, `art-world` | None | Blender and Studio 3D accessories, layered clothing cages, LOD streaming, lighting, spatial audio |
 | `ui-2d` | Active | `ui-ux-design`, `ui-ux-systems`, `art-2d` | None | Cross-platform HUD ergonomics, WCAG contrast, StyleSheet tokens, 2D icons and thumbnails |

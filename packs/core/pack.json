@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "description": "Studio MCP safety, sync toolchains, Open Cloud tiers, multi-client verification, and read-only scout subagent.",
   "tags": [
     "core",

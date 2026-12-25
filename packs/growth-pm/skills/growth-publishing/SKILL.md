@@ -4,7 +4,7 @@ description: "Manages Roblox store listing metadata, Content Ratings (Maturity &
 license: MIT
 compatibility: "Roblox Creator Hub, Ads Manager, Experience Events, PolicyService"
 metadata:
-  version: "2.1.4"
+  version: "2.1.5"
   pack: "growth-pm"
 allowed-tools: "Read Grep Glob Bash(npx roblox-optimum *)"
 ---

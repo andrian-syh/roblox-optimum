@@ -4,7 +4,7 @@ description: "Roblox and Luau coding standards for writing or refactoring gamepl
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Wally, ProfileStore, Trove, Knit, Fusion"
 metadata:
-  version: "2.1.4"
+  version: "2.1.5"
   pack: "engineering"
 allowed-tools: "Read Grep Glob Edit Write Bash(npx roblox-optimum *) mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__explain_finding mcp__plugin_roblox-optimum_roblox-optimum__get_standards"
 argument-hint: "[ask|bal|go] [task]"
