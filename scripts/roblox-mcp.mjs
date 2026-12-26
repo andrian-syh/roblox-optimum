@@ -69,7 +69,8 @@ export const TOOLS = [
     name: "check_luau",
     title: "Check Luau against the Roblox standards",
     description:
-      "Check Roblox Luau source for deprecated APIs and out-of-order section headers. Use it " +
+      "Check Roblox Luau source for purchase, data loss, remote, and leak bugs, deprecated APIs, and " +
+      "out-of-order section headers. Pass the whole script. Use it " +
       "after writing or editing any Roblox script, before handing the code back. Returns one " +
       "finding per rule that matched, each naming its line and the replacement to use. Takes the " +
       "source as text, so it reaches a script read out of Studio that was never written to disk.",

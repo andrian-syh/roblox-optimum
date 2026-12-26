@@ -667,6 +667,69 @@ export const EXPLANATIONS = {
     instead: "Assign MarketplaceService.ProcessReceipt in one central server module that dispatches by ProductId.",
     read: "monetization-policy.md",
   },
+  "ProcessReceipt grants without the player": {
+    why:
+      "Roblox closes the receipt for good once the handler reports it as granted. A handler that does so when " +
+      "the player already left takes the Robux and gives nothing.",
+    instead: "Return NotProcessedYet when the player is missing. Roblox calls the handler again when they rejoin.",
+    read: "monetization-policy.md",
+  },
+  "ProcessReceipt never refuses": {
+    why:
+      "A handler whose every answer is granted also closes the receipt when the grant or the save failed, and " +
+      "Roblox never offers that purchase again.",
+    instead:
+      "Return the granted decision only after the grant is saved, and NotProcessedYet when the player left, " +
+      "their data is not loaded, or the save failed.",
+    read: "monetization-policy.md",
+  },
+  "ProcessReceipt returns nothing": {
+    why: "Without a decision the receipt stays open, so Roblox calls the handler again and the player can get the item twice.",
+    instead: "End every path with a decision: granted after the grant is saved, NotProcessedYet otherwise.",
+    read: "monetization-policy.md",
+  },
+  "DataStore:SetAsync() on player data": {
+    why:
+      "SetAsync writes without looking at what is stored. When two servers hold the same player for a moment, " +
+      "or the load failed and left a default, the newer progress is overwritten.",
+    instead: "UpdateAsync, which reads and writes in one step, or a session-locking library such as ProfileStore.",
+    read: "patterns/data.md",
+  },
+  "DataStore call without pcall": {
+    why:
+      "Every data store request can fail, and the error stops the rest of the function. A failed load then " +
+      "leaves the player without data, and a failed save loses it without a trace.",
+    instead: "Wrap the call in pcall, retry with backoff, and never save a player whose load failed.",
+    read: "patterns/data.md",
+  },
+  "PlayerRemoving save without BindToClose": {
+    why:
+      "On shutdown the server can stop before the saves started by PlayerRemoving finish, so the last players " +
+      "in it lose their progress.",
+    instead: "Add game:BindToClose() that saves every remaining player in parallel and waits for all of them.",
+    read: "patterns/data.md",
+  },
+  "Unchecked client value": {
+    why:
+      "An exploiter can send any value through a remote. A negative number or NaN turns a price into income, " +
+      "and a chosen key writes to a field you never meant to expose.",
+    instead:
+      "Let the client send only what it wants, such as an item id. Look the price up on the server, and check " +
+      "type, range, and ownership before use.",
+    read: "patterns/network.md",
+  },
+  "RunService connection per player": {
+    why:
+      "The connection has no owner that can disconnect it, so it keeps running for every player who ever " +
+      "joined or respawned, and the server slows down over hours.",
+    instead: "Use one connection that loops over the current players, or keep each one and disconnect it in PlayerRemoving.",
+    read: "patterns/lifecycle.md",
+  },
+  "Player table without cleanup": {
+    why: "A table with the Player as key keeps that instance and its data in memory after the player left.",
+    instead: "Set the entry to nil in PlayerRemoving.",
+    read: "patterns/lifecycle.md",
+  },
   "Section order": {
     why:
       "Every script reads the same way: what it holds, what it can do, then what it does on " +

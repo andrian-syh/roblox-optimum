@@ -7,8 +7,6 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 
 import {
-  BLOCK_WORDS,
-  EXPRESSION_IF_BEFORE,
   CONTEXT_ERRORS,
   DEPRECATED,
   EXITS,
@@ -22,92 +20,14 @@ import {
 } from "../core/catalog.mjs";
 import { VENDOR as VENDOR_DIRS } from "../core/project.mjs";
 import { applySuppressions } from "../core/suppress.mjs";
+import { blockClose, matching, withoutClosures } from "./luau-blocks.mjs";
+import { flowFindings } from "./luau-flow.mjs";
 
 export const MAX_SYNC_FILE_BYTES = 1024 * 1024;
 const ALL_VENDOR = VENDOR_DIRS;
 
 function serviceCall(name) {
   return new RegExp(`(?:Get|Find)Service\\s*\\(\\s*["'\`]${name}["'\`]`);
-}
-
-/**
- * Pairs every block opener with its closing keyword in one pass, skipping the `then` of an
- * if-expression, which has no `end`.
- */
-function blockPairs(code) {
-  const words = new RegExp(BLOCK_WORDS.source, "g");
-  const open = [];
-  const pairs = new Map();
-  let continues = false;
-  let expressionThens = 0;
-  let word;
-
-  while ((word = words.exec(code)) !== null) {
-    const token = word[0];
-    const end = word.index + token.length;
-    if (token === "if") {
-      if (EXPRESSION_IF_BEFORE.test(code.slice(Math.max(0, word.index - 16), word.index))) expressionThens++;
-    } else if (token === "elseif") {
-      continues = true;
-    } else if (token === "then" && continues) {
-      continues = false;
-    } else if (token === "then" && expressionThens > 0) {
-      expressionThens--;
-    } else if (token === "end" || token === "until") {
-      const opener = open.pop();
-      if (opener !== undefined) pairs.set(opener, { at: word.index, end, token });
-    } else {
-      open.push(end);
-    }
-  }
-
-  return pairs;
-}
-
-let pairsCache = { code: null, pairs: new Map(), openers: [] };
-
-/**
- * Returns the keyword that closes the block opened by the last keyword before `from`, or null
- * when that block never closes.
- */
-function blockClose(code, from) {
-  if (pairsCache.code !== code) {
-    const pairs = blockPairs(code);
-    pairsCache = { code, pairs, openers: [...pairs.keys()].sort((a, b) => a - b) };
-  }
-  const { openers, pairs } = pairsCache;
-  let low = 0;
-  let high = openers.length - 1;
-  let opener = -1;
-  while (low <= high) {
-    const mid = (low + high) >> 1;
-    if (openers[mid] <= from) {
-      opener = openers[mid];
-      low = mid + 1;
-    } else {
-      high = mid - 1;
-    }
-  }
-  if (opener < 0 || new RegExp(BLOCK_WORDS.source).test(code.slice(opener, from))) return null;
-  return pairs.get(opener);
-}
-
-function withoutClosures(body) {
-  const opener = /\bfunction\b/g;
-  let out = "";
-  let last = 0;
-  let found;
-
-  while ((found = opener.exec(body)) !== null) {
-    const close = blockClose(body, found.index + found[0].length);
-    if (close === null) return out + body.slice(last, found.index);
-
-    out += `${body.slice(last, found.index)} `;
-    last = close.end;
-    opener.lastIndex = close.end;
-  }
-
-  return out + body.slice(last);
 }
 
 function mayYieldOrLeave(body) {
@@ -161,8 +81,9 @@ function yieldingUpdates(code) {
   while ((match = calls.exec(code)) !== null) {
     for (; counted < match.index; counted++) if (code[counted] === "\n") line++;
 
+    const callEnd = matching(code, code.indexOf("(", match.index));
     const close = blockClose(code, match.index + match[0].length);
-    if (close === null || close.token !== "end") continue;
+    if (close === null || close.token !== "end" || (callEnd !== -1 && close.at > callEnd)) continue;
 
     const body = withoutClosures(code.slice(match.index + match[0].length, close.at));
     if (YIELDS.test(body)) {
@@ -335,7 +256,7 @@ function sectionHeaderName(line) {
   return SECTIONS.includes(text) ? text : null;
 }
 
-function findingsIn(rawSource, path, runContext, { hazardsOnly = false } = {}) {
+function findingsIn(rawSource, path, runContext, { hazardsOnly = false, wholeFile = true } = {}) {
   const source = String(rawSource ?? "").replace(/\r\n/g, "\n");
   const problems = [];
   const code = stripNonCode(source);
@@ -409,6 +330,7 @@ function findingsIn(rawSource, path, runContext, { hazardsOnly = false } = {}) {
   problems.push(...deprecated.map((d) => d.text));
   problems.push(...yieldingUpdates(code));
   problems.push(...frozenLoops(lines));
+  if (wholeFile) problems.push(...flowFindings(code));
 
   return problems;
 }
@@ -432,10 +354,11 @@ export function inspectDetailed(source, path = "", runContext = "", options = {}
 }
 
 /**
- * Runs hazard and deprecation checks without section-layout requirements for Studio probes.
+ * Runs hazard and deprecation checks for Studio probes and fragments, without the rules that
+ * need a whole file.
  */
 export function inspectHazardsOnly(source, path = "", runContext = "") {
-  return inspectDetailed(source, path, runContext, { hazardsOnly: true }).problems;
+  return inspectDetailed(source, path, runContext, { hazardsOnly: true, wholeFile: false }).problems;
 }
 
 /**

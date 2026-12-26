@@ -29,7 +29,7 @@
       "tool": "check_luau",
       "arguments": {
         "path": "src/server/Receipt.server.luau",
-        "source": "-- // VARIABLES // --\nlocal MarketplaceService = game:GetService(\"MarketplaceService\")\n\n-- // FUNCTIONS // --\nlocal function processReceipt(info)\n\treturn Enum.ProductPurchaseDecision.PurchaseGranted\nend\n\n-- // INITIALIZATION // --\nMarketplaceService.ProcessReceipt = processReceipt\n"
+        "source": "-- // VARIABLES // --\nlocal MarketplaceService = game:GetService(\"MarketplaceService\")\n\n-- // FUNCTIONS // --\nlocal function processReceipt(info)\n\tif not grantAndSave(info) then\n\t\treturn Enum.ProductPurchaseDecision.NotProcessedYet\n\tend\n\treturn Enum.ProductPurchaseDecision.PurchaseGranted\nend\n\n-- // INITIALIZATION // --\nMarketplaceService.ProcessReceipt = processReceipt\n"
       },
       "expect": {
         "isError": false,
