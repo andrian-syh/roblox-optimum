@@ -3,7 +3,7 @@
  * used across CLI commands, validators, MCP server, and adapters.
  */
 
-import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,12 +62,30 @@ export function guardStdoutPipe() {
 }
 
 /**
- * Reads optional `.roblox-optimum.json` project settings, returning `{}` when absent or invalid.
+ * Lists a directory and its parents up to the Git root, nearest first, or the directory alone
+ * outside a repository, because an agent can start in a subfolder of the project.
+ */
+export function projectDirs(dir) {
+  const dirs = [];
+  let at = resolve(dir);
+  while (true) {
+    dirs.push(at);
+    if (existsSync(join(at, ".git"))) return dirs;
+    const parent = dirname(at);
+    if (parent === at) return dirs.slice(0, 1);
+    at = parent;
+  }
+}
+
+/**
+ * Reads the nearest `.roblox-optimum.json` project settings, returning `{}` when absent or invalid.
  */
 export function readProjectConfig(root) {
   if (typeof root !== "string" || root.trim() === "") return {};
+  const file = projectDirs(root).map((dir) => join(dir, ".roblox-optimum.json")).find((path) => existsSync(path));
+  if (!file) return {};
   try {
-    const parsed = readJson(join(root, ".roblox-optimum.json"));
+    const parsed = readJson(file);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
@@ -142,15 +160,19 @@ function holdsLuau(dir, depth) {
   );
 }
 
-/**
- * Determines whether a directory is a Roblox project using toolchain markers or .luau files.
- */
-export function isRobloxProject(dir) {
-  let names;
+function hasProjectMarker(dir) {
   try {
-    names = readdirSync(dir);
+    return readdirSync(dir).some((name) => PROJECT_MARKER.test(name));
   } catch {
     return false;
   }
-  return names.some((n) => PROJECT_MARKER.test(n)) || holdsLuau(dir, 2);
+}
+
+/**
+ * Determines whether a directory belongs to a Roblox project, using toolchain markers in it or
+ * its parents up to the Git root, or .luau files inside it.
+ */
+export function isRobloxProject(dir) {
+  if (!isDirectory(dir)) return false;
+  return projectDirs(dir).some(hasProjectMarker) || holdsLuau(dir, 2);
 }

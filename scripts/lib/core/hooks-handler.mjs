@@ -5,7 +5,7 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 
 import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
 import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
@@ -279,35 +279,35 @@ export function checkUnstoppedTouched(payload, sessionsDir = pluginDataDir("sess
   return reports;
 }
 
-function resolveLintMode(root) {
+function resolveLintMode(...dirs) {
   const envVal = process.env.CLAUDE_PLUGIN_OPTION_LINTMODE || process.env.ROBLOX_OPTIMUM_LINT_MODE;
-  const raw = String(envVal ?? readProjectConfig(root)?.lintMode ?? "standard").trim().toLowerCase();
+  const configured = dirs.map((dir) => readProjectConfig(dir).lintMode).find((mode) => mode !== undefined);
+  const raw = String(envVal ?? configured ?? "standard").trim().toLowerCase();
   if (raw === "off" || raw === "hazards-only") return raw;
   return "standard";
 }
 
 /**
- * Evaluates disk targets and Studio MCP script edits from a hook payload.
+ * Evaluates disk targets and Studio MCP script edits from a hook payload. The project a file
+ * lies in decides its lint mode, ahead of the workspace the agent started in.
  */
 export function evaluateWritePayload(payload) {
   const root = payloadRoot(payload);
-  const lintMode = resolveLintMode(root);
-  if (lintMode === "off") {
-    return { checkedPaths: [], reports: [] };
-  }
-
-  const hazardsOnly = lintMode === "hazards-only";
-  const diskResults = targetsFromPayload(payload).map((target) => checkFile(target, { hazardsOnly }));
+  const diskResults = targetsFromPayload(payload)
+    .map((target) => ({ target, mode: resolveLintMode(dirname(target), root) }))
+    .filter(({ mode }) => mode !== "off")
+    .map(({ target, mode }) => checkFile(target, { hazardsOnly: mode === "hazards-only" }));
   const checkedPaths = diskResults
     .filter((r) => r.status === "clean" || r.status === "problems")
     .map((r) => r.path);
   const reports = diskResults.filter((r) => r.status === "problems");
 
-  const studio = studioSourceFromPayload(payload);
+  const lintMode = resolveLintMode(root);
+  const studio = lintMode === "off" ? null : studioSourceFromPayload(payload);
   const studioServer = String(payload?.toolCall?.args?.ServerName ?? payload?.tool_name ?? "");
   if (studio && (isRobloxProject(root) || studio.kind === "execute_luau" || /roblox|studio/i.test(studioServer))) {
     const problems =
-      hazardsOnly || studio.kind === "execute_luau" || studio.fragment
+      lintMode === "hazards-only" || studio.kind === "execute_luau" || studio.fragment
         ? inspectHazardsOnly(studio.source, studio.path, studio.runContext)
         : inspect(studio.source, studio.path, studio.runContext);
     if (problems.length > 0) {
