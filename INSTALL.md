@@ -148,7 +148,7 @@ Codex runs plugin hooks only after you trust them. Review them in `/hooks` in th
 codex plugin list
 ```
 
-Expected output lists `roblox-optimum@roblox-optimum` as `installed, enabled` at the current release. In a new CLI session, `/hooks` shows four trusted hooks from the plugin, and `/mcp` shows the `roblox-optimum` server with six tools.
+Expected output lists `roblox-optimum@roblox-optimum` as `installed, enabled` at the current release. In a new CLI session, `/hooks` shows five trusted hooks from the plugin, and `/mcp` shows the `roblox-optimum` server with six tools.
 
 ### Update
 
@@ -181,6 +181,7 @@ omit_skill_descriptions = false
 | Hook | Runs on | Result |
 | :--- | :--- | :--- |
 | Luau check | `apply_patch`, and the Studio tools `multi_edit` and `execute_luau` | Reports findings with line numbers and stays silent on clean code |
+| End of a turn | A file changed in this session that still has a serious finding | Asks the agent once to fix it or to tell you |
 | Open Cloud gate | `open_cloud_invoke` | Passes a read, warns on a reversible write (Tier W), and denies an irreversible (Tier X) or break-glass call |
 | Session start | A new, resumed, cleared, forked, or compacted chat | Names the skills in a Roblox project, refreshes the API cache, and restores the core rules after a compaction |
 
@@ -376,7 +377,8 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
 1. At startup, Claude Code, Antigravity, and Codex index the 14 `<domain>-<variant>` skills (Codex by name only). In a Roblox project, every host also gets a short guide that names the skill for each kind of request, about 150 tokens. It comes back after a compaction, or every 50 model calls in Antigravity, which reports none. Other projects get no text. The start also triggers a background check of the API cache.
 2. Full `SKILL.md` guides and `references/` load on demand when you ask for a role workflow or invoke a skill directly (`/roblox-optimum:eng-luau`, `/ugc-3d`, or `$roblox-optimum:eng-luau` in Codex).
 3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs the Luau checker, staying silent (`0` tokens) on clean edits and reporting findings with line numbers when violations appear.
-4. For hosts using only core skills upfront, `roblox-mcp` serves inactive packs on demand via SEP-2640 (`skills/list` and `skills/get`).
+4. When the agent is about to finish while a file it changed still has a serious finding (a purchase, saved data, a client value, a leak, or a frozen loop), Claude Code, Codex, and Antigravity send it back once per file to fix the problem or tell you about it. Minor findings hold the turn only in Antigravity, which delivers them there.
+5. For hosts using only core skills upfront, `roblox-mcp` serves inactive packs on demand via SEP-2640 (`skills/list` and `skills/get`).
 
 ## Troubleshooting
 

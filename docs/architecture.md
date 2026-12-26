@@ -36,6 +36,10 @@ The repository isolates five manifest ecosystems so native package managers do n
 
 `scripts/lib/core/catalog.mjs` holds the rules that match one line. Bugs that need the shape of a whole file, such as a purchase handler that never refuses, live in `scripts/lib/validators/luau-flow.mjs` on top of the block structure from `luau-blocks.mjs`. A flow rule stays silent when a helper, another file, or an unusual form could make the code right, so it misses some bugs on purpose. The rules skip Studio fragments, and each one has a test with a bug beside correct code that looks like it.
 
+## End of a turn
+
+A rule marked `serious` in the catalog costs players money, progress, or a working server. After a write, `rememberSerious()` notes the files that hold such a finding, and the `Stop` hook of Claude Code and Codex checks them again through `takeOpenSerious()`. It sends the agent back once per file, and never when a stop hook already extended the turn. A file that was clean in between starts over. Without a serious finding nothing is stored. Antigravity has its own queue, which delivers every open finding at the end. OpenCode has only an experimental hook that can extend a turn, so the plugin leaves it alone. Scripts edited in Studio are left out, because no file can be read again.
+
 ## Skill guide
 
 Agents skip a skill on a short request that never names Roblox. `SKILL_GUIDE` in `scripts/lib/core/hooks-handler.mjs` lists the skill for each kind of request, and each adapter delivers it before the first model call, in Roblox projects only: `SessionStart` in Claude Code, Codex, and Antigravity, and the `context` hook in OpenCode. The hook runs in the foreground, because a background hook answers too late. A test holds the guide under 800 bytes and checks that it names every skill.

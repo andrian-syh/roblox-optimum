@@ -79,7 +79,7 @@ ShopCleanup:Add(BuyItemRemote.OnServerEvent:Connect(handleBuyRequest))
 </tr>
 </table>
 
-In a Roblox project, each session starts with a guide of about 150 tokens that names the skill for each kind of request. Clean edits add nothing (`0` tokens on pass). Violations return findings with line numbers and replacements after local disk edits and Studio MCP (`multi_edit` / `execute_luau`) calls.
+In a Roblox project, each session starts with a guide of about 150 tokens that names the skill for each kind of request. Clean edits add nothing (`0` tokens on pass). An agent that wants to finish with a serious problem in a file it changed is sent back once. Violations return findings with line numbers and replacements after local disk edits and Studio MCP (`multi_edit` / `execute_luau`) calls.
 
 ## Install
 

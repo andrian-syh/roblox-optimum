@@ -11,6 +11,7 @@ Agents now open the fitting skill on short requests, the checker finds bugs that
 ### Added
 
 - Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
+- Added a reminder before Claude Code or Codex finishes with a serious problem in a file it changed, once per file.
 - Added checks for purchases: receipts granted without the player, never refused, or left without a decision.
 - Added checks for saved data: `SetAsync` over player data, calls without `pcall`, and saves lost on shutdown.
 - Added checks for client values used as sent, and for connections and tables that outlive their player.
@@ -30,6 +31,7 @@ Agents now open the fitting skill on short requests, the checker finds bugs that
 
 ### Fixed
 
+- Fixed the skills in Claude Code asking for permission before they opened, which blocked them in unattended runs.
 - Fixed a false alarm that took a later function for the callback of an `UpdateAsync` call.
 - Fixed the Codex hooks on Windows, where the Luau check and the Open Cloud gate never ran.
 - Fixed the MCP server of the Codex plugin, which failed to start because `npx` ran inside the plugin folder.
