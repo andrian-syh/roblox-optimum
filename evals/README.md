@@ -1,6 +1,6 @@
 # Plugin evaluations
 
-Roblox Optimum runs two evaluation layers: deterministic offline checks via `npm run eval:fast`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
+Roblox Optimum runs three evaluation layers: deterministic offline checks via `npm run eval:fast`, the real Codex CLI with a scripted model via `npm run eval:codex`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
 
 `package.json` excludes `evals/`, `skills/*/evals`, and `packs/*/skills/*/evals` from the published npm package.
 
@@ -20,6 +20,16 @@ npm run eval:fast
 - Positive and negative validator fixtures for `luau`, `open-cloud`, `ugc-assets`, and `ui-a11y`.
 - Trigger query schema, positive/negative counts, and uniqueness across all 14 `trigger-queries.json` files.
 - Case and grader frontmatter validity for all two-arm cases under `evals/cases/`.
+
+## Codex end-to-end suite (`npm run eval:codex`)
+
+Run it after a change to the Codex adapter, the hooks, or the MCP server, and when a new Codex version comes out:
+
+```bash
+npm run eval:codex
+```
+
+`evals/codex-e2e.mjs` installs the checkout into a temporary Codex home, so your own `~/.codex` stays untouched. It needs `codex` on the `PATH` and no account: a local server plays the model and sends scripted tool calls, and `evals/fake-studio.mjs` stands in for Roblox Studio and logs which calls get through. The suite covers the Luau check, the Open Cloud gate, the MCP server, project settings from a subfolder, the `scout` role, compaction, and a crashed gate. It proves what Codex does with the plugin, not how well a model follows the skills.
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
 
