@@ -43,7 +43,7 @@ Contributions must preserve every repository safety boundary:
 - Keep `scripts/lib/core/`, `scripts/lib/validators/`, `scripts/lib/mcp/`, and `scripts/lib/prose/` decoupled from `scripts/lib/adapters/`, including dynamic `import()` (enforced by `scripts/audit.mjs`). Add a new audit check to the module under `scripts/audit/` that owns its concern.
 - Keep lint hooks fail-open on malformed input and `EPIPE`, keep the Open Cloud gate fail-closed on malformed input, internal errors, crashes, and timeouts (ask or deny in the script, `onFailure: "block"` in the hook manifest), isolate session state per conversation ID, and add zero tokens when edited code is clean.
 - Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
-- Evaluations under `evals/` run without billed API calls: `npm run eval:fast` offline, and `npm run eval:codex` against the real Codex CLI with a scripted model. Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show. Live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
+- Evaluations under `evals/` run without billed API calls: `npm run eval:fast` offline, and `npm run eval:codex` against the real Codex CLI with a scripted model. `evals/short-requests/run.mjs` measures skill use with a real model on your own subscription. Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show. Live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
 
 ## Code standards
 

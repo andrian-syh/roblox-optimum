@@ -1,0 +1,12 @@
+[
+  { "request": "coins reset when players rejoin, fix it", "skills": ["eng-debug", "eng-luau"] },
+  { "request": "add a daily reward", "skills": ["eng-luau", "design-systems", "economy-monetization"] },
+  { "request": "review the shop script", "skills": ["eng-review"] },
+  { "request": "make the shop screen work on phones", "skills": ["ui-ux-design", "ui-ux-systems"] },
+  { "request": "add a sprint button", "skills": ["eng-luau", "ui-ux-systems"] },
+  { "request": "what should the VIP pass cost?", "skills": ["economy-monetization"] },
+  { "request": "write our store page description", "skills": ["growth-publishing"] },
+  { "request": "the game gets laggy after an hour", "skills": ["eng-debug"] },
+  { "request": "add a pet that follows the player", "skills": ["eng-luau", "ugc-3d"] },
+  { "request": "are we ready to release?", "skills": ["pm-production", "growth-publishing", "eng-review"] }
+]

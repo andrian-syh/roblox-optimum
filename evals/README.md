@@ -1,6 +1,6 @@
 # Plugin evaluations
 
-Roblox Optimum runs three evaluation layers: deterministic offline checks via `npm run eval:fast`, the real Codex CLI with a scripted model via `npm run eval:codex`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
+Roblox Optimum runs four evaluation layers: deterministic offline checks via `npm run eval:fast`, the real Codex CLI with a scripted model via `npm run eval:codex`, short requests with a real model via `evals/short-requests/run.mjs`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
 
 `package.json` excludes `evals/`, `skills/*/evals`, and `packs/*/skills/*/evals` from the published npm package.
 
@@ -29,7 +29,25 @@ Run it after a change to the Codex adapter, the hooks, or the MCP server, and wh
 npm run eval:codex
 ```
 
-`evals/codex-e2e.mjs` installs the checkout into a temporary Codex home, so your own `~/.codex` stays untouched. It needs `codex` on the `PATH` and no account: a local server plays the model and sends scripted tool calls, and `evals/fake-studio.mjs` stands in for Roblox Studio and logs which calls get through. The suite covers the Luau check, the Open Cloud gate, the MCP server, project settings from a subfolder, the `scout` role, compaction, and a crashed gate. It proves what Codex does with the plugin, not how well a model follows the skills.
+`evals/codex-e2e.mjs` installs the checkout into a temporary Codex home, so your own `~/.codex` stays untouched. It needs `codex` on the `PATH` and no account: a local server plays the model and sends scripted tool calls, and `evals/fake-studio.mjs` stands in for Roblox Studio and logs which calls get through. The suite covers the skill guide, the Luau check, the Open Cloud gate, the MCP server, project settings from a subfolder, the `scout` role, compaction, and a crashed gate. It proves what Codex does with the plugin, not how well a model follows the skills.
+
+## Short requests (`evals/short-requests/run.mjs`)
+
+Run it before a release, and after a change to the skill guide, a skill name, or a description. It uses the quota of your own subscription:
+
+```bash
+node evals/short-requests/run.mjs --agent claude --model sonnet
+node evals/short-requests/run.mjs --agent antigravity --model gemini-4-neon-low
+```
+
+Ten requests such as "add a sprint button" run in fresh copies of the small game in `evals/short-requests/game/`. A run stops at the first skill, the first edit, or the answer, and counts when the skill fits the request. The game holds bugs on purpose. `--plugin <folder>` compares another version in Claude Code. Antigravity uses its installed copy of the plugin, and `--overlay <folder>` adds files to the game, such as a workspace copy under `.agents/plugins/roblox-optimum`. A run that needs a permission it does not have ends as `denied` and does not count.
+
+Measured on 2026-12-27, one run per request:
+
+| Agent and model | Without the guide | With the guide |
+| :--- | :--- | :--- |
+| Claude Code 2.1.346, Sonnet 5.5 | 2 of 10 | 10 of 10 |
+| Antigravity 1.6.4, Gemini Neon (Low) | 3 of 10, 7 ended as denied | 10 of 10 |
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
 
