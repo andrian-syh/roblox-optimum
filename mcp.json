@@ -3,12 +3,9 @@
   "mcpServers": {
     "roblox-optimum": {
       "type": "stdio",
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "-p",
-        "roblox-optimum",
-        "roblox-mcp"
+        "${PLUGIN_ROOT}/scripts/roblox-mcp.mjs"
       ]
     }
   }

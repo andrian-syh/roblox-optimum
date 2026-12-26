@@ -62,6 +62,9 @@ export function auditHooks() {
         problems.push(`hooks/codex-hooks.json is missing ${reqEvent} handlers`);
       }
     }
+    if ((events.PreToolUse ?? []).some((group) => (group.hooks ?? []).some((hook) => hook.onFailure !== "block"))) {
+      problems.push("hooks/codex-hooks.json PreToolUse handlers must set onFailure to 'block', or a crashed gate lets the call through");
+    }
     for (const [eventName, groups] of Object.entries(events)) {
       for (const group of groups) {
         for (const hook of group.hooks ?? []) {
@@ -74,10 +77,10 @@ export function auditHooks() {
           if (typeof hook.command !== "string" || !hook.command.includes("${PLUGIN_ROOT}") || !hook.command.includes("--hook codex")) {
             problems.push(`hooks/codex-hooks.json (${eventName}) command must use \${PLUGIN_ROOT} and --hook codex`);
           }
-          if (typeof hook.commandWindows !== "string" || !hook.commandWindows.includes("%PLUGIN_ROOT%") || !hook.commandWindows.includes("--hook codex")) {
-            problems.push(`hooks/codex-hooks.json (${eventName}) commandWindows must use %PLUGIN_ROOT% and --hook codex`);
+          if ("commandWindows" in hook) {
+            problems.push(`hooks/codex-hooks.json (${eventName}) must not set commandWindows; Codex fills \${PLUGIN_ROOT} on Windows too`);
           }
-          if (/--prompt|--pre-write/.test(`${hook.command} ${hook.commandWindows}`)) {
+          if (/--prompt|--pre-write/.test(hook.command)) {
             problems.push(`hooks/codex-hooks.json (${eventName}) must not invoke retired flags`);
           }
         }

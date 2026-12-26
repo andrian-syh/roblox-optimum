@@ -13,7 +13,7 @@ import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT, ranAsScript } from "./lib/core/project.mjs";
 
 /** Directories every file of which a full build generates, so a file the build no longer makes is stale. */
-const OWNED_DIRS = ["agents", "dist"];
+const OWNED_DIRS = ["agents", "dist", join(".codex", "agents")];
 
 function listFiles(dir, found = []) {
   if (!existsSync(dir)) return found;

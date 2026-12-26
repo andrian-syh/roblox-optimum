@@ -34,8 +34,8 @@ function compileArtifacts(catalog) {
     mcpServers: {
       "roblox-optimum": {
         type: "stdio",
-        command: "npx",
-        args: ["-y", "-p", "roblox-optimum", "roblox-mcp"],
+        command: "node",
+        args: ["${PLUGIN_ROOT}/scripts/roblox-mcp.mjs"],
       },
     },
   };

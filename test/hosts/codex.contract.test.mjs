@@ -4,7 +4,8 @@
  */
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,8 +13,8 @@ import { test } from "node:test";
 import codexAdapter from "../../scripts/lib/adapters/codex.mjs";
 import { runHook } from "../../scripts/lib/core/hooks-handler.mjs";
 import { loadPacks } from "../../scripts/lib/core/pack-loader.mjs";
-import { PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
-import { TOOLS } from "../../scripts/roblox-mcp.mjs";
+import { CLI_SCRIPT, PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
+import { answer, runTool, TOOLS } from "../../scripts/roblox-mcp.mjs";
 
 function readRepoJson(relPath) {
   return JSON.parse(readFileSync(join(PACKAGE_ROOT, relPath), "utf8"));
@@ -48,29 +49,27 @@ test("Codex manifests, marketplace, hooks, dist bundle, and skill budgets match 
         assert.equal(h.type, "command");
         assert.equal("args" in h, false);
         assert.ok(h.command.includes("${PLUGIN_ROOT}") && h.command.includes("--hook codex"));
-        assert.ok(h.commandWindows.includes("%PLUGIN_ROOT%") && h.commandWindows.includes("--hook codex"));
+        assert.equal("commandWindows" in h, false);
       }
     }
   }
+
+  assert.ok(hooks.SessionStart[0].matcher.split("|").includes("fork"));
+  assert.ok(hooks.PreToolUse.every((group) => group.hooks.every((hook) => hook.onFailure === "block")));
 
   const catalog = loadPacks(PACKAGE_ROOT);
   const compiled = new Map(
     codexAdapter.compile(catalog, PACKAGE_ROOT).map((a) => [a.path.replace(/\\/g, "/"), a.content]),
   );
-  const compat = JSON.parse(compiled.get("dist/codex/.codex-plugin/plugin.json"));
-  assert.equal(compat.skills, "./skills/");
-  assert.equal(compat.hooks, "./hooks/codex-hooks.json");
-  assert.equal(compat.mcpServers, "./.mcp.json");
-  const compatMcp = JSON.parse(compiled.get("dist/codex/.mcp.json"));
-  assert.equal(compatMcp.mcpServers["roblox-optimum"].cwd, ".");
-  assert.deepEqual(compatMcp.mcpServers["roblox-optimum"].args, ["scripts/roblox-mcp.mjs"]);
-
   for (const [agentName, effort] of [["scout", "low"], ["auditor", "high"]]) {
-    const toml = compiled.get(`dist/codex/agents/${agentName}.toml`);
-    assert.ok(toml, `missing dist/codex/agents/${agentName}.toml`);
+    const toml = compiled.get(`.codex/agents/${agentName}.toml`);
+    assert.ok(toml, `missing .codex/agents/${agentName}.toml`);
     assert.ok(toml.includes(`name = "${agentName}"`));
     assert.ok(toml.includes(`model_reasoning_effort = "${effort}"`));
-    assert.ok(toml.includes("[features]\nshell_tool = false\nrequest_permissions_tool = false"));
+    assert.equal(toml.includes("shell_tool"), false, "a role without the shell cannot read files");
+    assert.ok(toml.includes("[features]\nrequest_permissions_tool = false"));
+    assert.ok(toml.includes("Never call `apply_patch`"));
+    assert.equal(toml.includes("You have no write tools"), false);
     assert.equal(toml.includes("CLAUDE_PLUGIN_ROOT"), false);
   }
 
@@ -81,6 +80,40 @@ test("Codex manifests, marketplace, hooks, dist bundle, and skill budgets match 
     catalogChars += nsName.length + skill.description.length;
   }
   assert.ok(catalogChars < 8000, `Codex skill catalog (${catalogChars}) must stay under 8000 chars`);
+});
+
+test("Codex starts the plugin hooks and the MCP server from the plugin folder", () => {
+  const fill = (text) => text.replaceAll("${PLUGIN_ROOT}", PACKAGE_ROOT);
+  const shells = process.platform === "win32" ? ["powershell.exe", "cmd.exe"] : ["/bin/sh"];
+  const hooks = readRepoJson(join("hooks", "codex-hooks.json")).hooks;
+  const irreversible = JSON.stringify({
+    hook_event_name: "PreToolUse",
+    tool_name: "mcp__roblox-studio__open_cloud_invoke",
+    cwd: tmpdir(),
+    tool_input: { method: "POST", endpoint: "/cloud/v2/universes/1:restartServers" },
+  });
+  const hook = hooks.PreToolUse[0].hooks[0];
+  const command = fill((process.platform === "win32" && hook.commandWindows) || hook.command);
+  for (const shell of shells) {
+    const run = spawnSync(command, { shell, cwd: tmpdir(), input: irreversible, encoding: "utf8" });
+    assert.equal(run.status, 0, `${shell}: ${run.stderr}`);
+    assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, "deny", shell);
+  }
+
+  const server = readRepoJson("mcp.json").mcpServers["roblox-optimum"];
+  const start = spawnSync(server.command, server.args.map(fill), {
+    cwd: PACKAGE_ROOT,
+    input: `${JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
+    })}\n`,
+    encoding: "utf8",
+    timeout: 20_000,
+  });
+  assert.equal(start.error, undefined);
+  assert.equal(JSON.parse(start.stdout.split("\n")[0]).result.serverInfo.name, "roblox-optimum");
 });
 
 test("Codex hooks handle SessionStart, compact, apply_patch, Studio MCP, and config switches", async () => {
@@ -118,6 +151,7 @@ test("Codex hooks handle SessionStart, compact, apply_patch, Studio MCP, and con
     const compactJson = JSON.parse(compactRbx.stdout);
     assert.equal(compactJson.hookSpecificOutput.hookEventName, "SessionStart");
     assert.ok(compactJson.hookSpecificOutput.additionalContext.includes("check_luau"));
+    assert.ok(compactJson.hookSpecificOutput.additionalContext.includes(`node "${CLI_SCRIPT}" --check`), "npx needs a network the sandbox blocks");
 
     const patchCmd = await runHook({
       mode: "post-tool-use",
@@ -289,12 +323,77 @@ test("Codex Open Cloud PreToolUse enforces strict policy and never emits ask", a
     assert.equal(denyJson.hookSpecificOutput.permissionDecision, "deny");
     assert.ok(denyJson.hookSpecificOutput.permissionDecisionReason.length > 0);
 
+    for (const tool_input of [null, {}, "junk", { method: "POST", path: "/cloud/v2/universes/1:restartServers" }]) {
+      const unreadable = await runHook({
+        mode: "open-cloud",
+        adapter: codexAdapter,
+        stdinText: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__roblox-studio__open_cloud_invoke", cwd: dir, tool_input }),
+      });
+      assert.equal(JSON.parse(unreadable.stdout).hookSpecificOutput.permissionDecision, "deny", JSON.stringify(tool_input));
+    }
+
     const errReply = codexAdapter.handleHook("open-cloud-error", {}, { reason: "internal failure" });
     const errJson = JSON.parse(errReply.stdout);
     assert.equal(errJson.hookSpecificOutput.permissionDecision, "deny");
     assert.equal(errJson.hookSpecificOutput.permissionDecisionReason, "internal failure");
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Codex started in a subfolder uses the settings of the project it belongs to", async () => {
+  const workspace = mkdtempSync(join(tmpdir(), "ro-codex-sub-"));
+  const project = join(workspace, "game");
+  const deep = join(project, "src", "deep");
+  const patch = (cwd, file) =>
+    runHook({
+      mode: "post-tool-use",
+      adapter: codexAdapter,
+      stdinText: JSON.stringify({
+        hook_event_name: "PostToolUse",
+        tool_name: "apply_patch",
+        cwd,
+        tool_input: { command: `*** Begin Patch\n*** Add File: ${file}\n+wait(1)\n*** End Patch` },
+      }),
+    });
+  const devWrite = { method: "PATCH", endpoint: "/cloud/v2/universes/77/configs" };
+  const openCloud = (cwd) =>
+    runHook({
+      mode: "open-cloud",
+      adapter: codexAdapter,
+      stdinText: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__Roblox_Studio__open_cloud_invoke", cwd, tool_input: devWrite }),
+    });
+  const compact = (cwd) =>
+    runHook({ mode: "compact", adapter: codexAdapter, stdinText: JSON.stringify({ hook_event_name: "SessionStart", source: "compact", cwd }) });
+
+  try {
+    mkdirSync(deep, { recursive: true });
+    writeFileSync(join(project, "default.project.json"), "{}");
+    writeFileSync(join(project, ".roblox-optimum.json"), JSON.stringify({ lintMode: "off", openCloud: { devUniverses: ["77"] } }));
+
+    assert.ok((await openCloud(deep)).stdout.includes("treated as production"), "outside a repository a parent folder has no say");
+    assert.equal((await compact(deep)).stdout, "");
+
+    mkdirSync(join(project, ".git"));
+    writeFileSync(join(deep, "Shop.server.luau"), "wait(1)\n");
+    assert.ok((await openCloud(deep)).stdout.includes("on dev universe 77"));
+    assert.ok((await compact(deep)).stdout.includes("check_luau"));
+    assert.equal((await patch(deep, "Shop.server.luau")).stdout, "");
+    assert.equal((await patch(workspace, "game/src/deep/Shop.server.luau")).stdout, "", "the project of the file decides, not the workspace");
+
+    assert.ok(runTool("classify_open_cloud_call", devWrite).content[0].text.includes("treated as production"));
+    assert.ok(runTool("classify_open_cloud_call", { ...devWrite, project_dir: deep }).content[0].text.includes("on dev universe 77"));
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test("the server instructions fit what Codex shows the model", () => {
+  const { instructions } = answer({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }).result;
+  assert.ok(Buffer.byteLength(instructions) <= 1000, "Codex cuts the instructions of a plugin server at 1,000 bytes");
+  const preview = instructions.slice(0, 240);
+  for (const name of ["eng-luau", "studio-ops", "get_standards", "check_luau", "classify_open_cloud_call"]) {
+    assert.ok(preview.includes(name), `${name} must be in the part shown in the tool list`);
   }
 });
 

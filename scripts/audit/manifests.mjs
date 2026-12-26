@@ -265,9 +265,10 @@ export function auditPackageAndManifests() {
 
   const portableMcp = readJson("mcp.json");
   if (portableMcp) {
-    const args = portableMcp.mcpServers?.["roblox-optimum"]?.args ?? [];
-    if (args.some((a) => String(a).includes("@latest"))) {
-      problems.push("mcp.json must not pin roblox-optimum@latest");
+    const { command, args = [] } = portableMcp.mcpServers?.["roblox-optimum"] ?? {};
+    const served = String(args[0] ?? "");
+    if (command !== "node" || !served.startsWith("${PLUGIN_ROOT}/") || !existsSync(join(ROOT, served.replace("${PLUGIN_ROOT}/", "")))) {
+      problems.push("mcp.json must run an existing script under ${PLUGIN_ROOT} with node; npx fails from the plugin folder");
     }
   }
 

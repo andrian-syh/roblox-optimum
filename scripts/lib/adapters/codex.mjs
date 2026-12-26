@@ -1,19 +1,41 @@
 /**
  * OpenAI Codex adapter: emits root `hooks/codex-hooks.json`, `.agents/plugins/marketplace.json`,
- * and `dist/codex/` compatibility manifests and read-only TOML subagents.
+ * and the TOML subagent roles in `.codex/agents/`.
  */
 
 import { join } from "node:path";
 
 import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
-import { AUTHOR, CODEX_OPENAI_EXTENSION } from "./shared/manifest.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
-import { HOME_PAGE, VERSION } from "../core/project.mjs";
+import { CLI_SCRIPT } from "../core/project.mjs";
 
 const NICKNAMES = {
   scout: ["Roblox Scout", "Code Locator"],
   auditor: ["Roblox Auditor", "Security Auditor"],
 };
+
+const ACCESS = `## Access in Codex
+
+You get the same tools as the session that started you, so staying read-only is up to you.
+
+- Use the shell only to list, search, and read files.
+- Never call \`apply_patch\`, redirect output into a file, or run a command that changes a file, a setting, or Git.
+- Never call a Roblox Studio tool, and never send an Open Cloud request.`;
+
+const COMPACT_POINTER =
+  "Roblox Optimum active: re-read loaded skill invariants (server authority, cleanup, layout) before editing.\n" +
+  `Run check_luau or \`node "${CLI_SCRIPT}" --check <files>\` before reporting Luau work done. Files written through the shell are not checked automatically.`;
+
+/**
+ * Rewrites the sentences of an agent body that are true only on hosts with per-agent tool lists.
+ */
+function codexAgentBody(body) {
+  const text = cleanAgentBody(body)
+    .replaceAll("You have no write tools and must not ask for them.", "Never change anything.")
+    .replaceAll("`skills/eng-luau/references/false-positives.md`", "`references/false-positives.md` in the folder of the `eng-luau` skill")
+    .trim();
+  return `${text}\n\n${ACCESS}`;
+}
 
 function escapeTomlMultiline(value) {
   return String(value ?? "")
@@ -23,7 +45,7 @@ function escapeTomlMultiline(value) {
 }
 
 /**
- * Converts a canonical subagent Markdown file into Codex read-only TOML agent role format.
+ * Converts a canonical subagent Markdown file into the TOML format of a Codex agent role.
  */
 export function transformAgentToToml(rawText) {
   const { fields, body } = parseFrontmatter(rawText);
@@ -31,7 +53,7 @@ export function transformAgentToToml(rawText) {
   const description = String(fields.description ?? "");
   const { effort } = agentTier(fields);
   const nicknames = NICKNAMES[name] ?? [name];
-  const instructions = cleanAgentBody(body).trim();
+  const instructions = codexAgentBody(body);
 
   return [
     `name = ${JSON.stringify(name)}`,
@@ -41,7 +63,6 @@ export function transformAgentToToml(rawText) {
     `developer_instructions = """\n${escapeTomlMultiline(instructions)}\n"""`,
     "",
     "[features]",
-    "shell_tool = false",
     "request_permissions_tool = false",
     "",
   ].join("\n");
@@ -52,7 +73,6 @@ function commandEntry(flags, extra = {}) {
   return {
     type: "command",
     command: `node "\${PLUGIN_ROOT}/scripts/roblox-optimum.mjs"${suffix}`,
-    commandWindows: `node "%PLUGIN_ROOT%/scripts/roblox-optimum.mjs"${suffix}`,
     ...extra,
   };
 }
@@ -62,7 +82,7 @@ function compileArtifacts(catalog) {
     hooks: {
       SessionStart: [
         {
-          matcher: "startup|resume|clear",
+          matcher: "startup|resume|clear|fork",
           hooks: [commandEntry("--session --hook codex", { timeout: 10, async: true })],
         },
         {
@@ -81,6 +101,7 @@ function compileArtifacts(catalog) {
           hooks: [
             commandEntry("--open-cloud --hook codex", {
               timeout: 10,
+              onFailure: "block",
               statusMessage: "Checking Open Cloud safety tier...",
             }),
           ],
@@ -121,44 +142,14 @@ function compileArtifacts(catalog) {
     ],
   };
 
-  const compatPluginJson = {
-    name: "roblox-optimum",
-    version: VERSION,
-    description:
-      "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
-    author: AUTHOR,
-    homepage: HOME_PAGE,
-    repository: HOME_PAGE,
-    license: "MIT",
-    keywords: ["roblox", "luau", "game-development", "code-review", "mcp"],
-    skills: "./skills/",
-    hooks: "./hooks/codex-hooks.json",
-    mcpServers: "./.mcp.json",
-    onboardingSkill: "./skills/studio-ops/SKILL.md",
-    requires_local_executor: true,
-    interface: CODEX_OPENAI_EXTENSION.interface,
-  };
-
-  const compatMcpJson = {
-    mcpServers: {
-      "roblox-optimum": {
-        command: "node",
-        args: ["scripts/roblox-mcp.mjs"],
-        cwd: ".",
-      },
-    },
-  };
-
   const artifacts = [
     { path: join("hooks", "codex-hooks.json"), content: `${JSON.stringify(hooksJson, null, 2)}\n` },
     { path: join(".agents", "plugins", "marketplace.json"), content: `${JSON.stringify(marketplaceJson, null, 2)}\n` },
-    { path: join("dist", "codex", ".codex-plugin", "plugin.json"), content: `${JSON.stringify(compatPluginJson, null, 2)}\n` },
-    { path: join("dist", "codex", ".mcp.json"), content: `${JSON.stringify(compatMcpJson, null, 2)}\n` },
   ];
 
   for (const agent of catalog?.agents ?? []) {
     artifacts.push({
-      path: join("dist", "codex", "agents", `${agent.name}.toml`),
+      path: join(".codex", "agents", `${agent.name}.toml`),
       content: transformAgentToToml(agent.raw),
     });
   }
@@ -177,7 +168,7 @@ function handleHook(event, payload, helpers) {
       stdout: JSON.stringify({
         hookSpecificOutput: {
           hookEventName: "SessionStart",
-          additionalContext: helpers.compactPointer,
+          additionalContext: COMPACT_POINTER,
         },
       }),
     };
@@ -201,13 +192,14 @@ function handleHook(event, payload, helpers) {
     if (!helpers.verdict) return { exitCode: 0, stdout: "" };
     const reason = helpers.verdict.reason || "roblox-optimum: Open Cloud call requires review.";
     if (helpers.verdict.decision === "deny" || helpers.verdict.tier === "X") {
+      const next = helpers.verdict.decision === "deny" ? "" : " Do not send it another way. Give the user the exact call, so they can run it themselves.";
       return {
         exitCode: 0,
         stdout: JSON.stringify({
           hookSpecificOutput: {
             hookEventName: "PreToolUse",
             permissionDecision: "deny",
-            permissionDecisionReason: reason,
+            permissionDecisionReason: `${reason}${next}`,
           },
         }),
       };
