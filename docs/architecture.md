@@ -32,6 +32,10 @@ The repository isolates five manifest ecosystems so native package managers do n
 | OpenCode V2 | `package.json` (`exports["./server"]`), `scripts/opencode-plugin.mjs`, `dist/opencode/` | Loads the zero-dependency ESM V2 plugin (`{ id, setup }`) via `exports["./server"]` without adding a root `.opencode/` folder, and compiles `opencode.json` plus V2 subagents under `dist/opencode/`. |
 | Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema with reverse-DNS `extensions` only. |
 
+## Luau rules
+
+`scripts/lib/core/catalog.mjs` holds the rules that match one line. Bugs that need the shape of a whole file, such as a purchase handler that never refuses, live in `scripts/lib/validators/luau-flow.mjs` on top of the block structure from `luau-blocks.mjs`. A flow rule stays silent when a helper, another file, or an unusual form could make the code right, so it misses some bugs on purpose. The rules skip Studio fragments, and each one has a test with a bug beside correct code that looks like it.
+
 ## Skill guide
 
 Agents skip a skill on a short request that never names Roblox. `SKILL_GUIDE` in `scripts/lib/core/hooks-handler.mjs` lists the skill for each kind of request, and each adapter delivers it before the first model call, in Roblox projects only: `SessionStart` in Claude Code, Codex, and Antigravity, and the `context` hook in OpenCode. The hook runs in the foreground, because a background hook answers too late. A test holds the guide under 800 bytes and checks that it names every skill.

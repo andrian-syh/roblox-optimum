@@ -159,7 +159,7 @@ The plugin bundles none of these tools and stores none of their keys. Setup is i
 
 | Tool or feature | Input | Purpose |
 | :--- | :--- | :--- |
-| `check_luau` | Luau source + file path | Deprecated APIs, runtime hazards, side-context leaks, section layout |
+| `check_luau` | Luau source + file path | Purchases that vanish, lost player data, unchecked client values, leaks, deprecated APIs, runtime hazards, wrong-side members, section layout |
 | `check_asset_spec` | Measured asset metadata (JSON) | Triangle caps for accessories, meshes, and body parts, `1 unit = 1 stud` scale, texture budgets, one material and UV set, bone influences, open edges, OpenGL normals, cages, FACS poses |
 | `check_ui_spec` | Measured UI values (JSON) | Touch targets (44 px floor), WCAG and XAG contrast, text size and scaling, `AutoLocalize`, gamepad focus, `ScreenInsets`, world UI distance, Reduce Motion |
 | `classify_open_cloud_call` | HTTP method + endpoint, optional project folder | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |

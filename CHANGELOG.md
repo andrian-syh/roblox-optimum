@@ -6,11 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Agents now open the fitting skill on short requests, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
+Agents now open the fitting skill on short requests, the checker finds bugs that cost players money or progress, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
 
 ### Added
 
 - Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
+- Added checks for purchases: receipts granted without the player, never refused, or left without a decision.
+- Added checks for saved data: `SetAsync` over player data, calls without `pcall`, and saves lost on shutdown.
+- Added checks for client values used as sent, and for connections and tables that outlive their player.
 - Added the Codex subagent roles to the plugin and the package, in `.codex/agents/`, ready to copy.
 - Added `project_dir` to `classify_open_cloud_call`, so Codex can name the project that lists the dev universes.
 
@@ -27,6 +30,7 @@ Agents now open the fitting skill on short requests, and the Codex plugin is rel
 
 ### Fixed
 
+- Fixed a false alarm that took a later function for the callback of an `UpdateAsync` call.
 - Fixed the Codex hooks on Windows, where the Luau check and the Open Cloud gate never ran.
 - Fixed the MCP server of the Codex plugin, which failed to start because `npx` ran inside the plugin folder.
 - Fixed the Open Cloud gate in Codex letting a call through when the gate crashed or timed out. It now blocks the call.
