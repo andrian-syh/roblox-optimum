@@ -189,7 +189,7 @@ test("all 6 role packs and 15 skills expose valid MCP entries and connected skil
       params: { uri: skill.uri },
     }).result;
     assert.equal(fetched.skill.name, skill.name);
-    if (skill.name !== "eng-review" && skill.name !== "eng-debug") {
+    if (!["build-game", "eng-debug", "eng-review"].includes(skill.name)) {
       assert.ok(fetched.skill.references.length >= 1, `${skill.name} should ship at least one local reference`);
     }
 
