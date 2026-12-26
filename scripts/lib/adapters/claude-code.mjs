@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 import { AUTHOR, collectSkillFiles } from "./shared/manifest.mjs";
+import { sessionReply } from "./shared/session.mjs";
 
 /**
  * Oldest Claude Code with every feature the plugin uses: `onFailure` on the
@@ -239,7 +240,6 @@ function compileArtifacts(catalog) {
               command: "node",
               args: ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--session", "--hook", "claude-code"],
               timeout: 10,
-              async: true,
             },
           ],
         },
@@ -299,21 +299,8 @@ function handleHook(event, payload, helpers) {
     };
   }
 
-  if (event === "disabled" || event === "session") {
-    return { exitCode: 0, stdout: "" };
-  }
-
-  if (event === "compact") {
-    return {
-      exitCode: 0,
-      stdout: JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: "SessionStart",
-          additionalContext: helpers.compactPointer,
-        },
-      }),
-    };
-  }
+  if (event === "disabled") return { exitCode: 0, stdout: "" };
+  if (event === "session" || event === "compact") return sessionReply(event, payload, helpers);
 
   if (event === "open-cloud") {
     if (!helpers.verdict) return { exitCode: 0, stdout: "" };

@@ -18,6 +18,9 @@ const ANTIGRAVITY_WRITES =
  */
 const confirmEveryTime = (decision) => (decision === "ask" ? "force_ask" : decision);
 
+/** Model calls between two reminders of the skills, because Antigravity reports no compaction. */
+const REMINDER_INTERVAL = 50;
+
 function antigravityStep(text) {
   return { systemMessage: { systemMessage: text } };
 }
@@ -174,7 +177,7 @@ function handleHook(event, payload, helpers) {
   }
 
   if (event === "session") {
-    return { exitCode: 0, stdout: "{}" };
+    return { exitCode: 0, stdout: helpers.isRoblox ? JSON.stringify({ injectSteps: [antigravityStep(helpers.skillGuide)] }) : "{}" };
   }
 
   if (event === "compact") {
@@ -212,6 +215,8 @@ function handleHook(event, payload, helpers) {
 
   if (payload?.hookEventName === "PreInvocation" || (payload?.toolCall === undefined && payload?.hookEventName !== "PostToolUse")) {
     const pending = helpers.drainSessionPending();
+    const calls = payload?.invocationNum;
+    if (helpers.isRoblox && calls > 0 && calls % REMINDER_INTERVAL === 0) pending.push(`${helpers.compactPointer}\n\n${helpers.skillGuide}`);
     if (pending.length === 0) return { exitCode: 0, stdout: "{}" };
     return {
       exitCode: 0,

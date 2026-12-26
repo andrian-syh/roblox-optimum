@@ -38,8 +38,10 @@ import {
   cleanupStaleSessions,
   runHook,
   sessionQueuePath,
+  SKILL_GUIDE,
   targetsFromPayload,
 } from "../scripts/lib/core/hooks-handler.mjs";
+import { loadPacks } from "../scripts/lib/core/pack-loader.mjs";
 import { CLI_SCRIPT, isRobloxProject, PACKAGE_ROOT, PLUGIN, PROJECT_MARKER, ranAsScript } from "../scripts/lib/core/project.mjs";
 import { checkBatch, checkFile, inspect, inspectHazardsOnly, MAX_SYNC_FILE_BYTES } from "../scripts/lib/validators/luau.mjs";
 
@@ -197,7 +199,10 @@ Players.PlayerAdded:Connect(greet)
     adapter: claudeAdapter,
     stdinText: JSON.stringify({ cwd: rbxDir }),
   });
-  ok(claudeSess.exitCode === 0 && claudeSess.stdout === "", "Claude SessionStart is silent (0 tokens)");
+  const { skills } = loadPacks(PACKAGE_ROOT);
+  ok(skills.every((skill) => SKILL_GUIDE.includes(skill.name)), "the session guide names every skill");
+  ok(Buffer.byteLength(SKILL_GUIDE) <= 800, "the session guide stays under about 200 tokens");
+  ok(claudeSess.exitCode === 0 && claudeSess.stdout.includes("eng-luau"), "SessionStart names the skills in a Roblox project");
 
   const claudeCompact = await runHook({
     mode: "compact",

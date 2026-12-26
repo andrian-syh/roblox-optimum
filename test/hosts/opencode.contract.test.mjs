@@ -14,7 +14,7 @@ import opencodeAdapter, {
   openCodeAgentPermissions,
 } from "../../scripts/lib/adapters/opencode.mjs";
 import { ADAPTER_IDS, getAdapter } from "../../scripts/lib/adapters/registry.mjs";
-import { COMPACT_POINTER, runHook } from "../../scripts/lib/core/hooks-handler.mjs";
+import { COMPACT_POINTER, runHook, SKILL_GUIDE } from "../../scripts/lib/core/hooks-handler.mjs";
 import { loadPacks } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
 import defaultPlugin, { createOpenCodePlugin, registerContent } from "../../scripts/opencode-plugin.mjs";
@@ -251,7 +251,16 @@ test("opencode-plugin default export satisfies V2 schema and enforces hooks in-p
     const after = toolHooks.get("execute.after");
     const evaluate = permissionHooks.get("evaluate");
     const compaction = sessionHooks.get("compaction");
-    assert.ok(before && after && evaluate && compaction);
+    const context = sessionHooks.get("context");
+    assert.ok(before && after && evaluate && compaction && context);
+
+    const mainCall = { agent: "build", system: [{ type: "text", text: "base" }] };
+    context(mainCall);
+    assert.equal(mainCall.system.length, 2);
+    assert.equal(mainCall.system[1].text, SKILL_GUIDE);
+    const scoutCall = { agent: "scout", system: [] };
+    context(scoutCall);
+    assert.deepEqual(scoutCall.system, []);
 
     assert.doesNotThrow(() =>
       before({ tool: "ro_open_cloud_invoke", input: { method: "GET", endpoint: "/cloud/v2/universes/1" } }),

@@ -19,6 +19,16 @@ const PATCH_TARGET = /^\*\*\* (?:Add File|Update File|Move to):\s*(.+?)\s*$/gm;
 const PATH_KEYS = ["file_path", "filePath", "path", "Path", "TargetFile", "target_file"];
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
+/** Lists which skill fits which request, for agents that would otherwise start without one. */
+export const SKILL_GUIDE =
+  "Roblox project. First open the roblox-optimum skill that fits the request, also for a small one, before you read files, edit, or answer:\n" +
+  "- Luau code: eng-luau. Bug, lag, lost data: eng-debug. Review: eng-review.\n" +
+  "- UI layout: ui-ux-design. UI build: ui-ux-systems. Icons, thumbnails: art-2d.\n" +
+  "- Studio, sync, Open Cloud, playtest: studio-ops.\n" +
+  "- Game loop, progression: design-systems. Prices, passes: economy-monetization.\n" +
+  "- 3D assets: ugc-3d. Maps, lighting, VFX: art-world.\n" +
+  "- Store page: growth-publishing. Metrics: data-analytics. Release: pm-production.";
+
 export const COMPACT_POINTER =
   "Roblox Optimum active: re-read loaded skill invariants (server authority, cleanup, layout) before editing.\n" +
   "Run check_luau or `npx roblox-optimum --check <files>` before reporting Luau work done.";
@@ -363,6 +373,7 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
       hookMode: mode,
       isRoblox: isRobloxProject(root),
       compactPointer: COMPACT_POINTER,
+      skillGuide: SKILL_GUIDE,
       sessionsDir,
       evaluateWritePayload: () => evaluateWritePayload(payload),
       queueSessionReports: (checkedPaths, reports) => queueSessionReports(payload, checkedPaths, reports, sessionsDir),

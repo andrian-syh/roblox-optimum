@@ -7,8 +7,7 @@
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/scripts/roblox-optimum.mjs\" --session --hook codex",
-            "timeout": 10,
-            "async": true
+            "timeout": 10
           }
         ]
       },

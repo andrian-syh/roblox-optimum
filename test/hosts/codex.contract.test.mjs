@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import codexAdapter from "../../scripts/lib/adapters/codex.mjs";
-import { runHook } from "../../scripts/lib/core/hooks-handler.mjs";
+import { runHook, SKILL_GUIDE } from "../../scripts/lib/core/hooks-handler.mjs";
 import { loadPacks } from "../../scripts/lib/core/pack-loader.mjs";
 import { CLI_SCRIPT, PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
 import { answer, runTool, TOOLS } from "../../scripts/roblox-mcp.mjs";
@@ -134,7 +134,7 @@ test("Codex hooks handle SessionStart, compact, apply_patch, Studio MCP, and con
       stdinText: JSON.stringify({ hook_event_name: "SessionStart", source: "startup", cwd: dir }),
     });
     assert.equal(session.exitCode, 0);
-    assert.equal(session.stdout, "");
+    assert.equal(JSON.parse(session.stdout).hookSpecificOutput.additionalContext, SKILL_GUIDE);
 
     const compactNonRbx = await runHook({
       mode: "compact",

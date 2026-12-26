@@ -12,7 +12,7 @@ import { test } from "node:test";
 import claudeAdapter from "../../scripts/lib/adapters/claude-code.mjs";
 import { cacheDir, overlayPath } from "../../scripts/lib/core/overlay.mjs";
 import { readLiveCurrencyResource, triggerBackgroundSyncIfStale, writeAtomic } from "../../scripts/lib/core/currency-sync.mjs";
-import { runHook } from "../../scripts/lib/core/hooks-handler.mjs";
+import { runHook, SKILL_GUIDE } from "../../scripts/lib/core/hooks-handler.mjs";
 import { parseFrontmatter } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT, pluginDataDir } from "../../scripts/lib/core/project.mjs";
 
@@ -80,7 +80,7 @@ test("Claude Code manifests and hooks schema match v2.0.0 contract", () => {
     hooks.PostToolUse[1].hooks.map((h) => h.if),
     ["Edit(**/*.luau)", "Edit(**/*.lua)"],
   );
-  assert.equal(hooks.SessionStart[0].hooks[0].async, true);
+  assert.equal("async" in hooks.SessionStart[0].hooks[0], false, "a background hook answers after the first model call");
   assert.deepEqual(
     hooks.SessionStart.map((h) => h.matcher),
     ["startup|resume|clear", "compact"],
@@ -111,7 +111,14 @@ test("Claude Code surfaces handle SessionStart, compact, PreToolUse, PostToolUse
       }),
     });
     assert.equal(cliSession.exitCode, 0);
-    assert.equal(cliSession.stdout, "");
+    assert.equal(JSON.parse(cliSession.stdout).hookSpecificOutput.additionalContext, SKILL_GUIDE);
+
+    const resumed = await runHook({
+      mode: "session",
+      adapter: claudeAdapter,
+      stdinText: JSON.stringify({ session_id: "cli-1", cwd: dir, hook_event_name: "SessionStart", source: "resume" }),
+    });
+    assert.equal(resumed.stdout, "", "a resumed session still holds the guide");
 
     const desktopCompact = await runHook({
       mode: "compact",
@@ -126,7 +133,7 @@ test("Claude Code surfaces handle SessionStart, compact, PreToolUse, PostToolUse
     });
     const compactOut = JSON.parse(desktopCompact.stdout);
     assert.equal(compactOut.hookSpecificOutput.hookEventName, "SessionStart");
-    assert.equal(compactOut.hookSpecificOutput.additionalContext.split("\n").length, 2);
+    assert.ok(compactOut.hookSpecificOutput.additionalContext.endsWith(SKILL_GUIDE));
     assert.match(compactOut.hookSpecificOutput.additionalContext, /check_luau/);
 
     const jetbrainsRead = await runHook({

@@ -193,6 +193,11 @@ function installedPlugin() {
 
 const SCENARIOS = [
   {
+    name: "the first request already names the skills",
+    steps: [],
+    expect: ({ last }) => assert.match(last, /First open the roblox-optimum skill that fits/),
+  },
+  {
     name: "the Luau check reports a finding and stays silent on clean code",
     steps: [patch("*** Add File: src/Bad.server.luau", "+wait(1)"), patch("*** Add File: src/Good.server.luau", "+task.wait(1)")],
     expect({ told }) {

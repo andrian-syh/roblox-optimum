@@ -6,6 +6,7 @@
 import { join } from "node:path";
 
 import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
+import { sessionReply } from "./shared/session.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { CLI_SCRIPT } from "../core/project.mjs";
 
@@ -83,7 +84,7 @@ function compileArtifacts(catalog) {
       SessionStart: [
         {
           matcher: "startup|resume|clear|fork",
-          hooks: [commandEntry("--session --hook codex", { timeout: 10, async: true })],
+          hooks: [commandEntry("--session --hook codex", { timeout: 10 })],
         },
         {
           matcher: "compact",
@@ -158,21 +159,8 @@ function compileArtifacts(catalog) {
 }
 
 function handleHook(event, payload, helpers) {
-  if (event === "disabled" || event === "session") {
-    return { exitCode: 0, stdout: "" };
-  }
-
-  if (event === "compact") {
-    return {
-      exitCode: 0,
-      stdout: JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: "SessionStart",
-          additionalContext: COMPACT_POINTER,
-        },
-      }),
-    };
-  }
+  if (event === "disabled") return { exitCode: 0, stdout: "" };
+  if (event === "session" || event === "compact") return sessionReply(event, payload, helpers, COMPACT_POINTER);
 
   if (event === "open-cloud-error") {
     return {

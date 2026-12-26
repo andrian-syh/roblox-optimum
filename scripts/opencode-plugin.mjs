@@ -1,6 +1,7 @@
 /**
  * Zero-dependency OpenCode V2 ESM server plugin exporting `{ id, setup }`: registers skills and
- * subagents, gates Open Cloud fail-closed, lints Luau after writes, and restores compaction recall.
+ * subagents, names the skills to the model, gates Open Cloud fail-closed, lints Luau after
+ * writes, and restores compaction recall.
  */
 
 import { applyOpenCodeResult, openCodeAgent } from "./lib/adapters/opencode.mjs";
@@ -10,6 +11,7 @@ import {
   COMPACT_POINTER,
   evaluateWritePayload,
   openCloudInputFromPayload,
+  SKILL_GUIDE,
 } from "./lib/core/hooks-handler.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { CLI_SCRIPT, PACKAGE_ROOT, isRobloxProject } from "./lib/core/project.mjs";
@@ -18,6 +20,9 @@ import { decide } from "./lib/validators/open-cloud.mjs";
 
 const OPEN_CLOUD_ERROR_MSG =
   "roblox-optimum: Open Cloud safety check encountered an internal error; call blocked.";
+
+/** Subagents that may not open every skill, so the guide would cost them a refused call. */
+const READ_ONLY_AGENTS = ["scout", "auditor"];
 
 function isWriteOrStudioTool(toolName) {
   return (
@@ -104,9 +109,16 @@ export function createOpenCodePlugin() {
         console.error(`roblox-optimum: skills and agents not registered: ${err.message}`);
       }
 
+      const isRoblox = isRobloxProject(root);
       try {
-        if (isRobloxProject(root)) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);
+        if (isRoblox) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);
       } catch {}
+
+      await ctx?.session?.hook?.("context", (event) => {
+        if (process.env.ROBLOX_OPTIMUM === "off" || !isRoblox || !Array.isArray(event?.system)) return;
+        if (READ_ONLY_AGENTS.includes(event.agent?.id ?? event.agent)) return;
+        event.system.push({ type: "text", text: SKILL_GUIDE });
+      });
 
       await ctx?.tool?.hook?.("execute.before", (event) => {
         if (process.env.ROBLOX_OPTIMUM === "off") return;
@@ -177,7 +189,7 @@ export function createOpenCodePlugin() {
 
       await ctx?.session?.hook?.("compaction", (event) => {
         if (process.env.ROBLOX_OPTIMUM === "off") return;
-        if (!isRobloxProject(root)) return;
+        if (!isRoblox) return;
         if (!Array.isArray(event?.system)) return;
         if (hasPointer(event.system)) return;
         if (event.system.length > 0 && typeof event.system[0] === "string") {

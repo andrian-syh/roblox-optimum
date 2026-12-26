@@ -11,7 +11,7 @@ import { test } from "node:test";
 
 import antigravityAdapter from "../../scripts/lib/adapters/antigravity.mjs";
 import { triggerBackgroundSyncIfStale } from "../../scripts/lib/core/currency-sync.mjs";
-import { runHook, sessionQueuePath } from "../../scripts/lib/core/hooks-handler.mjs";
+import { runHook, sessionQueuePath, SKILL_GUIDE } from "../../scripts/lib/core/hooks-handler.mjs";
 import { loadPacks, parseFrontmatter } from "../../scripts/lib/core/pack-loader.mjs";
 import { PACKAGE_ROOT } from "../../scripts/lib/core/project.mjs";
 
@@ -101,7 +101,17 @@ test("Antigravity App 2.0, CLI, Panel/ACP, and IDE surfaces follow session queue
       stdinText: JSON.stringify({ conversationId: "ag-app-1", workspacePaths: [dir], hookEventName: "SessionStart" }),
       sessionsDir,
     });
-    assert.equal(sess.stdout, "{}");
+    assert.deepEqual(JSON.parse(sess.stdout).injectSteps, [{ systemMessage: { systemMessage: SKILL_GUIDE } }]);
+
+    for (const [invocationNum, reminds] of [[0, false], [49, false], [50, true], [100, true]]) {
+      const call = await runHook({
+        mode: "post-tool-use",
+        adapter: antigravityAdapter,
+        stdinText: JSON.stringify({ conversationId: "ag-long", workspacePaths: [dir], hookEventName: "PreInvocation", invocationNum }),
+        sessionsDir,
+      });
+      assert.equal(call.stdout.includes("eng-luau"), reminds, `model call ${invocationNum}`);
+    }
 
     for (const toolName of ["write_file", "edit_file"]) {
       const postApp = await runHook({
