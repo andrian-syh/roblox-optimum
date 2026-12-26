@@ -653,6 +653,7 @@ export const EXPLANATIONS = {
     BUILTIN_HAZARDS.map((h) => [h.name, { why: h.explainWhy, instead: h.instead, read: h.read }]),
   ),
   "DataStore:UpdateAsync() callback": {
+    serious: true,
     why:
       "Roblox explicitly aborts or restarts a DataStore:UpdateAsync() transform callback that yields, " +
       "risking dropped writes or race conditions under concurrent updates.",
@@ -668,6 +669,7 @@ export const EXPLANATIONS = {
     read: "monetization-policy.md",
   },
   "ProcessReceipt grants without the player": {
+    serious: true,
     why:
       "Roblox closes the receipt for good once the handler reports it as granted. A handler that does so when " +
       "the player already left takes the Robux and gives nothing.",
@@ -675,6 +677,7 @@ export const EXPLANATIONS = {
     read: "monetization-policy.md",
   },
   "ProcessReceipt never refuses": {
+    serious: true,
     why:
       "A handler whose every answer is granted also closes the receipt when the grant or the save failed, and " +
       "Roblox never offers that purchase again.",
@@ -684,11 +687,13 @@ export const EXPLANATIONS = {
     read: "monetization-policy.md",
   },
   "ProcessReceipt returns nothing": {
+    serious: true,
     why: "Without a decision the receipt stays open, so Roblox calls the handler again and the player can get the item twice.",
     instead: "End every path with a decision: granted after the grant is saved, NotProcessedYet otherwise.",
     read: "monetization-policy.md",
   },
   "DataStore:SetAsync() on player data": {
+    serious: true,
     why:
       "SetAsync writes without looking at what is stored. When two servers hold the same player for a moment, " +
       "or the load failed and left a default, the newer progress is overwritten.",
@@ -696,6 +701,7 @@ export const EXPLANATIONS = {
     read: "patterns/data.md",
   },
   "DataStore call without pcall": {
+    serious: true,
     why:
       "Every data store request can fail, and the error stops the rest of the function. A failed load then " +
       "leaves the player without data, and a failed save loses it without a trace.",
@@ -703,6 +709,7 @@ export const EXPLANATIONS = {
     read: "patterns/data.md",
   },
   "PlayerRemoving save without BindToClose": {
+    serious: true,
     why:
       "On shutdown the server can stop before the saves started by PlayerRemoving finish, so the last players " +
       "in it lose their progress.",
@@ -710,6 +717,7 @@ export const EXPLANATIONS = {
     read: "patterns/data.md",
   },
   "Unchecked client value": {
+    serious: true,
     why:
       "An exploiter can send any value through a remote. A negative number or NaN turns a price into income, " +
       "and a chosen key writes to a field you never meant to expose.",
@@ -719,6 +727,7 @@ export const EXPLANATIONS = {
     read: "patterns/network.md",
   },
   "RunService connection per player": {
+    serious: true,
     why:
       "The connection has no owner that can disconnect it, so it keeps running for every player who ever " +
       "joined or respawned, and the server slows down over hours.",
@@ -726,6 +735,7 @@ export const EXPLANATIONS = {
     read: "patterns/lifecycle.md",
   },
   "Player table without cleanup": {
+    serious: true,
     why: "A table with the Player as key keeps that instance and its data in memory after the player left.",
     instead: "Set the entry to nil in PlayerRemoving.",
     read: "patterns/lifecycle.md",
@@ -741,6 +751,7 @@ export const EXPLANATIONS = {
     read: "section-layout.md",
   },
   "while true do": {
+    serious: true,
     why:
       "A loop that never yields keeps the scheduler from running anything else on its thread, " +
       "and on the server that is every player. One that never exits cannot be stopped either.",
@@ -805,3 +816,10 @@ export function keyFor(finding) {
   );
 }
 
+/**
+ * Tells whether a finding costs players money, progress, or a working server, unlike a style or
+ * deprecation finding.
+ */
+export function isSerious(finding) {
+  return EXPLANATIONS[keyFor(finding)]?.serious === true;
+}

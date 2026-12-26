@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
 import { sessionReply } from "./shared/session.mjs";
+import { stopReply, writeReply } from "./shared/writes.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { CLI_SCRIPT } from "../core/project.mjs";
 
@@ -96,6 +97,7 @@ function compileArtifacts(catalog) {
           ],
         },
       ],
+      Stop: [{ hooks: [commandEntry("--stop --hook codex", { timeout: 15 })] }],
       PreToolUse: [
         {
           matcher: "^mcp__.*__open_cloud_invoke$",
@@ -204,18 +206,7 @@ function handleHook(event, payload, helpers) {
     };
   }
 
-  const { reports } = helpers.evaluateWritePayload();
-  if (reports.length === 0) return { exitCode: 0, stdout: "" };
-
-  return {
-    exitCode: 0,
-    stdout: JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PostToolUse",
-        additionalContext: helpers.formatReport(reports),
-      },
-    }),
-  };
+  return event === "stop" ? stopReply(payload, helpers) : writeReply(helpers);
 }
 
 export default {

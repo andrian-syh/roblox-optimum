@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 import { AUTHOR, collectSkillFiles } from "./shared/manifest.mjs";
 import { sessionReply } from "./shared/session.mjs";
+import { stopReply, writeReply } from "./shared/writes.mjs";
 
 /**
  * Oldest Claude Code with every feature the plugin uses: `onFailure` on the
@@ -231,6 +232,18 @@ function compileArtifacts(catalog) {
           ],
         },
       ],
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "node",
+              args: ["${CLAUDE_PLUGIN_ROOT}/scripts/roblox-optimum.mjs", "--stop", "--hook", "claude-code"],
+              timeout: 15,
+            },
+          ],
+        },
+      ],
       SessionStart: [
         {
           matcher: "startup|resume|clear",
@@ -316,18 +329,7 @@ function handleHook(event, payload, helpers) {
     };
   }
 
-  const { reports } = helpers.evaluateWritePayload();
-  if (reports.length === 0) return { exitCode: 0, stdout: "" };
-
-  return {
-    exitCode: 0,
-    stdout: JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PostToolUse",
-        additionalContext: helpers.formatReport(reports),
-      },
-    }),
-  };
+  return event === "stop" ? stopReply(payload, helpers) : writeReply(helpers);
 }
 
 export default {

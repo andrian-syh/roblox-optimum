@@ -1,0 +1,32 @@
+/**
+ * Shared replies after a write and at the end of a turn, for hosts that take `additionalContext`
+ * from PostToolUse and a `block` decision from Stop.
+ */
+
+const REMINDER =
+  "Serious problems are still open in files you changed. Fix what your change caused or the user asked for, " +
+  "and tell the user about the rest. When you already told them, end with one short line. This reminder comes once.";
+
+/**
+ * Reports the findings of a write, and notes the serious ones for the end of the turn.
+ */
+export function writeReply(helpers) {
+  const { checkedPaths, reports } = helpers.evaluateWritePayload();
+  helpers.rememberSerious(checkedPaths, reports);
+  if (reports.length === 0) return { exitCode: 0, stdout: "" };
+  return {
+    exitCode: 0,
+    stdout: JSON.stringify({
+      hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: helpers.formatReport(reports) },
+    }),
+  };
+}
+
+/**
+ * Lets the agent go on once when a serious finding is still open, and never twice in a row.
+ */
+export function stopReply(payload, helpers) {
+  const reports = payload?.stop_hook_active === true ? [] : helpers.takeOpenSerious();
+  if (reports.length === 0) return { exitCode: 0, stdout: "" };
+  return { exitCode: 0, stdout: JSON.stringify({ decision: "block", reason: `${REMINDER}\n\n${helpers.formatReport(reports)}` }) };
+}

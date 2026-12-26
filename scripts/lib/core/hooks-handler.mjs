@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
+import { isSerious } from "./catalog.mjs";
 import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
 import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
 
@@ -289,6 +290,39 @@ export function checkUnstoppedTouched(payload, sessionsDir = pluginDataDir("sess
   return reports;
 }
 
+/**
+ * Notes which checked files hold a serious finding, so the end of the turn can look at them
+ * again. A file that is clean once more starts over.
+ */
+export function rememberSerious(payload, checkedPaths, reports, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  const open = new Set(reports.filter((r) => r.problems.some(isSerious)).map((r) => normalizePath(r.path)));
+  if (open.size === 0 && !existsSync(file)) return;
+  cleanupStaleSessions(sessionsDir);
+  const state = readSessionState(file);
+  const clean = new Set(checkedPaths.map(normalizePath).filter((path) => !open.has(path)));
+  const touched = [...new Set([...state.touched, ...open])].filter((path) => !clean.has(path));
+  if (touched.length === 0) rmSync(file, { force: true });
+  else writeSessionState(file, { ...state, touched, stopped: state.stopped.filter((path) => !clean.has(path)) });
+}
+
+/**
+ * Returns the serious findings that are still open in files changed this session, once per file.
+ */
+export function takeOpenSerious(payload, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  if (!existsSync(file)) return [];
+  const state = readSessionState(file);
+  const root = payloadRoot(payload);
+  const reports = state.touched
+    .filter((path) => !state.stopped.includes(path))
+    .map((path) => checkTarget(path, root))
+    .map((report) => ({ ...report, problems: (report?.problems ?? []).filter(isSerious) }))
+    .filter((report) => report.problems.length > 0);
+  if (reports.length > 0) writeSessionState(file, { ...state, stopped: [...state.stopped, ...reports.map((r) => normalizePath(r.path))] });
+  return reports;
+}
+
 function resolveLintMode(...dirs) {
   const envVal = process.env.CLAUDE_PLUGIN_OPTION_LINTMODE || process.env.ROBLOX_OPTIMUM_LINT_MODE;
   const configured = dirs.map((dir) => readProjectConfig(dir).lintMode).find((mode) => mode !== undefined);
@@ -298,15 +332,22 @@ function resolveLintMode(...dirs) {
 }
 
 /**
+ * Checks one file in the lint mode of the project it lies in, or returns null when that is off.
+ */
+function checkTarget(target, root) {
+  const mode = resolveLintMode(dirname(target), root);
+  return mode === "off" ? null : checkFile(target, { hazardsOnly: mode === "hazards-only" });
+}
+
+/**
  * Evaluates disk targets and Studio MCP script edits from a hook payload. The project a file
  * lies in decides its lint mode, ahead of the workspace the agent started in.
  */
 export function evaluateWritePayload(payload) {
   const root = payloadRoot(payload);
   const diskResults = targetsFromPayload(payload)
-    .map((target) => ({ target, mode: resolveLintMode(dirname(target), root) }))
-    .filter(({ mode }) => mode !== "off")
-    .map(({ target, mode }) => checkFile(target, { hazardsOnly: mode === "hazards-only" }));
+    .map((target) => checkTarget(target, root))
+    .filter((result) => result !== null);
   const checkedPaths = diskResults
     .filter((r) => r.status === "clean" || r.status === "problems")
     .map((r) => r.path);
@@ -378,6 +419,8 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
       evaluateWritePayload: () => evaluateWritePayload(payload),
       queueSessionReports: (checkedPaths, reports) => queueSessionReports(payload, checkedPaths, reports, sessionsDir),
       drainSessionPending: () => drainSessionPending(payload, sessionsDir),
+      rememberSerious: (checkedPaths, reports) => rememberSerious(payload, checkedPaths, reports, sessionsDir),
+      takeOpenSerious: () => takeOpenSerious(payload, sessionsDir),
       checkUnstoppedTouched: () => checkUnstoppedTouched(payload, sessionsDir),
       formatReport,
       openCloudInput: () => openCloudInputFromPayload(payload),

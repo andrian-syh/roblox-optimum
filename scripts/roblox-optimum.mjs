@@ -39,6 +39,7 @@ Usage:
   roblox-optimum --hook <adapter>    Run a post-write / lifecycle hook for an adapter (${ADAPTER_IDS.join(", ")}).
   roblox-optimum --session           Run silent background currency sync on session start.
   roblox-optimum --compact           Emit the two-line post-compaction reload pointer.
+  roblox-optimum --stop              Remind the agent once of serious findings it leaves open.
   roblox-optimum --open-cloud        Run the Open Cloud PreToolUse safety gate.
   roblox-optimum --selftest          Run the repository test suite from a checkout.
   roblox-optimum --help              Show this text.
@@ -177,6 +178,10 @@ if (ranAsScript(import.meta.url)) {
     const out = await runHook({ mode: "open-cloud", adapter });
     if (out.stdout) process.stdout.write(out.stdout);
     if (out.stderr) process.stderr.write(out.stderr);
+    process.exit(out.exitCode);
+  } else if (mode === "--stop") {
+    const out = await runHook({ mode: "stop", adapter });
+    if (out.stdout) process.stdout.write(out.stdout);
     process.exit(out.exitCode);
   } else if (mode === "--check") process.exit(runCheck(rest));
   else if (mode === "sync") process.exit(await runSync(rest));

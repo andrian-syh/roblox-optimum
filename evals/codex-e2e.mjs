@@ -221,6 +221,14 @@ const SCENARIOS = [
     },
   },
   {
+    name: "a serious open bug holds the end of the turn once",
+    steps: [patch("*** Add File: src/Sell.server.luau", "+Sell.OnServerEvent:Connect(function(player, amount)", "+	cash[player] += amount", "+end)")],
+    expect({ told }) {
+      assert.equal(told.length, 2);
+      assert.match(told[1], /Serious problems are still open.*Unchecked client value/s);
+    },
+  },
+  {
     name: "a Studio edit is checked after it ran",
     steps: [call("mcp__Roblox_Studio__multi_edit", { path: "game.X", edits: [{ old_string: "", new_string: "wait(1)" }] })],
     expect({ told, calls }) {
