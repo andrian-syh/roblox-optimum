@@ -15,7 +15,6 @@ export const ALLOWED_SKILL_KEYS = new Set([
   "license",
   "compatibility",
   "metadata",
-  "allowed-tools",
   "argument-hint",
   "effort",
 ]);

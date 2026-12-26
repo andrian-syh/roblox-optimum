@@ -6,7 +6,6 @@ compatibility: "Blender 4.5 or later (mcp-for-blender, bpy), Substance 3D Painte
 metadata:
   version: "2.1.6"
   pack: "art-3d-ugc"
-allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---
 
 # Roblox 3D asset production

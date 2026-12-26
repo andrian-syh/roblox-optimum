@@ -6,7 +6,6 @@ compatibility: "Roblox Studio 750+, StyleSheet/StyleEditor, Fusion, React-Lua, V
 metadata:
   version: "2.1.6"
   pack: "ui-2d"
-allowed-tools: "Read Grep Glob Edit Write mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec mcp__plugin_roblox-optimum_roblox-optimum__check_luau"
 ---
 
 # Roblox UI systems

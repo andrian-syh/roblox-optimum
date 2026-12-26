@@ -6,7 +6,6 @@ compatibility: "Roblox Creator Docs Game Design, ConfigService, Experiments"
 metadata:
   version: "2.1.6"
   pack: "design-economy"
-allowed-tools: "Read Grep Glob"
 ---
 
 # Roblox game design systems

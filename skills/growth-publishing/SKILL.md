@@ -6,7 +6,6 @@ compatibility: "Roblox Creator Hub, Ads Manager, Experience Events, PolicyServic
 metadata:
   version: "2.1.6"
   pack: "growth-pm"
-allowed-tools: "Read Grep Glob Bash(npx roblox-optimum *)"
 ---
 
 # Roblox publishing, discovery, and compliant growth

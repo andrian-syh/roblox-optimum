@@ -6,7 +6,6 @@ compatibility: "Roblox MarketplaceService, PolicyService, ConfigService, Analyti
 metadata:
   version: "2.1.6"
   pack: "design-economy"
-allowed-tools: "Read Grep Glob"
 effort: high
 ---
 

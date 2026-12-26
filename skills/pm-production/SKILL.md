@@ -6,7 +6,6 @@ compatibility: "Roblox Creator Hub, Version History, Configs, Alerts, Open Cloud
 metadata:
   version: "2.1.6"
   pack: "growth-pm"
-allowed-tools: "Read Grep Glob"
 ---
 
 # Roblox production stage gates, QA sign-off, and LiveOps

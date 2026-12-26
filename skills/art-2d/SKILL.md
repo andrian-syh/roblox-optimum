@@ -6,7 +6,6 @@ compatibility: "Figma, Canva, Adobe, Penpot, and Stitch MCP servers, Aseprite CL
 metadata:
   version: "2.1.6"
   pack: "ui-2d"
-allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---
 
 # Roblox 2D art, icons, and thumbnails

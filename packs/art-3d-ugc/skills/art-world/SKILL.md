@@ -6,7 +6,6 @@ compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Expanded Terrain, Av
 metadata:
   version: "2.1.6"
   pack: "art-3d-ugc"
-allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_asset_spec"
 ---
 
 # Roblox world building, lighting, effects, and spatial audio

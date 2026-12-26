@@ -6,7 +6,6 @@ compatibility: "Roblox Studio Device Emulator, Controller Emulator, WCAG 2.2, Xb
 metadata:
   version: "2.1.6"
   pack: "ui-2d"
-allowed-tools: "Read Grep Glob mcp__plugin_roblox-optimum_roblox-optimum__check_ui_spec"
 ---
 
 # Roblox UI and UX design

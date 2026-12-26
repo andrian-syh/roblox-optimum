@@ -6,7 +6,6 @@ compatibility: "Roblox Studio, Rojo, Argon, Azul, Wally, ProfileStore, Trove, Kn
 metadata:
   version: "2.1.6"
   pack: "engineering"
-allowed-tools: "Read Grep Glob Edit Write Bash(npx roblox-optimum *) mcp__plugin_roblox-optimum_roblox-optimum__check_luau mcp__plugin_roblox-optimum_roblox-optimum__explain_finding mcp__plugin_roblox-optimum_roblox-optimum__get_standards"
 argument-hint: "[ask|bal|go] [task]"
 ---
 

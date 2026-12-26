@@ -6,7 +6,6 @@ compatibility: "Roblox AnalyticsService, Creator Hub Analytics, Experiments, Ope
 metadata:
   version: "2.1.6"
   pack: "growth-pm"
-allowed-tools: "Read Grep Glob"
 ---
 
 # Roblox analytics triage and experiment readouts

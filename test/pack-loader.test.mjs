@@ -4,12 +4,13 @@
  */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { loadPacks } from "../scripts/lib/core/pack-loader.mjs";
+import { PACKAGE_ROOT } from "../scripts/lib/core/project.mjs";
 
 const SKILL = "---\nname: demo\ndescription: Use when testing.\n---\n\nBody.\n";
 
@@ -65,4 +66,10 @@ test("a missing packs directory, a bad pack.json, a skill without SKILL.md, and 
     },
     (root) => assert.throws(() => loadPacks(root), /defined in both packs\/core and packs\/engineering/),
   );
+});
+
+test("no skill asks for tools, because Claude Code then asks before it opens the skill", () => {
+  for (const skill of loadPacks(PACKAGE_ROOT).skills) {
+    assert.doesNotMatch(readFileSync(skill.file, "utf8"), /^allowed-tools:/m, skill.name);
+  }
 });
