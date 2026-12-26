@@ -16,7 +16,7 @@ Core modules never import from `scripts/lib/adapters/`. Every adapter implements
 
 ## Ports and adapters
 
-Adding native hook or manifest support for another host requires one adapter module under `scripts/lib/adapters/` and one contract test under `test/hosts/`. Each adapter declares four optional facets (`manifest`, `hook`, `subagent`, `mcp`) instead of a monolithic profile object, and the contract rejects a `hook` facet that does not match an exported `handleHook`. Code two adapters need goes in `scripts/lib/adapters/shared/`, which the registry never loads as an adapter. An adapter answers the `open-cloud-error` event with an asking or blocking verdict; any other reply falls back to asking. Pack metadata such as marketplace entries lives in each `packs/<pack>/pack.json`, never in an adapter.
+Adding native hook or manifest support for another host requires one adapter module under `scripts/lib/adapters/` and one contract test under `test/hosts/`. Each adapter declares four optional facets (`manifest`, `hook`, `subagent`, `mcp`) instead of a monolithic profile object, and the contract rejects a `hook` facet that does not match an exported `handleHook`. Code two adapters need goes in `scripts/lib/adapters/shared/`, which the registry never loads as an adapter. An adapter answers the `open-cloud-error` event with an asking or blocking verdict; any other reply falls back to asking. Where a host lets a call pass when the hook process itself fails, as Claude Code and Codex do, the manifest sets `onFailure` to `block`. Pack metadata such as marketplace entries lives in each `packs/<pack>/pack.json`, never in an adapter.
 
 Hosts that support `AGENTS.md`, six-field `SKILL.md` skills, and stdio MCP servers use the `portable` adapter directly without host-specific adapter code.
 
@@ -28,18 +28,23 @@ The repository isolates five manifest ecosystems so native package managers do n
 | :--- | :--- | :--- |
 | Claude Code | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`, `.lsp.json`, `hooks/hooks.json` | Reads `.claude-plugin/` and `hooks/hooks.json`; ignores `.antigravity-plugin/` and `.agents/`. |
 | Google Antigravity | `.antigravity-plugin/plugin.json`, `mcp_config.json`, `hooks.json`, `agents/*.md`, `rules/roblox-luau.md` | Overrides root `plugin.json` using `.antigravity-plugin/plugin.json` to respect strict schema validation. |
-| OpenAI Codex | `plugin.json` (`extensions["com.openai"]`), `.agents/plugins/marketplace.json`, `hooks/codex-hooks.json`, `dist/codex/` | Overrides root `hooks/hooks.json` via `extensions["com.openai"].hooks`, reads root `mcp.json`, and compiles compatibility manifests plus read-only TOML subagents under `dist/codex/`. |
+| OpenAI Codex | `plugin.json` (`extensions["com.openai"]`), `.agents/plugins/marketplace.json`, `hooks/codex-hooks.json`, `.codex/agents/*.toml` | Overrides root `hooks/hooks.json` via `extensions["com.openai"].hooks`, reads root `mcp.json`, and takes the subagent roles from `.codex/agents/`, which users copy because a Codex plugin cannot bundle them. |
 | OpenCode V2 | `package.json` (`exports["./server"]`), `scripts/opencode-plugin.mjs`, `dist/opencode/` | Loads the zero-dependency ESM V2 plugin (`{ id, setup }`) via `exports["./server"]` without adding a root `.opencode/` folder, and compiles `opencode.json` plus V2 subagents under `dist/opencode/`. |
 | Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema with reverse-DNS `extensions` only. |
+
+## Project settings
+
+`readProjectConfig()` in `scripts/lib/core/project.mjs` reads the nearest `.roblox-optimum.json` between a folder and the root of its Git repository. Outside a repository it reads that folder only, so a file higher up on the disk never applies. Every host therefore finds the settings from a subfolder, and the lint mode comes from the project of the checked file. An MCP server that starts outside the project, as in Codex, takes the folder from the `project_dir` argument.
 
 ## Dual-Era MCP server
 
 `scripts/roblox-mcp.mjs` speaks both the stateless `2026-07-28` revision (`server/discover` and per-request `_meta`) and the handshake `2025-11-25` revision (`initialize`). It serves:
 
+- Server instructions that name the matching skills and tools in their first 240 characters, because Codex shows the model only the start of them.
 - Deterministic tool listings with `anthropic/alwaysLoad` enabled only on `check_luau`.
 - On-demand skills via `io.modelcontextprotocol/skills` (`skills/list` with SHA-256 digests, `skills/get`, and `skill://roblox-optimum/<pack>/<skill>` resources).
 - A self-contained HTML inspector at `ui://roblox-optimum/inspector.html` (`text/html;profile=mcp-app`) with both `ui.resourceUri` and `openai/outputTemplate` metadata for Antigravity, Codex/ChatGPT, and OpenCode Desktop (`mcp_apps`) UI rendering, paired with plain-text `content` and JSON `structuredContent` outputs for every client.
 
 ## Build and sync pipeline
 
-Running `node scripts/sync-rules.mjs` mirrors pack skills from `packs/` into top-level `skills/`. It also generates glob-scoped `rules/roblox-luau.md` and `.github/copilot-instructions.md` from `AGENTS.md`, and the read-only Copilot agents in `.github/agents/` from the pack subagents. Running `node scripts/build-packs.mjs` compiles all adapter targets into root manifests, Antigravity `agents/`, and `dist/`.
+Running `node scripts/sync-rules.mjs` mirrors pack skills from `packs/` into top-level `skills/`. It also generates glob-scoped `rules/roblox-luau.md` and `.github/copilot-instructions.md` from `AGENTS.md`, and the read-only Copilot agents in `.github/agents/` from the pack subagents. Running `node scripts/build-packs.mjs` compiles all adapter targets into root manifests, Antigravity `agents/`, Codex `.codex/agents/`, and `dist/`.

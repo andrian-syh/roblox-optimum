@@ -32,7 +32,7 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 Contributions must preserve every repository safety boundary:
 
 - Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
-- Keep both subagents (`scout` and `auditor`) read-only on every host: no shell, edit, or inherited MCP tools in Antigravity, and a ruleset that starts with a blanket deny in OpenCode V2.
+- Keep both subagents (`scout` and `auditor`) read-only on every host: no shell, edit, or inherited MCP tools in Antigravity, a ruleset that starts with a blanket deny in OpenCode V2, and explicit instructions in Codex, which has no tool list for a role.
 - Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
 - Guide third-party tools and never bundle them: no vendor server, client, or key enters the package, and a page names the vendor's official server first.
 - Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
@@ -41,9 +41,9 @@ Contributions must preserve every repository safety boundary:
 
 - Runtime code must use Node.js 22+ built-in modules only with zero npm runtime dependencies and zero install lifecycle scripts.
 - Keep `scripts/lib/core/`, `scripts/lib/validators/`, `scripts/lib/mcp/`, and `scripts/lib/prose/` decoupled from `scripts/lib/adapters/`, including dynamic `import()` (enforced by `scripts/audit.mjs`). Add a new audit check to the module under `scripts/audit/` that owns its concern.
-- Keep lint hooks fail-open on malformed input and `EPIPE`, keep the Open Cloud gate fail-closed (ask or deny) on malformed input and internal errors, isolate session state per conversation ID, and add zero tokens when edited code is clean.
+- Keep lint hooks fail-open on malformed input and `EPIPE`, keep the Open Cloud gate fail-closed on malformed input, internal errors, crashes, and timeouts (ask or deny in the script, `onFailure: "block"` in the hook manifest), isolate session state per conversation ID, and add zero tokens when edited code is clean.
 - Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
-- Evaluation cases under `evals/` must run offline via `npm run eval:fast` without billed API calls; live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
+- Evaluations under `evals/` run without billed API calls: `npm run eval:fast` offline, and `npm run eval:codex` against the real Codex CLI with a scripted model. Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show. Live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
 
 ## Code standards
 
@@ -51,7 +51,7 @@ Each rule below comes from a defect the test suite now guards, and names the hel
 
 - Regular expressions: anchor a repeated identifier match at a word start with `wordContaining()` (`catalog.mjs`) instead of `\w*X\w*`, and keep every pattern linear on long lines. `test/performance.test.mjs` times each catalog pattern on 20,000-character lines.
 - Trust boundaries: treat hook stdin, MCP arguments, tool specs, and config files as untrusted. Check types before use, read numbers with `readNumber()` and choices with `readChoice()` (`validators/spec-values.mjs`), and report a present but unusable value as `invalid-value` instead of passing it as clean.
-- Security gates: when the Open Cloud gate cannot reach a decision, it asks or denies. Parse failures, thrown errors, unknown paths, and adapter replies that do not block all end in an ask (`blocksCall()` in `hooks-handler.mjs`).
+- Security gates: when the Open Cloud gate cannot reach a decision, it asks or denies. Parse failures, thrown errors, unknown paths, and adapter replies that do not block all end in an ask (`blocksCall()` in `hooks-handler.mjs`), or in a denial on a host whose hook cannot ask.
 - Shared helpers: read files, unwrap tool calls (`unwrapToolCall()`), guard stdout (`guardStdoutPipe()`), and convert agents (`adapters/shared/`) through the existing helper. Extend it instead of writing a second copy.
 - Data ownership: pack metadata lives in `pack.json`, an agent's tier in its frontmatter, and rules in `catalog.mjs`. Adapters and scripts read them and never keep a parallel list.
 - Side effects: importing a module never reads the user's cache, touches the network, or writes files. The CLI, MCP server, and OpenCode plugin load the live overlay with `loadOverlayOnce()`.
@@ -61,9 +61,9 @@ Each rule below comes from a defect the test suite now guards, and names the hel
 
 ## Compatibility and breaking changes
 
-Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `rules/roblox-luau.md`, `.github/copilot-instructions.md`, and `.github/agents/`, and compiled outputs under root manifests, `agents/`, and `dist/`. Never hand-edit generated files.
+Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `rules/roblox-luau.md`, `.github/copilot-instructions.md`, and `.github/agents/`, and compiled outputs under root manifests, `agents/`, `.codex/agents/`, and `dist/`. Never hand-edit generated files.
 
-Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `.agents/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
+Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `.agents/`, `.codex/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
 
 ```bash
 node scripts/check-versions.mjs --fix
@@ -88,13 +88,14 @@ Run the full deterministic verification suite before opening a pull request:
 ```bash
 npm test
 npm run eval:fast
+npm run eval:codex
 node scripts/sync-rules.mjs --check
 node scripts/build-packs.mjs --check
 claude plugin validate --strict .
 agy plugin validate --json .
 ```
 
-Inspect package contents with `npm pack --dry-run --json` to confirm no `test/`, `evals/`, or `bin/` files ship in the tarball. Report skipped checks explicitly and never extrapolate unrun commands as passes.
+`npm run eval:codex` needs the Codex CLI on `PATH` and no account; it installs the checkout into a temporary Codex home and leaves yours untouched. Inspect package contents with `npm pack --dry-run --json` to confirm no `test/`, `evals/`, or `bin/` files ship in the tarball. Report skipped checks explicitly and never extrapolate unrun commands as passes.
 
 ## Releasing
 
@@ -115,6 +116,7 @@ Keep documentation examples safe to copy with neutral fixtures and read-only pre
 
 - Authorship is disclosed accurately and a human reviewed the full diff.
 - `npm test`, `npm run eval:fast`, `sync-rules.mjs --check`, and `build-packs.mjs --check` exit `0`.
+- A change to the Codex adapter, the hooks, or the MCP server also passes `npm run eval:codex`.
 - `scripts/audit.mjs` reports zero broken links, zero context-budget overruns, and zero `prose-audit` violations.
 - Manifest and skill versions are locked in `package.json` via `check-versions.mjs` and user-visible changes appear in [CHANGELOG.md](CHANGELOG.md).
 - Any non-trivial architecture or governance change aligns with [Architecture](docs/architecture.md) and [Governance](docs/governance.md).

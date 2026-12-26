@@ -13,7 +13,7 @@ Roblox and Luau standards for AI agents, paired with deterministic multi-domain 
 <table>
 <tr>
 <td align="center" width="25%"><h3>Zero runtime deps</h3>Node.js 22+ built-ins only<br><sub>Clean supply chain; zero install scripts</sub></td>
-<td align="center" width="25%"><h3>6 role packs</h3>14 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 read-only subagents (<code>scout</code>, <code>auditor</code>)</sub></td>
+<td align="center" width="25%"><h3>6 role packs</h3>14 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 subagents that only read (<code>scout</code>, <code>auditor</code>)</sub></td>
 <td align="center" width="25%"><h3>3 static validators</h3>Luau, 3D/UGC, and UI/WCAG<br><sub>Paired with Open Cloud Tier R/W/X/deny gate</sub></td>
 <td align="center" width="25%"><h3>Tier-1 parity</h3>Claude Code, Antigravity, Codex, OpenCode<br><sub>Plus portable <code>agent-plugins.org</code> &amp; <code>AGENTS.md</code></sub></td>
 </tr>
@@ -93,7 +93,7 @@ claude plugin install roblox-optimum@roblox-optimum
 # Google Antigravity (App 2.0, agy CLI, Extensions, IDE)
 agy plugin install https://github.com/andrian-syh/roblox-optimum
 
-# OpenAI Codex (CLI and Desktop App)
+# OpenAI Codex (CLI and Desktop App); trust the hooks in /hooks afterwards
 codex plugin marketplace add andrian-syh/roblox-optimum
 codex plugin add roblox-optimum@roblox-optimum
 
@@ -103,6 +103,8 @@ opencode plugin add roblox-optimum
 # Direct CLI check in any Roblox repository
 npx roblox-optimum --check src/
 ```
+
+[INSTALL.md](INSTALL.md) covers verification, updates, settings, and the limits of each host.
 
 Expected CLI output when findings exist (exits `0` when clean, exits `1` when findings exist):
 
@@ -117,7 +119,7 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 <details>
 <summary><strong>Other ways in</strong></summary>
 
-- Install the unified `roblox-optimum` bundle for all 14 skills, 2 read-only subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
+- Install the unified `roblox-optimum` bundle for all 14 skills, 2 subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
 - Portable Tier-2 hosts (Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.
 - Antigravity Studio MCP setup, `.lsp.json` (`luau-lsp`), `userConfig` (`supervision`, `lintMode`, `offlineMode`), upgrades, and uninstall commands are in [INSTALL.md](INSTALL.md).
 
@@ -160,7 +162,7 @@ The plugin bundles none of these tools and stores none of their keys. Setup is i
 | `check_luau` | Luau source + file path | Deprecated APIs, runtime hazards, side-context leaks, section layout |
 | `check_asset_spec` | Measured asset metadata (JSON) | Triangle caps for accessories, meshes, and body parts, `1 unit = 1 stud` scale, texture budgets, one material and UV set, bone influences, open edges, OpenGL normals, cages, FACS poses |
 | `check_ui_spec` | Measured UI values (JSON) | Touch targets (44 px floor), WCAG and XAG contrast, text size and scaling, `AutoLocalize`, gamepad focus, `ScreenInsets`, world UI distance, Reduce Motion |
-| `classify_open_cloud_call` | HTTP method + endpoint | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |
+| `classify_open_cloud_call` | HTTP method + endpoint, optional project folder | Offline Tier `R` / `W` / `X` / `deny` check with `.roblox-optimum.json` dev-universe check |
 | `explain_finding` | Finding rule slug | Concise remediation guidance and non-deprecated replacement |
 | `get_standards` | Optional topic | Session invariant summary plus structured App 2.0 `aux_pane` and `global` inspector UI |
 
@@ -176,13 +178,13 @@ npx roblox-optimum sync                         # Refresh local Roblox API dump 
 node scripts/build-packs.mjs                    # Compile packs and manifests into dist/
 ```
 
-In-session slash skills: `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review`, `/roblox-optimum:eng-debug`, `/roblox-optimum:studio-ops`, `/roblox-optimum:ugc-3d`, `/roblox-optimum:art-world`, `/roblox-optimum:ui-ux-design`, `/roblox-optimum:ui-ux-systems`, `/roblox-optimum:art-2d`, `/roblox-optimum:design-systems`, `/roblox-optimum:economy-monetization`, `/roblox-optimum:growth-publishing`, `/roblox-optimum:data-analytics`, `/roblox-optimum:pm-production`, plus read-only subagents `roblox-optimum:scout` and `roblox-optimum:auditor`.
+In-session slash skills (in Codex, type `$` instead of `/`): `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review`, `/roblox-optimum:eng-debug`, `/roblox-optimum:studio-ops`, `/roblox-optimum:ugc-3d`, `/roblox-optimum:art-world`, `/roblox-optimum:ui-ux-design`, `/roblox-optimum:ui-ux-systems`, `/roblox-optimum:art-2d`, `/roblox-optimum:design-systems`, `/roblox-optimum:economy-monetization`, `/roblox-optimum:growth-publishing`, `/roblox-optimum:data-analytics`, `/roblox-optimum:pm-production`, plus the subagents `roblox-optimum:scout` and `roblox-optimum:auditor`.
 
 ## Privacy and security
 
 - **Local-first and zero telemetry:** `roblox-optimum` sends zero analytics or prompt telemetry and runs no remote backend servers.
 - **Optional currency sync:** `sync` and `SessionStart` read public GitHub API dump and Luau release feeds with a 5-second timeout; set `ROBLOX_OPTIMUM_OFFLINE=1` to block both.
-- **Open Cloud firewall:** `PreToolUse` hooks and `roblox-studio-mcp-antigravity` block `deny`-tier Open Cloud endpoints and require confirmation before writes.
+- **Open Cloud firewall:** `PreToolUse` hooks and `roblox-studio-mcp-antigravity` block `deny`-tier Open Cloud endpoints and ask before writes. Codex cannot ask, so there the hook warns on reversible writes and denies irreversible ones.
 - **Zero dependencies:** Ships Node.js 22+ built-ins only with npm provenance attestation on release. Read [SECURITY.md](SECURITY.md) for data-flow details and vulnerability reporting.
 
 ## Documentation and contributing

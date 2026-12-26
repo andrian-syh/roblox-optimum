@@ -1,6 +1,6 @@
 # Role packs and connected skills
 
-Roblox Optimum organizes 14 role-focused skills and 2 read-only subagents across 6 composable packs. Installing the unified `roblox-optimum` bundle provides all packs, while specialist contributors can install individual packs.
+Roblox Optimum organizes 14 role-focused skills and 2 subagents across 6 composable packs. Installing the unified `roblox-optimum` bundle provides all packs, while specialist contributors can install individual packs.
 
 ## Pack inventory
 
@@ -15,7 +15,7 @@ Roblox Optimum organizes 14 role-focused skills and 2 read-only subagents across
 
 ## Subagents
 
-Both subagents are read-only on every host, so large repository searches and place audits do not flood the main conversation context. [Security and privacy](../SECURITY.md#open-cloud-gate-and-least-privilege) lists the tools each host gives them.
+Both subagents only read, so large repository searches and place audits do not flood the main conversation context. [Security and privacy](../SECURITY.md#open-cloud-gate-and-least-privilege) lists the tools each host gives them and how it enforces the limit.
 
 - `scout`: Locates remotes, data stores, UI trees, and module call sites, returning a compact table of file paths and line numbers.
 - `auditor`: Audits multi-file systems across six scoring dimensions (security, lifecycle, CPU, network, data safety, structure) and performs independent second reads on sensitive changes.

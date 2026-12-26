@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Made the Codex plugin reliable, after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
+
+### Added
+
+- Added the Codex subagent roles to the plugin and the package, in `.codex/agents/`, ready to copy.
+- Added `project_dir` to `classify_open_cloud_call`, so Codex can name the project that lists the dev universes.
+
+### Changed
+
+- Moved the key steps to the start of the server instructions, because Codex shows the model only that part.
+- Changed the Codex denial of an irreversible Open Cloud call to tell the agent to hand the call to the user.
+- Changed the reminder after a Codex compaction to run the checker from the plugin, which needs no network.
+- Changed the last step of `eng-luau` to use the `check_luau` tool first, because `npx` fails without a network.
+
+### Removed
+
+- Removed the manifests in `dist/codex/`, which Codex never read.
+
+### Fixed
+
+- Fixed the Codex hooks on Windows, where the Luau check and the Open Cloud gate never ran.
+- Fixed the MCP server of the Codex plugin, which failed to start because `npx` ran inside the plugin folder.
+- Fixed the Open Cloud gate in Codex letting a call through when the gate crashed or timed out. It now blocks the call.
+- Fixed the gate letting a call without a readable method and endpoint through in Codex. It is now denied.
+- Fixed the tier of an Open Cloud call whose `files` or `scopes` are not a list, which was rated too low.
+- Fixed the Codex subagents, which could not read files. They keep the shell, with instructions to only read.
+- Fixed `.roblox-optimum.json` being ignored when an agent starts in a subfolder of the project, on every host.
+- Fixed the lint mode of a project being ignored when an agent starts in a folder above it, on every host.
+
 ## [2.1.6] - 2026-12-26
 
 Brought 2D and UI work to the level of the 3D guidance: agents can use Figma, Canva, Adobe, Google Stitch, and image generators, and rebuild the result as native Roblox UI. Corrected the UI scripts after runs in Studio 0.751.
