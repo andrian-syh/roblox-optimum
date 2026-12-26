@@ -1,0 +1,21 @@
+[
+  { "query": "I want to make a Roblox game about running a noodle stall", "should_trigger": true },
+  { "query": "start a new Roblox tycoon from scratch and take it to release", "should_trigger": true },
+  { "query": "add a complete pet system with saving, a shop, and UI", "should_trigger": true },
+  { "query": "what should we work on next in this Roblox game", "should_trigger": true },
+  { "query": "turn this idea into a playable Roblox prototype", "should_trigger": true },
+  { "query": "build a trading feature end to end, server, client, and screen", "should_trigger": true },
+  { "query": "guide me step by step from idea to a published experience", "should_trigger": true },
+  { "query": "we have a half-finished obby, help us finish it", "should_trigger": true },
+  { "query": "plan and build a daily quest feature for my simulator", "should_trigger": true },
+  { "query": "buatkan game Roblox tentang jualan mie dari nol", "should_trigger": true },
+  { "query": "fix the nil error in this Luau module", "should_trigger": false },
+  { "query": "review this RemoteEvent handler for exploits", "should_trigger": false },
+  { "query": "what triangle count can a UGC hat have", "should_trigger": false },
+  { "query": "set up Rojo for this repository", "should_trigger": false },
+  { "query": "write the store page description for our game", "should_trigger": false },
+  { "query": "how much should a VIP game pass cost", "should_trigger": false },
+  { "query": "pick a contrast-safe color for this TextButton", "should_trigger": false },
+  { "query": "build a React website for my bakery", "should_trigger": false },
+  { "query": "why did D1 retention drop after the last update", "should_trigger": false }
+]

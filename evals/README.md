@@ -15,10 +15,10 @@ npm run eval:fast
 `evals/run.mjs --fast` executes all pack definitions under `evals/packs/*.eval.json` and verifies:
 
 - Pack and marketplace registration for all 6 role packs (`core`, `engineering`, `art-3d-ugc`, `ui-2d`, `design-economy`, `growth-pm`).
-- MCP `skills/list`, `skills/get`, and `skill://` resource reads for all 14 skills with SHA-256 digests.
+- MCP `skills/list`, `skills/get`, and `skill://` resource reads for all 15 skills with SHA-256 digests.
 - Reachability of every `## Connected skills` hand-off URI across skills.
 - Positive and negative validator fixtures for `luau`, `open-cloud`, `ugc-assets`, and `ui-a11y`.
-- Trigger query schema, positive/negative counts, and uniqueness across all 14 `trigger-queries.json` files.
+- Trigger query schema, positive/negative counts, and uniqueness across all 15 `trigger-queries.json` files.
 - Case and grader frontmatter validity for all two-arm cases under `evals/cases/`.
 
 ## Codex end-to-end suite (`npm run eval:codex`)
@@ -40,14 +40,16 @@ node evals/short-requests/run.mjs --agent claude --model sonnet
 node evals/short-requests/run.mjs --agent antigravity --model gemini-4-neon-low
 ```
 
-Ten requests such as "add a sprint button" run in fresh copies of the small game in `evals/short-requests/game/`. A run stops once a skill opened, at the first edit, or at the answer, and counts when the skill fits the request. A skill the agent asked for but could not open ends as `refused` and counts as a miss. The game holds bugs on purpose. `--plugin <folder>` compares another version in Claude Code. Antigravity uses its installed copy of the plugin, and `--overlay <folder>` adds files to the game, such as a workspace copy under `.agents/plugins/roblox-optimum`. A run that needs a permission it does not have ends as `denied` and does not count.
+Twelve requests such as "add a sprint button" run in fresh copies of the small game in `evals/short-requests/game/`. A run stops once a skill opened, at the first edit, or at the answer, and counts when the skill fits the request. A skill the agent asked for but could not open ends as `refused` and counts as a miss. The game holds bugs on purpose. `--plugin <folder>` compares another version in Claude Code. Antigravity uses its installed copy of the plugin, and `--overlay <folder>` adds files to the game, such as a workspace copy under `.agents/plugins/roblox-optimum`. A run that needs a permission it does not have ends as `denied` and does not count.
 
-Measured on 2026-12-27, one run per request:
+Measured on 2026-12-27 on the first ten requests, one run each:
 
 | Agent and model | Release 2.1.6 | With the guide |
 | :--- | :--- | :--- |
 | Claude Code 2.1.346, Sonnet 5.5 | 0 of 10, 2 refused | 10 of 10 |
 | Antigravity 1.6.4, Gemini Neon (Low) | 3 of 10, 7 ended as denied | 10 of 10 |
+
+With `build-game` and all twelve requests, Claude Code opened a skill in 12 and the fitting one in 11. It took the pet request to `build-game` instead of `eng-luau`.
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
 

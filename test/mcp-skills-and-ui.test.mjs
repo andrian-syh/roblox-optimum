@@ -137,11 +137,12 @@ test("check_asset_spec and check_ui_spec MCP tools return content and structured
   assert.match(uiRes.content[0].text, /44px touch floor/);
 });
 
-test("all 6 role packs and 14 skills expose valid MCP entries and connected skill URIs", () => {
+test("all 6 role packs and 15 skills expose valid MCP entries and connected skill URIs", () => {
   const expectedPacks = ["art-3d-ugc", "core", "design-economy", "engineering", "growth-pm", "ui-2d"];
   const expectedSkills = [
     "art-2d",
     "art-world",
+    "build-game",
     "data-analytics",
     "design-systems",
     "economy-monetization",

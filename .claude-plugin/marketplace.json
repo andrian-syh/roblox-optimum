@@ -36,7 +36,7 @@
       "name": "roblox-optimum-core",
       "version": "2.1.6",
       "source": "./packs/core",
-      "description": "Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
+      "description": "A guide from idea to release, Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers, and read-only scout.",
       "author": {
         "name": "andrian-syh",
         "url": "https://github.com/andrian-syh"
@@ -49,7 +49,7 @@
       },
       "category": "productivity",
       "relevance": {
-        "topic": "Roblox Studio MCP, sync toolchains, and Open Cloud",
+        "topic": "Roblox game building, Studio MCP, sync, and Open Cloud",
         "signals": {
           "cli": [
             "rojo",

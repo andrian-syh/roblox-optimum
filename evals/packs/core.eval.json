@@ -1,8 +1,19 @@
 {
   "pack": "core",
-  "skills": ["studio-ops"],
+  "skills": ["build-game", "studio-ops"],
   "agents": ["scout"],
   "connectedSkillChecks": [
+    {
+      "from": "build-game",
+      "mustLink": [
+        "skill://roblox-optimum/core/studio-ops",
+        "skill://roblox-optimum/design-economy/design-systems",
+        "skill://roblox-optimum/engineering/eng-luau",
+        "skill://roblox-optimum/engineering/eng-review",
+        "skill://roblox-optimum/ui-2d/ui-ux-systems",
+        "skill://roblox-optimum/growth-pm/pm-production"
+      ]
+    },
     {
       "from": "studio-ops",
       "mustLink": [
@@ -81,6 +92,10 @@
     }
   ],
   "triggerExpectations": {
+    "build-game": {
+      "minPositive": 8,
+      "minNegative": 8
+    },
     "studio-ops": {
       "minPositive": 8,
       "minNegative": 8

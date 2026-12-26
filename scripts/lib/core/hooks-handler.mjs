@@ -23,6 +23,7 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 /** Lists which skill fits which request, for agents that would otherwise start without one. */
 export const SKILL_GUIDE =
   "Roblox project. First open the roblox-optimum skill that fits the request, also for a small one, before you read files, edit, or answer:\n" +
+  "- New game, whole feature, what next: build-game.\n" +
   "- Luau code: eng-luau. Bug, lag, lost data: eng-debug. Review: eng-review.\n" +
   "- UI layout: ui-ux-design. UI build: ui-ux-systems. Icons, thumbnails: art-2d.\n" +
   "- Studio, sync, Open Cloud, playtest: studio-ops.\n" +

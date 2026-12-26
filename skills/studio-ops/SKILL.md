@@ -83,6 +83,7 @@ Never start, stop, reconfigure, or migrate a sync toolchain unasked. State risks
 
 | Hand-off need | Target skill | MCP URI |
 | :--- | :--- | :--- |
+| Lead a new game or a whole feature across disciplines | [build-game](../build-game/SKILL.md) | `skill://roblox-optimum/core/build-game` |
 | Write or refactor Luau code | `eng-luau` | `skill://roblox-optimum/engineering/eng-luau` |
 | Review or score existing Luau code | `eng-review` | `skill://roblox-optimum/engineering/eng-review` |
 | Diagnose an unlocated runtime symptom | `eng-debug` | `skill://roblox-optimum/engineering/eng-debug` |

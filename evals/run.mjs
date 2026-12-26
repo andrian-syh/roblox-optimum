@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Runs fast deterministic pack/MCP/validator/trigger-schema evals (`--fast`), or measures live
- * Claude skill routing against `trigger-queries.json` across the 14 skills.
+ * Claude skill routing against `trigger-queries.json` across all skills.
  */
 
 import assert from "node:assert/strict";
@@ -174,7 +174,7 @@ function verifyEvalCases(allSkills) {
   const caseDirs = readdirSync(casesDir)
     .filter((name) => statSync(join(casesDir, name)).isDirectory())
     .sort();
-  assert.ok(caseDirs.length >= 14, "expected at least 14 eval cases covering all 14 skills and 10 user roles");
+  assert.ok(caseDirs.length >= allSkills.length, "expected at least one eval case for each skill");
 
   const coveredSkills = new Set();
   for (const caseName of caseDirs) {
@@ -265,7 +265,7 @@ export async function runFastEval() {
   const marketNames = new Set((market.plugins ?? []).map((p) => p.name));
   const allSkills = handle({ jsonrpc: "2.0", id: 1, method: "skills/list", params: {} }).result.skills;
   const allUris = new Set(allSkills.map((s) => s.uri));
-  assert.equal(allSkills.length, 14, "expected 14 skills in MCP skills/list");
+  assert.equal(allSkills.length, catalog.skills.length, "MCP skills/list must serve every pack skill");
 
   let checkCount = 0;
   let totalQueries = 0;

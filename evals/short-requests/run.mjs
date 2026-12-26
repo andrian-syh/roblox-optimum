@@ -120,7 +120,7 @@ const { values } = parseArgs({
     model: { type: "string" },
     plugin: { type: "string", default: resolve(HERE, "..", "..") },
     overlay: { type: "string" },
-    limit: { type: "string", default: "10" },
+    limit: { type: "string", default: "99" },
     parallel: { type: "string", default: "3" },
     runs: { type: "string", default: "1" },
   },
