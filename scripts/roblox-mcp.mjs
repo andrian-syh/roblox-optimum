@@ -35,15 +35,15 @@ const ALSO_SPOKEN = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SUPPORTED_VERSIONS = [MODERN_PROTOCOL, PROTOCOL, ...ALSO_SPOKEN];
 
 const INSTRUCTIONS =
-  "For Roblox or Luau work, whether or not the user names this server: call get_standards " +
-  "once before writing Luau, and check_luau on every script written or edited before " +
-  "handing it back, including source read out of Studio. Findings are one line each; " +
-  "explain_finding expands one into the rule behind it. When Roblox Studio MCP tools are " +
-  "connected, read the Studio MCP guide (resource roblox-optimum://references/studio-mcp.md) " +
-  "before the first Studio write, and read every write back. Before any open_cloud_invoke " +
-  "call that is not a GET, read roblox-optimum://references/open-cloud.md and call " +
-  "classify_open_cloud_call. Unsure an Open Cloud endpoint or scope exists: look it up in " +
-  "Roblox docs before saying so or asking the user; ask only for a grant.";
+  "Roblox or Luau work: open the roblox-optimum skill that fits (eng-luau, eng-review, eng-debug, " +
+  "studio-ops). Call get_standards once before writing Luau, check_luau after every edit, and " +
+  "classify_open_cloud_call before an Open Cloud write. This holds whether or not the user names " +
+  "this server, and for source read out of Studio. Findings are one line each; explain_finding " +
+  "expands one into the rule behind it. When Roblox Studio MCP tools are connected, read the " +
+  "Studio MCP guide (resource roblox-optimum://references/studio-mcp.md) before the first Studio " +
+  "write, and read every write back. Read roblox-optimum://references/open-cloud.md before any " +
+  "open_cloud_invoke call that is not a GET. Unsure an Open Cloud endpoint or scope exists: look " +
+  "it up in Roblox docs before saying so or asking the user; ask only for a grant.";
 
 /**
  * Extracts the invariant card block from root AGENTS.md.
@@ -152,6 +152,7 @@ export const TOOLS = [
         endpoint: { type: "string", description: "Path under https://apis.roblox.com." },
         files: { type: "array", description: "Optional files array for uploads." },
         scopes: { type: "array", items: { type: "string" }, description: "Optional Open Cloud scopes." },
+        project_dir: { type: "string", description: "Absolute path of the project folder, whose settings list the dev universes. Pass it in Codex." },
       },
       required: ["method", "endpoint"],
     },
@@ -366,11 +367,11 @@ function fail(body) {
  */
 /**
  * The project whose `.roblox-optimum.json` lists dev universes. Claude Code passes it to stdio
- * servers as `CLAUDE_PROJECT_DIR`; other hosts start the server in the project folder.
+ * servers as `CLAUDE_PROJECT_DIR`. Codex starts the server in the plugin folder and names no
+ * project, so there the caller passes it.
  */
-function projectRoot() {
-  const dir = process.env.CLAUDE_PROJECT_DIR;
-  return typeof dir === "string" && dir.trim() !== "" ? dir : process.cwd();
+function projectRoot(given) {
+  return [given, process.env.CLAUDE_PROJECT_DIR].find((dir) => typeof dir === "string" && dir.trim() !== "") ?? process.cwd();
 }
 
 export function runTool(name, args) {
@@ -424,7 +425,7 @@ export function runTool(name, args) {
     }
 
     const { tier, reason } = classify(given.method, given.endpoint, given);
-    const verdict = decide(given, projectRoot());
+    const verdict = decide(given, projectRoot(given.project_dir));
     const structuredContent = { tier, reason, decision: verdict?.decision ?? "allow" };
     return {
       ...text(verdict?.reason ?? `${given.method.toUpperCase()} ${given.endpoint} ${reason}: tier R, send it.`),
