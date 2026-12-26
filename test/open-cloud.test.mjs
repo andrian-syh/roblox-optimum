@@ -111,6 +111,8 @@ test("each call lands in its tier, and an unknown write fails closed", () => {
   const files = [{ name: "fileContent", path: "a.fbx" }];
   assert.equal(classify("PATCH", "/assets/v1/assets/1", { files }).tier, "X");
   assert.equal(classify("GET", "/assets/v1/assets/1", { files }).tier, "X");
+  assert.equal(classify("PATCH", "/assets/v1/assets/1", { files: { a: "x.png" } }).tier, "X");
+  assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: "universe:write" }).tier, "X");
   assert.equal(classify("GET", "/cloud/v2/universes/1", { scopes: ["memory-store.queue:dequeue"] }).tier, "W");
   assert.equal(classify("POST", "/x:search", { scopes: ["universe:write"] }).tier, "X");
   for (const scope of ["game-pass:read", "developer-product:read", "ad.campaign:read", "universe.secret:read", "universe.place.luau-execution-session:read"]) {

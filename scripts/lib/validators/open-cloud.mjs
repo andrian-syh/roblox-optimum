@@ -134,11 +134,11 @@ function tierOf(verb, path, uploads) {
 export function classify(method, endpoint, { files, scopes } = {}) {
   const path = normalize(endpoint);
   if (path === undefined) return { tier: "X", reason: "is not a path on apis.roblox.com" };
-  const base = tierOf(String(method ?? "").toUpperCase(), path, Array.isArray(files) && files.length > 0);
+  const base = tierOf(String(method ?? "").toUpperCase(), path, Array.isArray(files) ? files.length > 0 : Boolean(files));
   const note = NOTES.find(([pattern]) => pattern.test(path));
   const result = note ? { ...base, reason: `${base.reason}; ${note[1]}` } : base;
 
-  const declared = Array.isArray(scopes) ? scopes.filter((s) => typeof s === "string").flatMap((s) => s.split(/[\s,]+/)).filter(Boolean) : [];
+  const declared = [scopes].flat().filter((s) => typeof s === "string").flatMap((s) => s.split(/[\s,]+/)).filter(Boolean);
   const rank = { R: 0, W: 1, X: 2, deny: 3 };
   const floor = declared.some((s) => HIGH_SCOPES.test(s) && !/:read$/i.test(s)) ? "X" : declared.some((s) => WRITE_SCOPES.test(s)) ? "W" : "R";
   return rank[floor] > rank[result.tier] ? { tier: floor, reason: `${result.reason}; it declares a ${floor === "X" ? "high-impact" : "write"} scope` } : result;
@@ -165,7 +165,7 @@ export function devUniverses(root) {
 export function decide(input, root) {
   const { method, endpoint } = input ?? {};
   if (typeof method !== "string" || typeof endpoint !== "string") {
-    return { decision: "ask", tier: "W", reason: "roblox-optimum: this open_cloud_invoke call has no readable method and endpoint. Check it before allowing it." };
+    return { decision: "ask", tier: "X", reason: "roblox-optimum: this open_cloud_invoke call has no readable method and endpoint, so its effect is unknown. Check it before allowing it." };
   }
   const { tier, reason } = classify(method, endpoint, input);
   if (tier === "R") return undefined;
