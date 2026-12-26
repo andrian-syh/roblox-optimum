@@ -6,10 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Agents now open the fitting skill on short requests, the checker finds bugs that cost players money or progress, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
+A new skill leads a game from idea to release, agents open the fitting skill on short requests, the checker finds bugs that cost players money or progress, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
 
 ### Added
 
+- Added the skill `build-game`, which leads a new game or a whole feature from idea to release across the other skills.
 - Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
 - Added a reminder before Claude Code or Codex finishes with a serious problem in a file it changed, once per file.
 - Added checks for purchases: receipts granted without the player, never refused, or left without a decision.

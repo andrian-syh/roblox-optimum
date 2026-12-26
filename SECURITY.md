@@ -49,7 +49,7 @@ Do not open a public GitHub issue for suspected command injection, path escape, 
 | `PostToolUse`, `PreInvocation`, and `Stop` hooks | No | None (background sync optional) | Validates edited files or Studio `multi_edit`/`execute_luau` inputs locally; passes findings back to the local host session. |
 | `roblox-studio-mcp-antigravity` proxy | No | None | Forwards stdio JSON-RPC between Antigravity and local Roblox `StudioMCP.exe`, answering `server/discover` locally and blocking `deny`-tier Open Cloud calls. |
 | Currency sync (`--session` background or `sync`) | No | HTTPS `GET` | Fetches release metadata and `API-Dump.json` from `MaximumADHD/Roblox-Client-Tracker` and `luau-lang/luau` when enabled. |
-| Skills (`14`) and subagents (`scout`, `auditor`) | No | None | Local Markdown instructions loaded into the host context window. |
+| Skills (`15`) and subagents (`scout`, `auditor`) | No | None | Local Markdown instructions loaded into the host context window. |
 
 Your AI model provider, the plugin service of your host, and every MCP server you add remain separate data processors under your own host configuration.
 

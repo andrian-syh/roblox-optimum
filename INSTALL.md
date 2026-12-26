@@ -14,7 +14,7 @@ Works in the Claude Code CLI, Desktop, the VS Code extension, and the JetBrains 
 
 The plugin needs Claude Code 2.1.295 or later (`claude --version`). From 2.1.323, Claude Code declines to load a plugin that needs a newer client.
 
-Add the marketplace once, then install the unified bundle (all six role packs, 14 skills, both subagents, hooks, and MCP server):
+Add the marketplace once, then install the unified bundle (all six role packs, 15 skills, both subagents, hooks, and MCP server):
 
 ```bash
 claude plugin marketplace add andrian-syh/roblox-optimum
@@ -89,7 +89,7 @@ agy plugin install https://github.com/andrian-syh/roblox-optimum
 agy plugin list --json
 ```
 
-Expected output shows `roblox-optimum` at the current release (`enabled`) with 14 skills, `scout` (`flash`) and `auditor` (`pro`) read-only subagents, glob-scoped `rules/roblox-luau.md`, `hooks.json`, and MCP server `ro` (`check_luau` eager). Calling `get_standards` renders `ui://roblox-optimum/inspector.html` (with the interactive Quick Check tab) in App 2.0 `aux_pane` and sidebar `global` view, and plain text on CLI and IDE surfaces.
+Expected output shows `roblox-optimum` at the current release (`enabled`) with 15 skills, `scout` (`flash`) and `auditor` (`pro`) read-only subagents, glob-scoped `rules/roblox-luau.md`, `hooks.json`, and MCP server `ro` (`check_luau` eager). Calling `get_standards` renders `ui://roblox-optimum/inspector.html` (with the interactive Quick Check tab) in App 2.0 `aux_pane` and sidebar `global` view, and plain text on CLI and IDE surfaces.
 
 ### Update
 
@@ -133,7 +133,7 @@ Works in the Codex CLI, the Desktop App, IDE extensions, and Codex Cloud.
 
 ### Install
 
-Add the repository marketplace once, then install the unified bundle (all 14 skills, the hooks, and the MCP server):
+Add the repository marketplace once, then install the unified bundle (all 15 skills, the hooks, and the MCP server):
 
 ```bash
 codex plugin marketplace add andrian-syh/roblox-optimum
@@ -246,7 +246,7 @@ You can also install directly from GitHub: `opencode plugin add 'github:andrian-
 
 ### Skills, subagents, and MCP server
 
-- **Skills:** The plugin registers all 14 skills when OpenCode starts. Open one with `@eng-luau` or the `/skills` dialog; skills do not appear in the `/` command menu. If you define a skill with the same ID, yours is used.
+- **Skills:** The plugin registers all 15 skills when OpenCode starts. Open one with `@eng-luau` or the `/skills` dialog; skills do not appear in the `/` command menu. If you define a skill with the same ID, yours is used.
 - **Read-only subagents:** The plugin also registers `scout` and `auditor`. Both may only `read`, `glob`, and `grep`, and they ask before reading `.env` files. `auditor` can also load `eng-review` and call `check_luau` and `explain_finding`. Delete any `scout.md` or `auditor.md` copied into `~/.config/opencode/agents/` for an earlier release; a copy there takes the place of the registered agent.
 - **MCP server:** Add the local stdio server `ro` to `~/.config/opencode/opencode.json` (the same block as the generated `dist/opencode/opencode.json`): `"mcp": { "servers": { "ro": { "type": "local", "command": ["npx", "-y", "-p", "roblox-optimum", "roblox-mcp"], "codemode": false } } }`. `codemode: false` exposes `check_luau` directly to the model.
 - **Desktop inspector (`mcp_apps`):** Enable the `mcp_apps` flag in OpenCode Desktop to render `ui://roblox-optimum/inspector.html` when calling `get_standards`; TUI and CLI sessions receive text and structured JSON output.
@@ -374,7 +374,7 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
 
 ## How activation works
 
-1. At startup, Claude Code, Antigravity, and Codex index the 14 `<domain>-<variant>` skills (Codex by name only). In a Roblox project, every host also gets a short guide that names the skill for each kind of request, about 150 tokens. It comes back after a compaction, or every 50 model calls in Antigravity, which reports none. Other projects get no text. The start also triggers a background check of the API cache.
+1. At startup, Claude Code, Antigravity, and Codex index the 15 `<domain>-<variant>` skills (Codex by name only). In a Roblox project, every host also gets a short guide that names the skill for each kind of request, about 150 tokens. It comes back after a compaction, or every 50 model calls in Antigravity, which reports none. Other projects get no text. The start also triggers a background check of the API cache.
 2. Full `SKILL.md` guides and `references/` load on demand when you ask for a role workflow or invoke a skill directly (`/roblox-optimum:eng-luau`, `/ugc-3d`, or `$roblox-optimum:eng-luau` in Codex).
 3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs the Luau checker, staying silent (`0` tokens) on clean edits and reporting findings with line numbers when violations appear.
 4. When the agent is about to finish while a file it changed still has a serious finding (a purchase, saved data, a client value, a leak, or a frozen loop), Claude Code, Codex, and Antigravity send it back once per file to fix the problem or tell you about it. Minor findings hold the turn only in Antigravity, which delivers them there.

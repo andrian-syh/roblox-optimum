@@ -13,7 +13,7 @@ Roblox and Luau standards for AI agents, paired with deterministic multi-domain 
 <table>
 <tr>
 <td align="center" width="25%"><h3>Zero runtime deps</h3>Node.js 22+ built-ins only<br><sub>Clean supply chain; zero install scripts</sub></td>
-<td align="center" width="25%"><h3>6 role packs</h3>14 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 subagents that only read (<code>scout</code>, <code>auditor</code>)</sub></td>
+<td align="center" width="25%"><h3>6 role packs</h3>15 <code>&lt;domain&gt;-&lt;variant&gt;</code> skills<br><sub>Plus 2 subagents that only read (<code>scout</code>, <code>auditor</code>)</sub></td>
 <td align="center" width="25%"><h3>3 static validators</h3>Luau, 3D/UGC, and UI/WCAG<br><sub>Paired with Open Cloud Tier R/W/X/deny gate</sub></td>
 <td align="center" width="25%"><h3>Tier-1 parity</h3>Claude Code, Antigravity, Codex, OpenCode<br><sub>Plus portable <code>agent-plugins.org</code> &amp; <code>AGENTS.md</code></sub></td>
 </tr>
@@ -119,7 +119,7 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 <details>
 <summary><strong>Other ways in</strong></summary>
 
-- Install the unified `roblox-optimum` bundle for all 14 skills, 2 subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
+- Install the unified `roblox-optimum` bundle for all 15 skills, 2 subagents, hooks, and MCP validators, or install a single role pack (with `roblox-optimum-core` via `dependencies`): `claude plugin install roblox-optimum-engineering@roblox-optimum`.
 - Portable Tier-2 hosts (Cline, Cursor, Windsurf, Gemini CLI, Zed) read root `AGENTS.md`, `plugin.json`, `mcp.json`, or load skills via `npx skills add andrian-syh/roblox-optimum -g`.
 - Antigravity Studio MCP setup, `.lsp.json` (`luau-lsp`), `userConfig` (`supervision`, `lintMode`, `offlineMode`), upgrades, and uninstall commands are in [INSTALL.md](INSTALL.md).
 
@@ -131,7 +131,7 @@ Every pack groups 1 to 3 focused skills under the unified `roblox-optimum:` name
 
 | Pack | Skills and subagents | Covered disciplines | Primary workflows |
 | :--- | :--- | :--- | :--- |
-| `core` | `studio-ops`, subagent `scout` | All roles | Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud tiers and workflows, multi-client playtests |
+| `core` | `build-game`, `studio-ops`, subagent `scout` | All roles | From idea to release across disciplines, Studio MCP safety, Rojo/Argon/Azul/Script Sync, Open Cloud tiers and workflows, multi-client playtests |
 | `engineering` | `eng-luau`, `eng-review`, `eng-debug`, subagent `auditor` | Programming, QA, Tech Architecture | Luau architecture, 4 currency shards (`< 15 KB` each), exploit review scorecard, state debugging |
 | `art-3d-ugc` | `ugc-3d`, `art-world` | 3D Art, UGC, World, Anim, VFX, Audio | Style recipes, meshes and materials, 4,000-tri accessories, clothing cages, terrain and lighting, `check_asset_spec` |
 | `ui-2d` | `ui-ux-design`, `ui-ux-systems`, `art-2d` | UI/UX, 2D Art, Localization, A11y | User flows, responsive HUDs, WCAG contrast, `StyleSheet` tokens, sprites and icons, CTR thumbnails, `check_ui_spec` |
@@ -178,7 +178,7 @@ npx roblox-optimum sync                         # Refresh local Roblox API dump 
 node scripts/build-packs.mjs                    # Compile packs and manifests into dist/
 ```
 
-In-session slash skills (in Codex, type `$` instead of `/`): `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review`, `/roblox-optimum:eng-debug`, `/roblox-optimum:studio-ops`, `/roblox-optimum:ugc-3d`, `/roblox-optimum:art-world`, `/roblox-optimum:ui-ux-design`, `/roblox-optimum:ui-ux-systems`, `/roblox-optimum:art-2d`, `/roblox-optimum:design-systems`, `/roblox-optimum:economy-monetization`, `/roblox-optimum:growth-publishing`, `/roblox-optimum:data-analytics`, `/roblox-optimum:pm-production`, plus the subagents `roblox-optimum:scout` and `roblox-optimum:auditor`.
+In-session slash skills (in Codex, type `$` instead of `/`): `/roblox-optimum:build-game`, `/roblox-optimum:eng-luau`, `/roblox-optimum:eng-review`, `/roblox-optimum:eng-debug`, `/roblox-optimum:studio-ops`, `/roblox-optimum:ugc-3d`, `/roblox-optimum:art-world`, `/roblox-optimum:ui-ux-design`, `/roblox-optimum:ui-ux-systems`, `/roblox-optimum:art-2d`, `/roblox-optimum:design-systems`, `/roblox-optimum:economy-monetization`, `/roblox-optimum:growth-publishing`, `/roblox-optimum:data-analytics`, `/roblox-optimum:pm-production`, plus the subagents `roblox-optimum:scout` and `roblox-optimum:auditor`.
 
 ## Privacy and security
 
