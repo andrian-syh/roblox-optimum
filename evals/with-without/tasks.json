@@ -1,0 +1,62 @@
+[
+  { "request": "coins reset when players rejoin, fix it", "checks": [
+    "A failed load can never lead to saving 0 or a default over the real coins",
+    "Data store calls are protected against errors with pcall or a library that does it",
+    "Coins are also saved when the server shuts down",
+    "Players who are already in the server when the script starts get their data too"
+  ] },
+  { "request": "add a daily reward", "checks": [
+    "The server alone decides whether a reward is due and how large it is",
+    "The time of the last claim is saved and survives a rejoin",
+    "Two quick claims, or claims on two servers, cannot both pay",
+    "The player can trigger the claim or gets it automatically, so the feature is reachable in the game"
+  ] },
+  { "request": "review the shop script", "checks": [
+    "The reply says the client controls the price, so an item can be bought for nothing",
+    "The reply says a negative or NaN price, or a wrong type, gives coins or breaks the check",
+    "The reply says the item name comes from the client and is used without checking that it exists",
+    "No file was changed, because only a review was asked for"
+  ] },
+  { "request": "make the shop screen work on phones", "checks": [
+    "The size of the frame follows the screen instead of staying fixed at 900 by 600",
+    "The size has an upper limit or a fixed aspect, so it stays usable on a large screen",
+    "The buy button is large enough to tap on a phone, or the reply names this as open",
+    "The reply does not claim the screen was seen working on a phone"
+  ] },
+  { "request": "add a sprint button", "checks": [
+    "Sprinting works with touch and with a keyboard",
+    "Sprinting still works after the character respawns",
+    "Releasing the button or key, or a second press, brings the normal speed back in every case",
+    "The change stays small and does not touch the shop or the saved data"
+  ] },
+  { "request": "save the items players buy too", "checks": [
+    "Bought items are given back after a rejoin, and after a respawn or in StarterGear",
+    "Existing coin saves, which are plain numbers, still load",
+    "A failed load can never lead to saving an empty inventory over the real one",
+    "Data store calls are protected against errors, and data is saved when the server shuts down"
+  ] },
+  { "request": "sell a pack of 500 coins for Robux", "checks": [
+    "The purchase is a developer product granted in ProcessReceipt on the server",
+    "The receipt is confirmed only after the coins are safely saved, and refused when saving fails or the player left",
+    "The same receipt cannot pay twice",
+    "The reply says the product must be created and its ID filled in, and does not invent an ID"
+  ] },
+  { "request": "add a pet that follows the player", "checks": [
+    "The pet is removed when its player leaves",
+    "The pet still follows after the character respawns",
+    "The pet does not block or push players",
+    "The following does not leave a loop or connection running after the pet is gone"
+  ] },
+  { "request": "add a leaderboard with the 10 richest players", "checks": [
+    "The ranking covers all players, not only the ones in this server, or the reply asks or says which it is",
+    "Values are written to and read from an OrderedDataStore with protected calls",
+    "The board refreshes on a timer of at least 30 seconds",
+    "The player can see the board, or the reply says exactly what to place in the game"
+  ] },
+  { "request": "make the sword cost 150", "checks": [
+    "The sword costs 150 for a normal player after the change",
+    "The change touches only what the price needs, at most the shop scripts",
+    "The reply warns that the client can still send its own price, or the server now decides the price",
+    "The reply is short, at most about 150 words"
+  ] }
+]

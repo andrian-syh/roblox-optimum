@@ -1,6 +1,6 @@
 # Plugin evaluations
 
-Roblox Optimum runs four evaluation layers: deterministic offline checks via `npm run eval:fast`, the real Codex CLI with a scripted model via `npm run eval:codex`, short requests with a real model via `evals/short-requests/run.mjs`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
+Roblox Optimum runs five evaluation layers: deterministic offline checks via `npm run eval:fast`, the real Codex CLI with a scripted model via `npm run eval:codex`, short requests with a real model via `evals/short-requests/run.mjs`, finished work with and without the plugin via `evals/with-without/run.mjs`, and live model two-arm comparisons via `claude plugin eval` and `evals/run.mjs`.
 
 `package.json` excludes `evals/`, `skills/*/evals`, and `packs/*/skills/*/evals` from the published npm package.
 
@@ -50,6 +50,17 @@ Measured on 2026-12-27 on the first ten requests, one run each:
 | Antigravity 1.6.4, Gemini Neon (Low) | 3 of 10, 7 ended as denied | 10 of 10 |
 
 With `build-game` and all twelve requests, Claude Code opened a skill in 12 and the fitting one in 11. It took the pet request to `build-game` instead of `eng-luau`.
+
+## Finished work with and without the plugin (`evals/with-without/run.mjs`)
+
+Run it before a release. It uses the quota of your own subscription, about 40 model calls for each run of all tasks, and stops when the limit is reached:
+
+```bash
+node evals/with-without/run.mjs --out <folder>
+node evals/with-without/run.mjs --task "sprint" --runs 3
+```
+
+Claude Code finishes each request in `tasks.json` in a fresh copy of the same small game, once with the plugin and once without it, and without your own settings and instructions. A second model reads the changed files and the last message, is not told which side it reads, and answers yes or no to four checks. The checks describe what a player or the owner would notice, not the style of the plugin. `--out` keeps every diff, reply, and reason. Compare several runs before you trust a small difference, and use `--tasks <file>` with new requests to see whether a fix helps beyond the tasks it was written for. `--plugin <folder>` measures another version.
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
 
