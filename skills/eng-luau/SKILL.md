@@ -139,7 +139,7 @@ Confirm whether a member exists via the versioned API dump or an in-Studio probe
 - Wrap external and yielding calls (`DataStore`, `MarketplaceService`, `HttpService`, `TeleportService`) in `pcall` with retries and a stated failure policy.
 - Runtime rules ([runtime-rules.md](references/runtime-rules.md)) apply across all modes and libraries, including network payload budgeting; check [false-positives.md](references/false-positives.md) before flagging violations.
 - **System design preflight:** before non-trivial systems, settle: (1) which case applies, (2) platform ceilings, (3) server/client split and state ownership, (4) existing helper reuse, and (5) how it will be proven to work ([workflow.md](references/workflow.md#system-design-preflight)). Resolve Server Authority first for movement, physics, input, camera, animation timing, or simulation.
-- Before marking Luau work done, run [review-checklist.md](references/review-checklist.md) and `npx roblox-optimum --check <files>`.
+- Before marking Luau work done, run [review-checklist.md](references/review-checklist.md) and the `check_luau` tool on each changed script. Without the tool, run `npx roblox-optimum --check <files>`, which needs a network.
 
 ## Connected skills
 
