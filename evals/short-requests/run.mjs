@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Measures how often a real agent opens a fitting skill on short requests that never name
- * Roblox. Each request runs in a fresh copy of a small game and stops at the first skill, the
- * first edit, or the answer, so a run costs little quota.
+ * Roblox. Each request runs in a fresh copy of a small game and stops once a skill opened, at
+ * the first edit, or at the answer, so a run costs little quota.
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -35,13 +35,16 @@ const AGENTS = {
       "--permission-mode", "acceptEdits", "--max-turns", "12", "--no-session-persistence", "--output-format", "stream-json", "--verbose",
     ],
     calls: (event) =>
-      event.type === "assistant" ? event.message.content.filter((part) => part.type === "tool_use").map((part) => ({ name: part.name, input: part.input })) : [],
+      event.type === "assistant" ? event.message.content.filter((part) => part.type === "tool_use").map((part) => ({ id: part.id, name: part.name, input: part.input })) : [],
+    results: (event) =>
+      event.type === "user" ? [event.message.content].flat().filter((part) => part.type === "tool_result").map((part) => ({ id: part.tool_use_id, ok: part.is_error !== true })) : [],
     ending: (event) => (event.type === "result" ? "answer" : undefined),
   },
   antigravity: {
     command: "agy",
     args: (request, { model }) => ["-p", request, "--model", model, "--mode", "accept-edits", "--output-format", "stream-json", "--print-timeout", "110s"],
-    calls: ({ step_update: step }) => (step?.step_type === "tool" ? [{ name: step.tool_name, input: step.tool_info?.parameters }] : []),
+    calls: ({ step_update: step }) => (step?.step_type === "tool" ? [{ id: step.step_index, name: step.tool_name, input: step.tool_info?.parameters }] : []),
+    results: ({ step_update: step }) => (step?.step_type === "tool" && step.state !== "ACTIVE" ? [{ id: step.step_index, ok: step.state === "DONE" }] : []),
     ending: ({ event, result }) => (event !== "result" ? undefined : result.denied_actions?.length > 0 ? "denied" : "answer"),
   },
 };
@@ -65,6 +68,7 @@ function runRequest(request, options) {
   return new Promise((done, fail) => {
     const child = spawn(agent.command, agent.args(request, options), { cwd: game, stdio: ["ignore", "pipe", "ignore"] });
     const skills = [];
+    const asked = new Map();
     let outcome;
     let buffer = "";
 
@@ -88,10 +92,14 @@ function runRequest(request, options) {
         }
         for (const call of agent.calls(event)) {
           const skill = skillOf(call);
-          if (skill) {
-            if (!skills.includes(skill)) skills.push(skill);
-            settle("skill");
-          } else if (EDIT.test(call.name)) settle("edit");
+          if (skill) asked.set(call.id, skill);
+          else if (EDIT.test(call.name)) settle("edit");
+        }
+        for (const { id, ok } of agent.results(event)) {
+          const skill = asked.get(id);
+          if (!skill) continue;
+          if (ok) skills.push(skill);
+          settle(ok ? "skill" : "refused");
         }
         const ending = agent.ending(event);
         if (ending) settle(ending);
@@ -131,7 +139,7 @@ async function work() {
     const { request, skills: expected } = queue.shift();
     const { skills, outcome } = await runRequest(request, values);
     const fits = skills.some((skill) => expected.includes(skill));
-    results.push({ opened: skills.length > 0, fits, valid: ["skill", "edit", "answer"].includes(outcome) });
+    results.push({ opened: skills.length > 0, fits, valid: ["skill", "edit", "answer", "refused"].includes(outcome) });
     process.stdout.write(`${fits ? "fits " : skills.length > 0 ? "other" : "none "} ${outcome.padEnd(7)} ${skills.join(", ").padEnd(22)} ${request}\n`);
   }
 }

@@ -29,7 +29,7 @@ Run it after a change to the Codex adapter, the hooks, or the MCP server, and wh
 npm run eval:codex
 ```
 
-`evals/codex-e2e.mjs` installs the checkout into a temporary Codex home, so your own `~/.codex` stays untouched. It needs `codex` on the `PATH` and no account: a local server plays the model and sends scripted tool calls, and `evals/fake-studio.mjs` stands in for Roblox Studio and logs which calls get through. The suite covers the skill guide, the Luau check, the Open Cloud gate, the MCP server, project settings from a subfolder, the `scout` role, compaction, and a crashed gate. It proves what Codex does with the plugin, not how well a model follows the skills.
+`evals/codex-e2e.mjs` installs the checkout into a temporary Codex home, so your own `~/.codex` stays untouched. It needs `codex` on the `PATH` and no account: a local server plays the model and sends scripted tool calls, and `evals/fake-studio.mjs` stands in for Roblox Studio and logs which calls get through. The suite covers the skill guide, the Luau check, the reminder at the end of a turn, the Open Cloud gate, the MCP server, project settings from a subfolder, the `scout` role, compaction, and a crashed gate. It proves what Codex does with the plugin, not how well a model follows the skills.
 
 ## Short requests (`evals/short-requests/run.mjs`)
 
@@ -40,13 +40,13 @@ node evals/short-requests/run.mjs --agent claude --model sonnet
 node evals/short-requests/run.mjs --agent antigravity --model gemini-4-neon-low
 ```
 
-Ten requests such as "add a sprint button" run in fresh copies of the small game in `evals/short-requests/game/`. A run stops at the first skill, the first edit, or the answer, and counts when the skill fits the request. The game holds bugs on purpose. `--plugin <folder>` compares another version in Claude Code. Antigravity uses its installed copy of the plugin, and `--overlay <folder>` adds files to the game, such as a workspace copy under `.agents/plugins/roblox-optimum`. A run that needs a permission it does not have ends as `denied` and does not count.
+Ten requests such as "add a sprint button" run in fresh copies of the small game in `evals/short-requests/game/`. A run stops once a skill opened, at the first edit, or at the answer, and counts when the skill fits the request. A skill the agent asked for but could not open ends as `refused` and counts as a miss. The game holds bugs on purpose. `--plugin <folder>` compares another version in Claude Code. Antigravity uses its installed copy of the plugin, and `--overlay <folder>` adds files to the game, such as a workspace copy under `.agents/plugins/roblox-optimum`. A run that needs a permission it does not have ends as `denied` and does not count.
 
 Measured on 2026-12-27, one run per request:
 
-| Agent and model | Without the guide | With the guide |
+| Agent and model | Release 2.1.6 | With the guide |
 | :--- | :--- | :--- |
-| Claude Code 2.1.346, Sonnet 5.5 | 2 of 10 | 10 of 10 |
+| Claude Code 2.1.346, Sonnet 5.5 | 0 of 10, 2 refused | 10 of 10 |
 | Antigravity 1.6.4, Gemini Neon (Low) | 3 of 10, 7 ended as denied | 10 of 10 |
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
