@@ -24,6 +24,9 @@ A new skill leads a game from idea to release, agents open the fitting skill on 
 - Moved the key steps to the start of the server instructions, because Codex shows the model only that part.
 - Changed the Codex denial of an irreversible Open Cloud call to tell the agent to hand the call to the user.
 - Changed the reminder after a Codex compaction to run the checker from the plugin, which needs no network.
+- Changed the purchase guidance to save the receipt in the same write as the coins, so a retry cannot pay twice.
+- Changed the save guidance to wait on shutdown for saves that are already running.
+- Changed the input guidance to give every player action touch, keyboard, and gamepad.
 - Changed the last step of `eng-luau` to use the `check_luau` tool first, because `npx` fails without a network.
 
 ### Removed

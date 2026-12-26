@@ -54,7 +54,9 @@ ROBLOX LUAU SKILL - INVARIANT CARD
 4  Clean up everything created. Every connection has an owner and a teardown path.
 5  No avoidable per-frame garbage. Never poll what has a signal.
    Cold paths are exempt, and periodic work on a timer is scheduling.
-6  UpdateAsync + backoff. Save on PlayerRemoving. Flush on BindToClose.
+6  UpdateAsync + backoff. Save on PlayerRemoving. BindToClose waits until every
+   save has finished, also one that PlayerRemoving already started.
+   A purchase and its PurchaseId are saved in the same write.
 7  Re-validate after every yield: player gone? instance dead? session changed?
    Only where a yield sits between the check and its use.
 8  Never add --!strict unbidden. Never make a [Beta] feature the production default.
@@ -136,6 +138,7 @@ Confirm whether a member exists via the versioned API dump or an in-Studio probe
 - Use `game:GetService()` rather than direct indexing (`workspace` global is allowed), prefer `const` where appropriate for immutable bindings, and stay framework-agnostic (bind by tags and attributes, discover by service, assume no folder layout).
 - Discouraged-but-working APIs (`Instance.new` parent argument, `FireAllClients`) are Advisory at most, never errors.
 - Wrap external and yielding calls (`DataStore`, `MarketplaceService`, `HttpService`, `TeleportService`) in `pcall` with retries and a stated failure policy.
+- Give every player action a touch, keyboard, and gamepad input, also when the request names only a button ([patterns/world.md](references/patterns/world.md#input-client)).
 - Runtime rules ([runtime-rules.md](references/runtime-rules.md)) apply across all modes and libraries, including network payload budgeting; check [false-positives.md](references/false-positives.md) before flagging violations.
 - **System design preflight:** before non-trivial systems, settle: (1) which case applies, (2) platform ceilings, (3) server/client split and state ownership, (4) existing helper reuse, and (5) how it will be proven to work ([workflow.md](references/workflow.md#system-design-preflight)). Resolve Server Authority first for movement, physics, input, camera, animation timing, or simulation.
 - Before marking Luau work done, run [review-checklist.md](references/review-checklist.md) and the `check_luau` tool on each changed script. Without the tool, run `npx roblox-optimum --check <files>`, which needs a network.

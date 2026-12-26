@@ -48,6 +48,8 @@ local targetInstance = targetHandle:Get()
 
 - New projects: use the **Input Action System** (`InputAction`/`InputBinding`) rather than raw `UserInputService`. It is **[GA]** ([currency/ui-input-audio.md](../currency/ui-input-audio.md)) and mandatory under Server Authority; it handles rebinding and cross-device out of the box. Fall back to `ContextActionService` where a legacy environment predates it.
 - Legacy projects: `ContextActionService` over raw `UserInputService.InputBegan` for gameplay actions, since it stacks and unbinds cleanly with UI and tools.
+- **A button on screen is one way in, not the only one.** Bind the same action to touch, a key, and a gamepad button, and say which ones you chose. Leave one out only when the user limits the devices.
+- **An on/off action must end in the right state.** A rate limit that drops the "off" message leaves the player sprinting. Apply the latest state after the limit instead of dropping it, set it again on respawn, and restore the value the character had, not a fixed number.
 - Never read input on the server; the client sends validated *intents*.
 
 ## Anti-Patterns (reject on sight)

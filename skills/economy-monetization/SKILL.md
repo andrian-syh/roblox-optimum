@@ -30,9 +30,10 @@ Goal order: strict policy and legal compliance, inflation-controlled sink/faucet
 ## Workflow
 
 1. **Model faucets, sinks, and EV:** map every currency source (`Source`) and drain (`Sink`), compute `EV` per loop, and isolate seasonal events behind event-only currencies.
-2. **Select monetization surfaces:** place consumables on Developer Products (`ProcessReceipt`), permanent conveniences on Passes, recurring bundles/VIP on Subscriptions, and non-intrusive opt-in value on Rewarded Video (`13+`, `AreAdsAllowed`).
-3. **Wire compliance & anti-arbitrage:** hook `PolicyService`, `GetUsersPriceLevelsAsync` on trades/gifts, single-table odds disclosure, and Open Cloud `Transaction Refunded` webhook revocation.
-4. **Instrument and iterate:** log `LogEconomyEvent` after confirmed grants, run pricing/bundle `Experiments`, and deploy tuned rates via `ConfigService`.
+2. **Grant and receipt in one write:** save the `PurchaseId` in the same `UpdateAsync` as the coins or item. A separate receipt store pays twice after a crash between the two writes. Open `eng-luau` before you write the handler.
+3. **Select monetization surfaces:** place consumables on Developer Products (`ProcessReceipt`), permanent conveniences on Passes, recurring bundles/VIP on Subscriptions, and non-intrusive opt-in value on Rewarded Video (`13+`, `AreAdsAllowed`).
+4. **Wire compliance & anti-arbitrage:** hook `PolicyService`, `GetUsersPriceLevelsAsync` on trades/gifts, single-table odds disclosure, and Open Cloud `Transaction Refunded` webhook revocation.
+5. **Instrument and iterate:** log `LogEconomyEvent` after confirmed grants, run pricing/bundle `Experiments`, and deploy tuned rates via `ConfigService`.
 
 ## Connected skills
 
