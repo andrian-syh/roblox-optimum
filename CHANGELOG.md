@@ -6,10 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Made the Codex plugin reliable, after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
+Agents now open the fitting skill on short requests, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
 
 ### Added
 
+- Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
 - Added the Codex subagent roles to the plugin and the package, in `.codex/agents/`, ready to copy.
 - Added `project_dir` to `classify_open_cloud_call`, so Codex can name the project that lists the dev universes.
 

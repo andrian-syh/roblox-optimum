@@ -32,6 +32,10 @@ The repository isolates five manifest ecosystems so native package managers do n
 | OpenCode V2 | `package.json` (`exports["./server"]`), `scripts/opencode-plugin.mjs`, `dist/opencode/` | Loads the zero-dependency ESM V2 plugin (`{ id, setup }`) via `exports["./server"]` without adding a root `.opencode/` folder, and compiles `opencode.json` plus V2 subagents under `dist/opencode/`. |
 | Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema with reverse-DNS `extensions` only. |
 
+## Skill guide
+
+Agents skip a skill on a short request that never names Roblox. `SKILL_GUIDE` in `scripts/lib/core/hooks-handler.mjs` lists the skill for each kind of request, and each adapter delivers it before the first model call, in Roblox projects only: `SessionStart` in Claude Code, Codex, and Antigravity, and the `context` hook in OpenCode. The hook runs in the foreground, because a background hook answers too late. A test holds the guide under 800 bytes and checks that it names every skill.
+
 ## Project settings
 
 `readProjectConfig()` in `scripts/lib/core/project.mjs` reads the nearest `.roblox-optimum.json` between a folder and the root of its Git repository. Outside a repository it reads that folder only, so a file higher up on the disk never applies. Every host therefore finds the settings from a subfolder, and the lint mode comes from the project of the checked file. An MCP server that starts outside the project, as in Codex, takes the folder from the `project_dir` argument.

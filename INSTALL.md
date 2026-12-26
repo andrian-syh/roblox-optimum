@@ -169,7 +169,7 @@ To pause without removing files, set `enabled = false` under `[plugins."roblox-o
 
 ### Choosing a skill
 
-Codex shows the model the names of the installed skills and leaves out their descriptions. Name the skill for a specialist task, for example `$roblox-optimum:economy-monetization`. To include the descriptions again, add this to `~/.codex/config.toml` and restart Codex:
+Codex shows the model the names of the installed skills and leaves out their descriptions, so in a Roblox project the session start hook says which skill fits which request. You can also name the skill for a specialist task, for example `$roblox-optimum:economy-monetization`. To include the descriptions again, add this to `~/.codex/config.toml` and restart Codex:
 
 ```toml
 [features]
@@ -182,7 +182,7 @@ omit_skill_descriptions = false
 | :--- | :--- | :--- |
 | Luau check | `apply_patch`, and the Studio tools `multi_edit` and `execute_luau` | Reports findings with line numbers and stays silent on clean code |
 | Open Cloud gate | `open_cloud_invoke` | Passes a read, warns on a reversible write (Tier W), and denies an irreversible (Tier X) or break-glass call |
-| Session start | A new, resumed, cleared, forked, or compacted chat | Refreshes the API cache, and restores the core rules after a compaction |
+| Session start | A new, resumed, cleared, forked, or compacted chat | Names the skills in a Roblox project, refreshes the API cache, and restores the core rules after a compaction |
 
 - The gate denies a Tier X call instead of asking, because Codex has no `"ask"` answer for `PreToolUse`. Run such a call yourself. When the gate fails or times out, Codex blocks the call.
 - A file written through the shell passes no check. Ask Codex to run `check_luau` on it.
@@ -373,7 +373,7 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
 
 ## How activation works
 
-1. At startup, Claude Code, Antigravity, and Codex index the 14 `<domain>-<variant>` skills (Codex by name only), and silent `SessionStart` triggers a non-blocking currency-cache check (`0` context tokens).
+1. At startup, Claude Code, Antigravity, and Codex index the 14 `<domain>-<variant>` skills (Codex by name only). In a Roblox project, every host also gets a short guide that names the skill for each kind of request, about 150 tokens. It comes back after a compaction, or every 50 model calls in Antigravity, which reports none. Other projects get no text. The start also triggers a background check of the API cache.
 2. Full `SKILL.md` guides and `references/` load on demand when you ask for a role workflow or invoke a skill directly (`/roblox-optimum:eng-luau`, `/ugc-3d`, or `$roblox-optimum:eng-luau` in Codex).
 3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs the Luau checker, staying silent (`0` tokens) on clean edits and reporting findings with line numbers when violations appear.
 4. For hosts using only core skills upfront, `roblox-mcp` serves inactive packs on demand via SEP-2640 (`skills/list` and `skills/get`).
