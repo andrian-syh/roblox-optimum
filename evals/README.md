@@ -62,6 +62,17 @@ node evals/with-without/run.mjs --task "sprint" --runs 3
 
 Claude Code finishes each request in `tasks.json` in a fresh copy of the same small game, once with the plugin and once without it, and without your own settings and instructions. A second model reads the changed files and the last message, is not told which side it reads, and answers yes or no to four checks. The checks describe what a player or the owner would notice, not the style of the plugin. `--out` keeps every diff, reply, and reason. Compare several runs before you trust a small difference, and use `--tasks <file>` with new requests to see whether a fix helps beyond the tasks it was written for. `--plugin <folder>` measures another version.
 
+Measured on 2026-12-27 with Claude Code 2.1.346, Sonnet 5.5 for the work and Opus as the judge, two runs of each task:
+
+| Checks passed | With the plugin | Without it |
+| :--- | :--- | :--- |
+| All ten tasks | 70 of 80 | 66 of 80 |
+| Saving items and selling coins | 15 of 16 | 9 of 16 |
+| The other eight tasks | 55 of 64 | 57 of 64 |
+| Average time for a task | 27 s | 18 s |
+
+The gain is in saved data and purchases. The known miss with the plugin is a shutdown that does not wait for a save that `PlayerRemoving` started, in the task about lost coins.
+
 ## Two-arm plugin evaluation (`claude plugin eval`)
 
 Case directories under `evals/cases/` follow the `claude plugin eval` layout (`prompt.md` + `graders/*.md`) and cover all 6 role packs and 10 user roles. Each case pairs deterministic graders (`tool_used`, `regex`) with an `llm` rubric, marking plugin-specific checks `arm: with-only`.
