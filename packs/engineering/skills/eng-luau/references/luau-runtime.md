@@ -36,8 +36,8 @@ Code that follows the skill's normal rules (connect at setup time, react to even
 | `os.clock()` | Durations and benchmarks (monotonic, high precision) | Wall-clock timestamps |
 | `time()` | Gameplay timers (seconds since this game instance began running) | Anything persisted across sessions |
 | `os.time()` | Persistent timestamps (Unix epoch, UTC): offline progress, cooldown expiry in saved data | Sub-second precision |
-| `DateTime` | Storing, formatting, and parsing calendar timestamps (timezone-safe) |: |
-| `workspace:GetServerTimeNow()` | Client-server synchronized clock: lag compensation, synced countdowns |: |
+| `DateTime` | Storing, formatting, and parsing calendar timestamps (timezone-safe) | None |
+| `workspace:GetServerTimeNow()` | Client-server synchronized clock: lag compensation, synced countdowns | None |
 
 `tick()` is discouraged, not deprecated: Roblox documents its issues (timezone-dependent wall clock) without tagging it. Replace it per the table; the checker reports it as discouraged.
 

@@ -2,7 +2,7 @@
 
 Blueprints for systems that compare players or gate rewards on time. Both are ordinary-looking systems with sharp, well-known edges.
 
-**Preflight:** identify the case to check ceilings ([limits-budgets.md](../limits-budgets.md)) to fix the server/client split to check for a library overlay ([community-libraries.md](../community-libraries.md)) to decide how you will verify it (verification.md (see `studio-ops`)).
+**Preflight:** identify the case, check ceilings ([limits-budgets.md](../limits-budgets.md)), fix the server/client split, check for a library overlay ([community-libraries.md](../community-libraries.md)), and decide how you will verify it (verification.md (see `studio-ops`)).
 
 ## Leaderboards
 

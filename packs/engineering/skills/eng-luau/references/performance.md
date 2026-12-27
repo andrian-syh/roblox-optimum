@@ -17,7 +17,7 @@ Match the symptom to where the cost actually lives. Guessing this wrong is why "
 | A spike at one moment (round start, teleport, first hit) | Bulk work in a single frame, or assets loading on demand | [device-performance.md](device-performance.md) time-slicing, plus pooling and preloading |
 | Only low-end devices suffer | Memory ceiling or fill rate, not algorithmic cost | [device-performance.md](device-performance.md) |
 | Stutter only when a network event fires | Payload size or a burst of remote calls | [Network](performance-profiling.md#network) |
-| Ping high for everyone while client FPS looks fine | The **server** is missing its frame: check Server Jobs to Heartbeat to Steps Per Sec (capped at 60) | [Physics queries and contact detection](performance.md#physics-queries-and-contact-detection), [Network](performance-profiling.md#network) |
+| Ping high for everyone while client FPS looks fine | The **server** is missing its frame: check Server Jobs > Heartbeat > Steps Per Sec (capped at 60) | [Physics queries and contact detection](performance.md#physics-queries-and-contact-detection), [Network](performance-profiling.md#network) |
 | Data Ping far above Network Ping | Replication queues are backed up, not the connection | [Network](performance-profiling.md#network), [device-performance.md](device-performance.md#bandwidth-per-player) |
 | Crashes on low-end devices, fine elsewhere | Memory, not compute | [device-performance.md](device-performance.md#memory-on-low-end-devices) |
 | Slow to get into the game | Join payload and asset loading, not runtime cost | [device-performance.md](device-performance.md#join-time) |
@@ -56,7 +56,7 @@ From Luau's own performance documentation: these are properties of the implement
 
 - **Hoist out of hot loops.** Anything inside `RunService` callbacks, `while` loops, or per-entity iteration must not: create tables/closures, concatenate strings, call `Instance:FindFirstChild`/`WaitForChild`/`GetChildren`, or index deep Instance paths. Resolve references once in VARIABLES or at connection time. What counts as a *hot* path, and which allocations are genuinely irreducible, is defined in [false-positives.md](false-positives.md#performance--hot-loops-define-hot-first): hoist only what can be hoisted, and reuse with `table.clear` when a per-iteration table is unavoidable.
 - **Cache repeated lookups.** `local floor = math.floor` matters only in extreme hot paths; caching *Instance* lookups and *attribute reads* matters everywhere.
-- **Put work on the right scheduler phase.** The frame runs `PreAnimation` to `PreSimulation` to physics to `PostSimulation` to `PreRender`/`BindToRenderStep` to render, and the phase decides whether your work is seen or overwritten:
+- **Put work on the right scheduler phase.** The frame runs `PreAnimation`, `PreSimulation`, physics, `PostSimulation`, `PreRender`/`BindToRenderStep`, and render, in that order, and the phase decides whether your work is seen or overwritten:
   - **`PreSimulation`** for gameplay logic that *feeds* physics (applying a velocity), and for **`Motor6D.Transform` writes**: Animators overwrite transforms written later in the frame.
   - **`PostSimulation`** (`Heartbeat`) for logic that *reacts* to physics results, such as reading a resulting position. This is where general gameplay logic belongs.
   - **`PreRender`/`BindToRenderStep`** only for camera and input-dependent visual work, client-side. It blocks the frame.
@@ -84,7 +84,7 @@ From Luau's own performance documentation: these are properties of the implement
     - **ReadParallel / Safe:** `workspace:Raycast`, spatial bounds reads, instance property reads, pure math/geometry, `buffer` operations, and `SharedTable` reads/writes are safe to execute concurrently in the parallel phase (`task.desynchronize()`). `SharedTable` is the thread-safe structure for results several actors update, and its updates are atomic.
     - **Unsafe (Serial only):** DataModel mutation (changing `CFrame`, `Parent`, creating/destroying Instances, `workspace:BulkMoveTo`, `Terrain:WriteVoxels`) is unsafe in parallel and throws errors or creates race conditions. **`require()` cannot be called during a parallel phase**: resolve every module in serial before desynchronizing.
     - **Entering parallel:** `task.desynchronize()` from inside an `Actor`, `signal:ConnectParallel(callback)` for a signal handler, or `Actor:BindToMessageParallel(name, callback)` for actor messages. The engine's thread-safety documentation is the authority on whether a specific API is callable in parallel; the split above is the shape, not the whole list.
-  - **Execution pattern (Parallel Compute to Batch Serial Write):**
+  - **Execution pattern (compute in parallel, then write in one serial batch):**
     1. Call `task.desynchronize()` to enter parallel execution.
     2. Perform heavy calculations, spatial reads, or raycasts.
     3. Store computed results in a local buffer or `SharedTable`.

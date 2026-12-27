@@ -95,7 +95,7 @@ Every rule in this skill applies to every genre, but each genre has a **dominant
 - Lighting: prefer baked/local lighting moods per zone over global changes; changing many light properties per frame is expensive, so tween sparingly.
 - Audio: positional `AudioEmitter`/acoustic simulation where available; preload critical sounds (`ContentProvider:PreloadAsync`) at chapter starts, not mid-scare.
 - Cutscenes/camera: client-side on `PreRender`/camera scriptable mode; server only orchestrates *when*, never *how* the camera moves.
-- Event scripting: data-driven trigger zones (tags + attributes) to sequence runner module, not one script per scare.
+- Event scripting: data-driven trigger zones (tags + attributes) that start one sequence runner module, not one script per scare.
 - Monster AI server-side for authority, but telegraph movement client-side (animation lead-in) to hide latency.
 
 ## Social / Hangout / Roleplay

@@ -2,7 +2,7 @@
 
 Blueprints for the cross-cutting layers: how state reaches the screen, how abuse is throttled, and how you find out what is actually happening in production.
 
-**Preflight:** identify the case to check ceilings ([limits-budgets.md](../limits-budgets.md)) to fix the server/client split to decide how you will verify it (verification.md (see `studio-ops`)).
+**Preflight:** identify the case, check ceilings ([limits-budgets.md](../limits-budgets.md)), fix the server/client split, and decide how you will verify it (verification.md (see `studio-ops`)).
 
 ## HUD and state sync
 
@@ -30,7 +30,7 @@ Blueprints for the cross-cutting layers: how state reaches the screen, how abuse
 **Server/client:** entirely server-side. Client-side checks are UX, never enforcement.
 **Assembly:**
 1. Build **one** rate-limit module with a per-player, per-action budget, and call it from every remote handler rather than reimplementing per handler.
-2. Apply the validation order from cheapest to most expensive: type and shape to rate to ownership and authorization to game-state plausibility.
+2. Apply the validation order from cheapest to most expensive: type and shape, rate, ownership and authorization, game-state plausibility.
 3. Clear all per-player buckets in `PlayerRemoving`.
 4. **Escalate, do not insta-kick.** Log, then soft-fail, then act. Mobile lag spikes produce honest bursts that look like spam.
 5. Log rejections with context (player, action, arguments, rate) so thresholds are tuned from data rather than guesses.

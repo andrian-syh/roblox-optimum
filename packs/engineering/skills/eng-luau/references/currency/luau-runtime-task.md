@@ -41,7 +41,7 @@ Quote these from `create.roblox.com/docs/performance-optimization`:
 | Frame budget | 60 FPS = 16.67 ms; 30 = 33.33 ms, 120 = 8.33 ms, 240 = 4.17 ms |
 | Scene budget | Under 1,000 draw calls and 1,000,000 triangles in a worked example for one baseline device, not a platform limit |
 | Server memory | `6.25 GiB + (100 MiB * largest_number_of_connected_players)`; keep below 50%; not released when players leave |
-| Server frame rate | Heartbeat capped at 60 Steps Per Sec |
+| Server frame rate | Heartbeat is capped at 60 (Server Jobs > Heartbeat > Steps Per Sec) |
 | Client crash rate | Sample alerts fire above 2% overall and 3% on phones and tablets |
 | Device distribution | About 65% Android (60% at 2 to 4 GB RAM, 35% at 4 to 8 GB); 50%+ at 10,000 to 20,000 Passmark |
 | Thermal test | 10 to 15 minutes of active play |
@@ -53,7 +53,7 @@ This skill's starting heuristics (present as starting points, never as platform 
 
 ## Promotion paths and maintenance
 
-- **Luau:** `RFC merged` to `upstream released` (numbered `luau-lang/luau` tag) to `[Verify]` to `[GA]` (Roblox release note, DevForum announcement, or Studio test). Upstream release alone never makes a row `[GA]`.
+- **Luau:** a feature moves from `RFC merged` to `upstream released` (numbered `luau-lang/luau` tag), then `[Verify]`, then `[GA]` (Roblox release note, DevForum announcement, or Studio test). Upstream release alone never makes a row `[GA]`.
 - **Engine:** `release note` to `[Undocumented]` (present in API dump with version) to `[GA]` (documented on Creator Docs).
 - **Never demote or delete a row because a reference page lacks it.** Only the API dump retires a member.
 

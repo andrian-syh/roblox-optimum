@@ -79,7 +79,7 @@ local function allowRate(player: Player, action: string, maxPerWindow: number, w
 end
 ```
 
-Clear `buckets[player]` in `PlayerRemoving`. Escalate repeat offenders (log to soft-fail to kick) instead of kicking on the first violation: mobile lag spikes cause honest bursts.
+Clear `buckets[player]` in `PlayerRemoving`. Escalate repeat offenders (log, then soft-fail, then kick) instead of kicking on the first violation: mobile lag spikes cause honest bursts.
 
 3. **Value sanity.** Numbers from a client can be `NaN` or infinite. **`NaN` is uniquely dangerous: its `typeof` is `"number"` and it fails every comparison**, so `value > 0 and value < MAX` silently passes it straight through into your state, a CFrame, or a save. Reject with `math.isfinite` before any range check ([edge-cases.md](edge-cases.md#numbers)).
 4. **Shape, not just type.** A table can impersonate an object. `typeof(instance) == "Instance"` is the real check, and for anything reachable by path, confirm ancestry with `:IsDescendantOf()` rather than trusting a name or a shape. A complex payload can mimic what would otherwise look like an ordinary object reference.
@@ -118,7 +118,7 @@ Where design cannot remove an exploit, detect it server-side from behavior, and 
 - **Action cadence**: human input varies; a macro fires on a metronome. Perfect regularity is itself the signal.
 - **Honeypots**: a decoy remote no legitimate client ever fires. High confidence, but only worth having where a false trigger is impossible by construction.
 
-**The ladder, in order:** silent logging to quiet mitigation (the exploit simply does nothing) to temporary restriction to visible enforcement. Prefer actions you can roll back; a temporary suspension or a reverted grant survives being wrong, a permanent ban does not.
+**The ladder, in order:** silent logging, quiet mitigation (the exploit simply does nothing), temporary restriction, visible enforcement. Prefer actions you can roll back; a temporary suspension or a reverted grant survives being wrong, a permanent ban does not.
 
 **One heuristic is never enough.** Accumulate suspicion across several independent signals before escalating, and assume false positives exist: lag, a slow device, and an unusual-but-legitimate playstyle all look strange in a log.
 

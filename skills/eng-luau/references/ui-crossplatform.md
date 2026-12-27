@@ -81,7 +81,7 @@ A full cascade exists in the engine, and hand-setting properties across dozens o
 - **Tokens** are stylesheet attributes referenced with `$`, and **themes** are swappable token sets: light and dark without duplicating rules. A script switches them with `StyleSheet:SetDerives()`, which is the one part of this system that belongs in code.
 - **Transitions** tween styled property changes through a `TweenInfo`, so hover and press states animate without a single connection.
 - **`StyleQuery`** applies rules conditionally on `MinSize`/`MaxSize`, `AspectRatioRange`, `PreferredInput`, `PreferredTextSize`, `ViewportDisplaySize`, and `ReducedMotionEnabled`: the cheapest correct answer to responsive layout and to three accessibility settings at once. Conditions are set with `SetCondition`/`SetConditions`, read back with `GetCondition`/`GetConditions`, and `IsActive` reports whether the query currently matches. **An invalid condition name fails silently** rather than erroring, so confirm `IsActive` flips instead of assuming a typo would announce itself.
-- Sheets are normally authored in Studio's **Style Editor** (UI tab to Create Design), which is worth saying out loud to a user: propose the rules, and let them live in the editor rather than being rebuilt in code. A project already on Fusion or React-lua keeps its own idiom instead of mixing two systems.
+- Sheets are normally authored in Studio's **Style Editor** (**UI** tab > **Create Design**), which is worth saying out loud to a user: propose the rules, and let them live in the editor rather than being rebuilt in code. A project already on Fusion or React-lua keeps its own idiom instead of mixing two systems.
 
 ## Text, input, and filtering
 

@@ -2,7 +2,7 @@
 
 Blueprints for systems where fairness and server CPU collide. Every recipe here depends on the place's authority mode, so **resolve that first** ([server-authority.md](../server-authority.md)): the answers differ.
 
-**Preflight:** identify the case to confirm the authority mode to check ceilings ([limits-budgets.md](../limits-budgets.md)) to fix the server/client split to decide how you will verify it (verification.md (see `studio-ops`)).
+**Preflight:** identify the case, confirm the authority mode, check ceilings ([limits-budgets.md](../limits-budgets.md)), fix the server/client split, and decide how you will verify it (verification.md (see `studio-ops`)).
 
 ## Damage and hit validation
 

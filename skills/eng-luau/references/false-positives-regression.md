@@ -79,9 +79,9 @@ Only the **deprecated** column is a Correctness (or Blocker) finding. The **disc
 |---|---|
 | `wait`/`spawn`/`delay`, `:connect`/`:wait` lowercase | `Instance.new(class, parent)` parent-arg (a perf anti-pattern, not deprecated) |
 | Body movers (`BodyVelocity`/`BodyGyro`/...) | `FireAllClients` where a targeted list would suffice |
-| `Humanoid:LoadAnimation`, `Part.Velocity`/`RotVelocity` | `RemoteFunction` clienttoserver (fine with a timeout mindset) |
+| `Humanoid:LoadAnimation`, `Part.Velocity`/`RotVelocity` | `RemoteFunction` from client to server (fine with a timeout mindset) |
 | `SetPrimaryPartCFrame`/`GetPrimaryPartCFrame`, `Camera.CoordinateFrame` | `pairs`/`ipairs` (never a finding) |
-| `Player:GetRankInGroupAsync`/`GetRoleInGroupAsync` to `GroupService:GetRolesInGroupAsync` | |
+| `Player:GetRankInGroupAsync`/`GetRoleInGroupAsync` (use `GroupService:GetRolesInGroupAsync`) | |
 | `GuiObject:TweenPosition`/`TweenSize`/`TweenSizeAndPosition` to `TweenService:Create`, `GuiObject.Transparency` to `BackgroundTransparency`/`TextTransparency` | `tick()` (untagged, but timezone-dependent: use `os.clock`/`os.time`) |
 
 The `GuiObject` row carries a caveat worth stating in the finding itself: those four are tagged deprecated in the **API dump** but are not yet in the published deprecated index ([currency/ui-input-audio.md](currency/ui-input-audio.md)). Report them, and say the tag comes from the dump: an author who checks the index and finds nothing is not wrong, only reading the slower source.

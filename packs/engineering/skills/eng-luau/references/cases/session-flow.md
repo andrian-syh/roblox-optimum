@@ -2,7 +2,7 @@
 
 Blueprints for the systems that move players through time and across servers. These fail quietly in a single-Play test and loudly in production.
 
-**Preflight:** identify the case to check ceilings ([limits-budgets.md](../limits-budgets.md)) to fix the server/client split to decide how you will verify it, with **multiple clients** (verification.md (see `studio-ops`)).
+**Preflight:** identify the case, check ceilings ([limits-budgets.md](../limits-budgets.md)), fix the server/client split, and decide how you will verify it, with **multiple clients** (verification.md (see `studio-ops`)).
 
 ## Round and match lifecycle
 
@@ -10,7 +10,7 @@ Blueprints for the systems that move players through time and across servers. Th
 **Dominant risk:** state leaking between rounds, and connections accumulating each cycle.
 **Server/client:** the server owns the phase; clients render the current phase and its timer.
 **Assembly:**
-1. Model phases as an explicit **state machine** (waiting to intermission to in-round to ending), with one function per transition. Not a chain of nested `task.wait` calls.
+1. Model phases as an explicit **state machine** (waiting, intermission, in-round, ending), with one function per transition. Not a chain of nested `task.wait` calls.
 2. Give each round a **generation id**. Any deferred work checks the id before acting, so a callback from the previous round cannot mutate the new one.
 3. Create round-scoped resources through a single cleanup scope (a trove, or a connection bag) and tear it down in exactly one place at round end.
 4. Timers are a **timed loop**, which is scheduling and legitimate, not polling. Broadcast the deadline once and let clients count down locally rather than replicating every tick.

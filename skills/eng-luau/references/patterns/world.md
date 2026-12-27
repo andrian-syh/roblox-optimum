@@ -61,7 +61,7 @@ local targetInstance = targetHandle:Get()
 | Logic in `Touched` without debounce | Debounce table keyed by character + cooldown |
 | `FindFirstChild` chains every frame | Resolve once in VARIABLES / on bind |
 | Client-computed damage/currency sent to server | Server computes; client sends intent only |
-| `RemoteFunction` servertoclient | RemoteEvent pair |
+| `RemoteFunction` from server to client | RemoteEvent pair |
 | Giant God-script | One module per responsibility; bootstrap script calls Init |
 | `Instance.new("Part", parent)` (parent arg): **discouraged, not deprecated**: Advisory in review, never a violation | Create, set properties, parent last |
 | Storing player data only in leaderstats | Session cache table; leaderstats is display-only |

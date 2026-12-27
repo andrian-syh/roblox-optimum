@@ -90,7 +90,7 @@ The section layout applies *inside* each Service/Controller file:
 
 **Maintenance status:** Roact is deprecated upstream in favor of React-lua; treat a Roact codebase as legacy: adapt it, don't extend it.
 
-Declarative UI component bodies have their own internal structure (state to derived values to render tree): **do not force section headers inside a component function**. The section layout applies to the *file*: VARIABLES (requires, tokens/constants), FUNCTIONS (the component(s) + helpers, each with a doc comment), INITIALIZATION (mount/`New`-tree creation, story export).
+Declarative UI component bodies have their own internal structure (state, then derived values, then the render tree): **do not force section headers inside a component function**. The section layout applies to the *file*: VARIABLES (requires, tokens/constants), FUNCTIONS (the component(s) + helpers, each with a doc comment), INITIALIZATION (mount/`New`-tree creation, story export).
 
 - Fusion: scope/`doCleanup` handles cleanup, so treat the scope like a trove.
 - React-lua: effects clean up in their return function; never connect RBXScriptSignals outside `useEffect`.
@@ -112,4 +112,4 @@ Jecs (`Ukendio/jecs`, MIT) is an Entity Component System: data lives in componen
 | Cleanup | Trove/Maid/Janitor | [patterns/lifecycle.md](patterns/lifecycle.md#lifecycle--cleanup) |
 | Service architecture | Knit/Flamework lifecycle | Plain modules + bootstrap Init |
 | UI construction | Fusion/React idioms inside components | Instance-based UI + section layout |
-| Validation, rate limiting, security | **Never delegated: always yours** |: |
+| Validation, rate limiting, security | **Never delegated: always yours** | None |

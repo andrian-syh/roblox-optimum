@@ -9,7 +9,7 @@ Every finding carries exactly one severity. This is the shared vocabulary for SK
 | Severity | Meaning | What qualifies | Action |
 |---|---|---|---|
 | **Blocker** | Security hole, data loss, or a guaranteed leak | Unvalidated remote acts on client input; `PlayerAdded` state with no removal path; `SetAsync` overwrite that drops concurrent writes; secret in a client-visible location | Report; fix if asked |
-| **Correctness** | A real bug with a concrete failure scenario | Deprecated API that changes behavior; use-after-yield of a departed player; paired writer/reader that genuinely diverge | Report with the inputs to wrong-outcome scenario |
+| **Correctness** | A real bug with a concrete failure scenario | Deprecated API that changes behavior; use-after-yield of a departed player; paired writer/reader that genuinely diverge | Report the inputs and the wrong outcome they lead to |
 | **Advisory** | Style, layout, or micro-optimization | Section-layout deviation; missing doc comment on a trivial private helper; `FireAllClients` where a targeted list would do; a discouraged-but-functional API | **Propose** as a suggestion; never report as a violation, never silently rewrite |
 
 If a finding cannot be placed above **Advisory**, it is a suggestion the user is free to decline, not a defect. When in doubt about severity, it is Advisory.
@@ -20,17 +20,17 @@ Severity follows the *context*, not the pattern. These pairs decide most mis-sev
 
 | Shape | This context | That context |
 |---|---|---|
-| Attribute holding player state | Public display state (nameplate, round timer, a balance already on the leaderboard) to not a finding | State the design keeps hidden (an enemy's cooldowns, a damage multiplier, an unrevealed roll) to **Correctness**: every client can read it. Never Blocker, since a client cannot write it back |
-| `SetAsync` on a key | Hot key with concurrent server writers to **Blocker/Correctness** (lost updates) | Per-player key written from one code path to Advisory at most (prefer `UpdateAsync` going forward) |
-| Connection created per spawn/event | Cleared in `CharacterRemoving`/`PlayerRemoving`/a bag to fine | Owner outlives the object with no teardown anywhere to **Blocker** if unbounded per join |
-| Deprecated API in touched code | On the path this task modifies to **Correctness**, propose replacement | Untouched legacy far from the change to Advisory mention at most; never refactor unasked |
-| Missing validation | Client-reachable remote or teleport data to **Blocker** | Server-to-server bindable or module call to not a finding |
-| Loop with `task.wait(N)` | Scheduled periodic work (autosave, AI cadence) to fine | Polling a condition a signal already reports (`while not ready do task.wait() end`) to **Correctness** |
-| `GetAsync` after a write | Reading current state in normal flow to fine, the four-second cache is harmless there | Verifying whether a **failed** write landed, or deciding a refund, without `UseCache = false` to **Correctness** (the cache can confirm a value that never saved) |
-| `DragDetector` moving a part | `RunLocally = false`, the default, with the server handling the result to fine | `RunLocally = true` with the resulting position trusted and no validating remote to **Blocker** |
-| Client-side interaction instance | `ProximityPrompt` firing a cosmetic or idempotent effect to fine | A prompt or `ClickDetector` granting currency, items, or progress with no server-side distance and state re-check to **Blocker** |
-| `if value then` on a number or string | Testing for presence where `0` and `""` are both impossible to fine | Guarding a count, a balance, or user text where zero or empty is a real case to **Correctness** ([luau-language.md](luau-language.md#values-truth-and-coercion)) |
-| Table sent through a remote | Plain arrays and string-keyed dictionaries to fine | A mixed table, a `nil` inside one, or an object whose metatable the receiver relies on to **Correctness**, it arrives changed |
+| Attribute holding player state | Public display state (nameplate, round timer, a balance already on the leaderboard): not a finding | State the design keeps hidden (an enemy's cooldowns, a damage multiplier, an unrevealed roll): **Correctness**: every client can read it. Never Blocker, since a client cannot write it back |
+| `SetAsync` on a key | Hot key with concurrent server writers: **Blocker/Correctness** (lost updates) | Per-player key written from one code path: Advisory at most (prefer `UpdateAsync` going forward) |
+| Connection created per spawn/event | Cleared in `CharacterRemoving`/`PlayerRemoving`/a bag: fine | Owner outlives the object with no teardown anywhere: **Blocker** if unbounded per join |
+| Deprecated API in touched code | On the path this task modifies: **Correctness**, propose replacement | Untouched legacy far from the change: Advisory mention at most; never refactor unasked |
+| Missing validation | Client-reachable remote or teleport data: **Blocker** | Server-to-server bindable or module call: not a finding |
+| Loop with `task.wait(N)` | Scheduled periodic work (autosave, AI cadence): fine | Polling a condition a signal already reports (`while not ready do task.wait() end`): **Correctness** |
+| `GetAsync` after a write | Reading current state in normal flow: fine, the four-second cache is harmless there | Verifying whether a **failed** write landed, or deciding a refund, without `UseCache = false`: **Correctness** (the cache can confirm a value that never saved) |
+| `DragDetector` moving a part | `RunLocally = false`, the default, with the server handling the result: fine | `RunLocally = true` with the resulting position trusted and no validating remote: **Blocker** |
+| Client-side interaction instance | `ProximityPrompt` firing a cosmetic or idempotent effect: fine | A prompt or `ClickDetector` granting currency, items, or progress with no server-side distance and state re-check: **Blocker** |
+| `if value then` on a number or string | Testing for presence where `0` and `""` are both impossible: fine | Guarding a count, a balance, or user text where zero or empty is a real case: **Correctness** ([luau-language.md](luau-language.md#values-truth-and-coercion)) |
+| Table sent through a remote | Plain arrays and string-keyed dictionaries: fine | A mixed table, a `nil` inside one, or an object whose metatable the receiver relies on: **Correctness**, it arrives changed |
 
 ## Confidence gate (all four must pass before reporting)
 
@@ -38,7 +38,7 @@ The four-step filter lives in verification.md (see `studio-ops`); do not duplica
 
 1. Traced **both sides** of any paired logic and found a divergent outcome.
 2. Considered that the odd-looking shape is **intentional** (checked usage sites / header contract).
-3. Have a **concrete failure scenario** (inputs/state to wrong result), not "could maybe fail".
+3. Have a **concrete failure scenario** (the inputs or state, and the wrong result), not "could maybe fail".
 4. **Verified the API** against the target environment (see [currency/engine-physics-world.md](currency/engine-physics-world.md)), not from memory.
 
 A finding that fails any step is not reported. Blocker-severity items still pass the gate; severity is *how bad*, the gate is *whether it is real*.

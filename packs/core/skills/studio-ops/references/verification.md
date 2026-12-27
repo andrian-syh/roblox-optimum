@@ -38,7 +38,7 @@ When reviewing code (rather than writing it), findings must survive this filter 
 
 1. **Trace paired logic on both sides.** Writer and reader, serializer and deserializer, encoder and decoder, fire and handler. An asymmetry between paired sites is only a bug if tracing *both* sides end-to-end shows a divergent outcome: one side may deliberately compensate for the other's behavior.
 2. **Consider that the design is intentional.** Patterns that look wrong in isolation (state created before its data exists, caches that self-heal instead of invalidating, redundant-looking guards) are often deliberate. Check the usage sites and any header contract before judging.
-3. **Demand a concrete failure scenario.** A reportable finding states inputs/state to wrong outcome. "This could maybe fail" without a scenario is not a finding; when practical, reproduce it (in a playtest or a unit harness) before reporting.
+3. **Demand a concrete failure scenario.** A reportable finding states the inputs or state and the wrong outcome. "This could maybe fail" without a scenario is not a finding; when practical, reproduce it (in a playtest or a unit harness) before reporting.
 4. **Verify APIs against the target environment** before flagging them as wrong or nonexistent (invariant card item 11), never from memory alone.
 
 These four steps are what keep a review objective: they filter out bias toward "code that looks different from how I'd write it".
@@ -62,7 +62,7 @@ Before closing any performance-sensitive system or optimization pass, validate a
 1. **Respawn Memory Leak Audit (20x Respawn Test):**
    - Playtest in Studio and record baseline `LuaGarbageCollector`, `Signals`, and `Instances` in Developer Console (`F9`).
    - Force character respawn / re-entry 20 times consecutively.
-   - Inspect **Scene Analysis to Unparented Instances** and **Animation Memory**: active signal counts and Lua heap must return to baseline after garbage collection, with zero unparented model references leaking.
+   - Inspect **Scene Analysis > Unparented Instances** and **Animation Memory**: active signal counts and Lua heap must return to baseline after garbage collection, with zero unparented model references leaking.
 2. **Replication & Data Ping Saturation Test:**
    - Run a simulated combat / interaction scene with maximum players and entities under network simulation (100 to 150 ms latency with loss).
    - Check `Shift + F3` (Debug Stats) and Developer Console Server Stats: **Data Ping must not blow out significantly beyond Network Ping**. If Data Ping spikes, throttle remote firing rates or compress payloads into binary buffers.
