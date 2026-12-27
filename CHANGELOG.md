@@ -14,7 +14,7 @@ A new skill leads a game from idea to release, agents open the fitting skill on 
 - Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
 - Added a reminder before Claude Code or Codex finishes with a serious problem in a file it changed, once per file.
 - Added checks for purchases: receipts granted without the player, never refused, or left without a decision.
-- Added checks for saved data: `SetAsync` over player data, calls without `pcall`, and saves lost on shutdown.
+- Added checks for saved data: `SetAsync` over player data, calls without `pcall`, and saves lost on shutdown, also when `BindToClose` skips a save that is still running.
 - Added checks for client values used as sent, and for connections and tables that outlive their player.
 - Added the Codex subagent roles to the plugin and the package, in `.codex/agents/`, ready to copy.
 - Added `project_dir` to `classify_open_cloud_call`, so Codex can name the project that lists the dev universes.

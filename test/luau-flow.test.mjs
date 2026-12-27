@@ -20,6 +20,34 @@ const GRANTED = "Enum.ProductPurchaseDecision.PurchaseGranted";
 const LATER = "Enum.ProductPurchaseDecision.NotProcessedYet";
 const CLOSE = "\ngame:BindToClose(function() saveAll() end)\n";
 
+
+const saver = ({ guard = "if not loaded[player] or saving[player] then\n\t\treturn\n\tend", before = "", after = "", close }) => `local loaded, saving = {}, {}
+local running = 0
+local function save(player: Player)
+	${guard}
+	saving[player] = true
+	${before}
+	local ok = pcall(function() store:UpdateAsync(player.UserId, merge) end)
+	saving[player] = nil
+	${after}
+end
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	loaded[player] = nil
+end)
+${close}`;
+const PENDING = `game:BindToClose(function()
+	local pending = 0
+	for _, player in Players:GetPlayers() do
+		pending += 1
+		task.spawn(function()
+			save(player)
+			pending -= 1
+		end)
+	end
+	while pending > 0 do task.wait() end
+end)`;
+
 const RULES = {
   "ProcessReceipt grants without the player": {
     bugs: [
@@ -105,6 +133,23 @@ end`,
       `Players.PlayerRemoving:Connect(function(player)\n\tpcall(function() store:UpdateAsync(player.UserId, merge) end)\nend)${CLOSE}`,
       `local Data = {}\nPlayers.PlayerRemoving:Connect(function(player)\n\tpcall(function() store:UpdateAsync(player.UserId, merge) end)\nend)\nreturn Data`,
       `Players.PlayerRemoving:Connect(function(player)\n\tData.save(player)\nend)`,
+    ],
+  },
+  "BindToClose ends before a save": {
+    bugs: [
+      saver({ close: PENDING }),
+      saver({ guard: "if saving[player] then return end", close: PENDING.replace("game:BindToClose(function()", "local function onClose()").replace(/end\)$/, "end\ngame:BindToClose(onClose)") }),
+      saver({ guard: "", close: `game:BindToClose(function()\n\tfor _, player in Players:GetPlayers() do task.spawn(save, player) end\nend)` }),
+    ],
+    right: [
+      saver({ guard: "", close: PENDING }),
+      saver({ guard: "if not saving[player] then return end", close: PENDING }),
+      saver({ before: "running += 1", after: "running -= 1", close: `game:BindToClose(function()\n\tfor _, player in Players:GetPlayers() do task.spawn(save, player) end\n\twhile running > 0 do task.wait() end\nend)` }),
+      saver({ close: PENDING.replace("while pending > 0 do", "while pending > 0 or next(saving) do") }),
+      saver({ close: `game:BindToClose(function()\n\tfor _, player in Players:GetPlayers() do task.spawn(save, player) end\n\ttask.wait(3)\nend)` }),
+      saver({ guard: "while saving[player] do task.wait() end", close: PENDING }),
+      saver({ guard: "", close: `game:BindToClose(function()\n\tfor _, player in Players:GetPlayers() do save(player) end\nend)` }),
+      saver({ close: `local function waitForSaves() repeat task.wait() until next(saving) == nil end\ngame:BindToClose(function()\n\tfor _, player in Players:GetPlayers() do task.spawn(save, player) end\n\twaitForSaves()\nend)` }),
     ],
   },
   "Unchecked client value": {

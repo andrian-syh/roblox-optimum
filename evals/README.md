@@ -71,7 +71,7 @@ Measured on 2026-12-27 with Claude Code 2.1.346, Sonnet 5.5 for the work and Opu
 | The other eight tasks | 55 of 64 | 57 of 64 |
 | Average time for a task | 27 s | 18 s |
 
-The gain is in saved data and purchases. The known miss with the plugin is a shutdown that does not wait for a save that `PlayerRemoving` started, in the task about lost coins.
+The gain is in saved data and purchases. The plugin then still missed a shutdown that does not wait for a save that `PlayerRemoving` started. Guidance alone left that bug in 2 of 3 later runs of the task about lost coins, and with the checker rule `BindToClose ends before a save` all 4 runs passed.
 
 ## Two-arm plugin evaluation (`claude plugin eval`)
 

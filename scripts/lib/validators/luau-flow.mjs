@@ -137,6 +137,43 @@ function runsUnguarded(code, functions, at) {
   });
 }
 
+/**
+ * Finds a shutdown handler that returns while a save still runs: it only spawns the saves, or
+ * its save function returns at once because PlayerRemoving is already saving that player.
+ */
+function shutdownFindings(code, functions) {
+  const found = [];
+  const leaving = handlersOf(code, functions, /\bPlayerRemoving\s*:\s*Connect$/);
+  const closing = functions.filter((fn) => /\bBindToClose$/.test(fn.host) || new RegExp(`\\bBindToClose\\s*\\(\\s*${fn.name || "-"}\\s*\\)`).test(code));
+  const saves = functions.filter((fn) => fn.name && fn.parameters[0] && /[:.]\s*(?:Set|Update)Async\b/.test(bodyOf(code, fn)));
+
+  for (const close of closing) {
+    const body = bodyOf(code, close);
+    const calls = functions.filter((fn) => fn.name && new RegExp(`${word(fn.name)}\\s*[(,)]`).test(body));
+    const save = calls[0];
+    if (calls.length !== 1 || !saves.includes(save)) continue;
+
+    if (!/\b(?:wait|Wait|yield|while|repeat)\b/.test(body)) {
+      const spawned = new RegExp(`\\btask\\s*\\.\\s*(?:spawn|defer)\\s*\\(\\s*${save.name}\\s*,`).exec(body);
+      if (spawned) found.push([close.from + spawned.index, `BindToClose ends before a save: it starts ${save.name}() and returns at once. Count the running saves and wait until none is left`]);
+      continue;
+    }
+
+    const player = save.parameters[0];
+    const saveBody = bodyOf(code, save);
+    const guard = new RegExp(`\\bif\\b[^\\n]*?(?<!\\bnot\\s+)(?<![\\w.:])(${NAME})\\s*\\[\\s*${player}\\s*\\]\\s*(?:or\\b[^\\n]*)?then\\s+return\\b`).exec(saveBody);
+    const leaves = leaving.filter((fn) => fn === save || new RegExp(`${word(save.name)}\\s*\\(`).test(bodyOf(code, fn)));
+    const endsWithDelay = /\bwait\s*\(\s*[^)\s][^)]*\)\s*$/.test(body);
+    if (!guard || leaves.length === 0 || endsWithDelay) continue;
+    if (!new RegExp(`${word(guard[1])}\\s*\\[\\s*${player}\\s*\\]\\s*=\\s*true\\b`).test(saveBody.slice(guard.index))) continue;
+
+    const shared = [save, ...leaves].flatMap((fn) => [...bodyOf(code, fn).matchAll(new RegExp(`(?<!\\b(?:local|const)\\s+)${word(`(${NAME})`)}\\s*(?:\\[[^\\]\\n]*\\]\\s*)?[-+]?=(?!=)`, "g"))].map(([, name]) => name));
+    if (shared.some((name) => new RegExp(word(name)).test(body))) continue;
+    found.push([save.from + guard.index, `BindToClose ends before a save: ${save.name}() returns at once while ${guard[1]}[${player}] is set, so shutdown does not wait for the save PlayerRemoving started. Count the running saves and wait until none is left`]);
+  }
+  return found;
+}
+
 function dataFindings(code, functions) {
   const stores = storeNames(code);
   if (stores.length === 0) return [];
@@ -219,6 +256,6 @@ function leakFindings(code, functions) {
 export function flowFindings(code) {
   if (!/\b(?:ProcessReceipt|BindReceiptHandler|GetDataStore|OnServerEvent|OnServerInvoke|PlayerAdded|CharacterAdded)\b/.test(code)) return [];
   const functions = functionsIn(code);
-  const found = [receiptFindings, dataFindings, remoteFindings, leakFindings].flatMap((rule) => rule(code, functions));
+  const found = [receiptFindings, dataFindings, shutdownFindings, remoteFindings, leakFindings].flatMap((rule) => rule(code, functions));
   return found.sort(([a], [b]) => a - b).map(([at, text]) => `Line ${code.slice(0, at).split("\n").length}: ${text}.`);
 }

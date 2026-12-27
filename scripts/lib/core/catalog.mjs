@@ -716,6 +716,14 @@ export const EXPLANATIONS = {
     instead: "Add game:BindToClose() that saves every remaining player in parallel and waits for all of them.",
     read: "patterns/data.md",
   },
+  "BindToClose ends before a save": {
+    serious: true,
+    why:
+      "The server closes as soon as BindToClose returns. A save that is only spawned, or that PlayerRemoving " +
+      "already started, is then cut off and the player loses progress.",
+    instead: "Add one to a counter before each save, subtract it after, and let BindToClose wait until the counter is zero.",
+    read: "templates.md",
+  },
   "Unchecked client value": {
     serious: true,
     why:
