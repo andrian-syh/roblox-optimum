@@ -4,31 +4,31 @@ All notable changes to this project are documented in this file. Changes that af
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-27
 
-A new skill leads a game from idea to release, agents open the fitting skill on short requests, the checker finds bugs that cost players money or progress, and the Codex plugin is reliable after runs in Codex 0.180.0 on Windows. Trust its hooks again in `/hooks` after the update.
+Agents now open the right skill on short requests such as "add a daily reward". A new skill leads a game from idea to release, and the Luau check finds bugs that cost players money or progress. The Codex plugin now works on Windows.
+
+After the update, Codex users trust the hooks again in `/hooks` and copy the subagents as the [install guide](https://github.com/andrian-syh/roblox-optimum/blob/main/INSTALL.md#openai-codex) describes.
 
 ### Added
 
-- Added the skill `build-game`, which leads a new game or a whole feature from idea to release across the other skills.
-- Added a short guide at the start of a Roblox session that names the skill for each request, in every supported agent.
-- Added a reminder before Claude Code or Codex finishes with a serious problem in a file it changed, once per file.
-- Added checks for purchases: receipts granted without the player, never refused, or left without a decision.
-- Added checks for saved data: `SetAsync` over player data, calls without `pcall`, and saves lost on shutdown, also when `BindToClose` skips a save that is still running.
-- Added checks for client values used as sent, and for connections and tables that outlive their player.
-- Added the Codex subagent roles to the plugin and the package, in `.codex/agents/`, ready to copy.
-- Added `project_dir` to `classify_open_cloud_call`, so Codex can name the project that lists the dev universes.
+- Added the skill `build-game`, which leads a new game or a whole feature and opens the other skills in order.
+- Added a short guide at the start of a Roblox session that names the skill for each kind of request, in every agent.
+- Added a reminder in Claude Code and Codex when an agent finishes with a serious problem in a file it changed.
+- Added checks for purchases that are granted without the player, never refused, or left without a decision.
+- Added checks for saved data that is overwritten, not protected by `pcall`, or lost when the server shuts down.
+- Added checks for client values that are used as sent, and for connections and tables that outlive their player.
+- Added the Codex subagents to the plugin, ready to copy.
+- Added `project_dir` to `classify_open_cloud_call`, so that Codex finds the test games of your project.
 
 ### Changed
 
-- Moved the key steps to the start of the server instructions, because Codex shows the model only that part.
-- Changed the Codex denial of an irreversible Open Cloud call to tell the agent to hand the call to the user.
-- Changed the reminder after a Codex compaction to run the checker from the plugin, which needs no network.
-- Changed the purchase guidance to save the receipt in the same write as the coins, so a retry cannot pay twice.
-- Changed the save guidance to wait on shutdown for saves that are already running.
-- Changed the daily reward guidance to cover an `UpdateAsync` callback that runs twice.
+- Changed the purchase guidance to save the receipt together with the coins, so that a retry cannot pay twice.
+- Changed the daily reward guidance to cover two servers that claim at the same time.
 - Changed the input guidance to give every player action touch, keyboard, and gamepad.
-- Changed the last step of `eng-luau` to use the `check_luau` tool first, because `npx` fails without a network.
+- Changed `eng-luau` to finish with the `check_luau` tool, which works without a network.
+- Changed the Codex refusal of a call that cannot be undone, which now tells the agent to hand the call to you.
+- Changed the documentation, which was rewritten and checked against the code.
 
 ### Removed
 
@@ -36,17 +36,18 @@ A new skill leads a game from idea to release, agents open the fitting skill on 
 
 ### Fixed
 
-- Fixed the save template of `eng-luau`, which let a server close while a save from `PlayerRemoving` was still running.
-- Fixed the skills in Claude Code asking for permission before they opened, which blocked them in unattended runs.
+- Fixed Claude Code asking for permission before it opened a skill, which blocked every skill in unattended runs.
+- Fixed the save template of `eng-luau`, which let a server close while a save was still running.
+- Fixed the Codex hooks on Windows, where neither the Luau check nor the Open Cloud gate ran.
+- Fixed the MCP server of the Codex plugin, which did not start.
+- Fixed the Codex subagents, which could not read files.
+- Fixed `.roblox-optimum.json` being ignored when an agent starts in a folder above or below the project root.
 - Fixed a false alarm that took a later function for the callback of an `UpdateAsync` call.
-- Fixed the Codex hooks on Windows, where the Luau check and the Open Cloud gate never ran.
-- Fixed the MCP server of the Codex plugin, which failed to start because `npx` ran inside the plugin folder.
-- Fixed the Open Cloud gate in Codex letting a call through when the gate crashed or timed out. It now blocks the call.
-- Fixed the gate letting a call without a readable method and endpoint through in Codex. It is now denied.
-- Fixed the tier of an Open Cloud call whose `files` or `scopes` are not a list, which was rated too low.
-- Fixed the Codex subagents, which could not read files. They keep the shell, with instructions to only read.
-- Fixed `.roblox-optimum.json` being ignored when an agent starts in a subfolder of the project, on every host.
-- Fixed the lint mode of a project being ignored when an agent starts in a folder above it, on every host.
+
+### Security
+
+- Fixed the Open Cloud gate in Codex, which let a call through when the gate crashed, timed out, or could not read it.
+- Fixed the tier of an Open Cloud call with malformed `files` or `scopes`, which was rated too low.
 
 ## [2.1.6] - 2026-12-26
 
@@ -1134,7 +1135,7 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...HEAD
+[2.2.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...v2.2.0
 [2.1.6]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.3...v2.1.4
