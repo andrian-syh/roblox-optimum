@@ -30,7 +30,7 @@ Blueprints for systems that compare players or gate rewards on time. Both are or
 1. Store the **last claim timestamp** with `os.time()` (persistent Unix epoch) in the player's data.
 2. On load, compute elapsed time as `os.time() - lastClaim` on the **server**, and derive eligibility or offline earnings from that.
 3. Clamp offline accrual to a maximum window so a long absence cannot mint an unbounded reward.
-4. Write the new timestamp and the granted amount in the same save as the reward.
+4. Write the new timestamp and the granted amount in the same save as the reward. The `UpdateAsync` callback can run twice when two servers claim at once: clear the captured reward on its first line, or a refused second run still pays ([patterns/data.md](../patterns/data.md#data-persistence)).
 5. For streaks, store the streak counter alongside the timestamp and evaluate continuity server-side.
 **Never:** accept a client-reported duration or date · use `tick()` or `time()` for anything persisted · grant before persisting the new timestamp.
 **Failure modes:** granting the reward, failing to save, and letting the player rejoin to claim again. Persist the timestamp first, or grant and persist atomically in one save.

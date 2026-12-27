@@ -26,6 +26,7 @@ A new skill leads a game from idea to release, agents open the fitting skill on 
 - Changed the reminder after a Codex compaction to run the checker from the plugin, which needs no network.
 - Changed the purchase guidance to save the receipt in the same write as the coins, so a retry cannot pay twice.
 - Changed the save guidance to wait on shutdown for saves that are already running.
+- Changed the daily reward guidance to cover an `UpdateAsync` callback that runs twice.
 - Changed the input guidance to give every player action touch, keyboard, and gamepad.
 - Changed the last step of `eng-luau` to use the `check_luau` tool first, because `npx` fails without a network.
 
@@ -35,6 +36,7 @@ A new skill leads a game from idea to release, agents open the fitting skill on 
 
 ### Fixed
 
+- Fixed the save template of `eng-luau`, which let a server close while a save from `PlayerRemoving` was still running.
 - Fixed the skills in Claude Code asking for permission before they opened, which blocked them in unattended runs.
 - Fixed a false alarm that took a later function for the callback of an `UpdateAsync` call.
 - Fixed the Codex hooks on Windows, where the Luau check and the Open Cloud gate never ran.
