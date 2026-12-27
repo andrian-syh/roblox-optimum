@@ -1,6 +1,6 @@
 # Role packs
 
-The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work in a Roblox team. A normal install has all of them. In Claude Code you can also [install a single pack](../INSTALL.md#claude-code).
+The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work in a Roblox team. A normal install has all of them. In Claude Code you can also [install a single pack](../INSTALL.md#choose-your-agent).
 
 ## Packs and skills
 

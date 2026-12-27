@@ -2,24 +2,12 @@
 
 You need Node.js 22 or later on your `PATH`. Check it with `node --version`. Roblox Studio is only needed when your agent works in Studio through the Studio MCP server.
 
-Go to your agent: [Claude Code](#claude-code), [Google Antigravity](#google-antigravity), [OpenAI Codex](#openai-codex), [OpenCode](#opencode), or [another agent](#other-agents). To check code without an agent, see [Command line](#command-line).
+## Choose your agent
 
-## What each agent supports
+Open the one you use. Each part covers the install, updates, and removal.
 
-| | Claude Code | Antigravity | Codex | OpenCode V2 |
-| :--- | :--- | :--- | :--- | :--- |
-| 15 skills and the skill guide | Yes | Yes | Yes | Yes |
-| Luau check after an edit | Yes | Yes | Yes | Yes |
-| Reminder at the end of a turn | Serious findings | All findings | Serious findings | No |
-| Open Cloud call that can be undone | Asks | Asks every time | Warns | Asks |
-| Open Cloud call that cannot be undone | Asks | Asks every time | Blocked | Blocked |
-| Open Cloud call that is never allowed | Blocked | Blocked | Blocked | Blocked |
-| `scout` and `auditor` subagents | Included | Included | Copy two files | Included |
-| MCP server | Included | Included | Included | Add it to the config |
-
-[Security and privacy](SECURITY.md#open-cloud-gate) lists which Open Cloud calls fall in each group.
-
-## Claude Code
+<details>
+<summary><strong>Claude Code</strong></summary>
 
 The plugin works in the command line, the desktop app, VS Code, and JetBrains. It needs Claude Code 2.1.295 or later.
 
@@ -59,7 +47,10 @@ claude plugin marketplace remove roblox-optimum
 - **Desktop app:** install the plugin in every environment where you edit Roblox files, because local and SSH sessions keep separate plugin folders. Desktop sessions in WSL load no plugins, so run `claude` inside WSL instead.
 - **Language server:** the plugin starts `luau-lsp` when that program is on your `PATH`.
 
-## Google Antigravity
+</details>
+
+<details>
+<summary><strong>Google Antigravity</strong></summary>
 
 The plugin works in the Antigravity app, the `agy` command line, and the editor extensions.
 
@@ -100,7 +91,10 @@ Antigravity opens each MCP connection with a request that Roblox's `StudioMCP.ex
 }
 ```
 
-## OpenAI Codex
+</details>
+
+<details>
+<summary><strong>OpenAI Codex</strong></summary>
 
 The plugin works in the Codex command line and the desktop app. For editor extensions and Codex Cloud, see the notes below.
 
@@ -169,7 +163,10 @@ To pause the plugin, set `enabled = false` under `[plugins."roblox-optimum@roblo
 
 - **Codex Cloud:** it reads `AGENTS.md` and the skills in your repository, and runs neither the hooks nor the MCP server.
 
-## OpenCode
+</details>
+
+<details>
+<summary><strong>OpenCode V2</strong></summary>
 
 The plugin works in the command line, the terminal interface, and the desktop app of OpenCode V2.
 
@@ -218,7 +215,10 @@ Delete the `ro` entry from `opencode.json` as well.
 - **Open a skill:** type `@eng-luau`, or use the `/skills` dialog. Skills do not appear in the `/` menu.
 - **Your own versions:** a skill or subagent you define under the same name replaces ours. If you copied `scout.md` or `auditor.md` into `~/.config/opencode/agents/` for an older release, delete those copies.
 
-## Other agents
+</details>
+
+<details>
+<summary><strong>Cursor, Cline, Windsurf, Gemini CLI, Zed, and other agents</strong></summary>
 
 Cursor, Cline, Windsurf, Gemini CLI, Zed, and other agents that read `SKILL.md` files can use the skills:
 
@@ -230,7 +230,10 @@ For the checks, add an MCP server over stdio that runs `npx -y -p roblox-optimum
 
 Update with `npx skills update -g`. To remove the skills, run `npx skills remove -g` and select them.
 
-## Command line
+</details>
+
+<details>
+<summary><strong>Command line only, without an agent</strong></summary>
 
 The Luau check needs no agent and no install:
 
@@ -257,6 +260,23 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 `--format json` and `--format sarif` print the result for other programs. The word in brackets names the rule. To accept a finding on one line, add a comment with that name, for example `-- roblox-optimum: allow(wait)`.
 
 `npx roblox-optimum sync` downloads the current Roblox API and Luau version data at once. Agents do this in the background about once a day.
+
+</details>
+
+## What each agent supports
+
+| | Claude Code | Antigravity | Codex | OpenCode V2 |
+| :--- | :--- | :--- | :--- | :--- |
+| 15 skills and the skill guide | Yes | Yes | Yes | Yes |
+| Luau check after an edit | Yes | Yes | Yes | Yes |
+| Reminder at the end of a turn | Serious findings | All findings | Serious findings | No |
+| Open Cloud call that can be undone | Asks | Asks every time | Warns | Asks |
+| Open Cloud call that cannot be undone | Asks | Asks every time | Blocked | Blocked |
+| Open Cloud call that is never allowed | Blocked | Blocked | Blocked | Blocked |
+| `scout` and `auditor` subagents | Included | Included | Copy two files | Included |
+| MCP server | Included | Included | Included | Add it to the config |
+
+[Security and privacy](SECURITY.md#open-cloud-gate) lists which Open Cloud calls fall in each group.
 
 ## Settings
 
@@ -340,7 +360,7 @@ These steps show findings in the Security tab of a GitHub repository. The job ne
 
 **Claude Code asks for permission before each skill.** Update the plugin. Releases before 2.2.0 cause this.
 
-**Antigravity does not connect to Roblox Studio.** Use the bridge described under [Connect Roblox Studio](#connect-roblox-studio).
+**Antigravity does not connect to Roblox Studio.** Use the bridge described under "Connect Roblox Studio" in the Antigravity part of [Choose your agent](#choose-your-agent).
 
 **`npx roblox-mcp` starts the wrong program.** Another npm package has that name. Run `npx -p roblox-optimum roblox-mcp`.
 

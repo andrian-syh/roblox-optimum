@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Agents now open the right skill on short requests such as "add a daily reward". A new skill leads a game from idea to release, and the Luau check finds bugs that cost players money or progress. The Codex plugin now works on Windows.
 
-After the update, Codex users trust the hooks again in `/hooks` and copy the subagents as the [install guide](https://github.com/andrian-syh/roblox-optimum/blob/main/INSTALL.md#openai-codex) describes.
+After the update, Codex users trust the hooks again in `/hooks` and copy the subagents as the [install guide](https://github.com/andrian-syh/roblox-optimum/blob/main/INSTALL.md#choose-your-agent) describes.
 
 ### Added
 
