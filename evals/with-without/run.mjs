@@ -70,7 +70,7 @@ async function judge({ request, checks }, reply, diff, cwd) {
     `Answer with one JSON object only: {"answers":[${checks.map(() => "true|false").join(",")}],"why":["one short reason for each"]}`,
   ].join("\n\n");
   const { result } = await claude(["--model", values.judge, "--tools", "", "--max-turns", "1"], { cwd: tmpdir(), input, minutes: 4 });
-  const json = /\{[\s\S]*\}/.exec(result)?.[0];
+  const json = /\{\s*"answers"[\s\S]*?"why"[\s\S]*?\]\s*\}/.exec(result)?.[0];
   if (!json) throw new Error(`the judge gave no verdict: ${result}`);
   const verdict = JSON.parse(json);
   if (verdict.answers.length !== checks.length) throw new Error("the judge skipped a statement");
