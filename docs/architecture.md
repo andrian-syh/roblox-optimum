@@ -1,62 +1,79 @@
 # Architecture
 
-Roblox Optimum separates domain logic from harness integration using a Ports and Adapters boundary. Core modules have zero runtime npm dependencies and run on Node.js 22 or newer.
+roblox-optimum is one set of skills and checks that four agents load in four different ways. The skills and rules are written once, and an adapter for each agent turns them into the files and hook replies that agent expects. Everything runs on Node.js 22 or later without dependencies.
 
-## Layered system design
+## Parts
 
-| Layer | Responsibility | Location |
+| Part | What it does | Location |
 | :--- | :--- | :--- |
-| Core kernel | Pack discovery, currency cache sync, session hook queue, project detection, reports | `scripts/lib/core/` |
-| Domain validators | Deterministic checks for Luau, Open Cloud calls, 3D/UGC assets, and UI accessibility | `scripts/lib/validators/` |
-| Dual-Era MCP server | Tools, reference resources, `io.modelcontextprotocol/skills`, and `ui://` inspector app | `scripts/roblox-mcp.mjs`, `scripts/lib/mcp/` |
-| Role packs | Six composable domain packs holding skills, references, subagents, and the scripts printed in references | `packs/` |
-| Host adapters | Independent capability facets translating packs and hook events per harness | `scripts/lib/adapters/` |
+| Role packs | Skills, references, and subagents | `packs/` |
+| Core | Finds packs, handles hook events, keeps session notes and API data, and holds the one-line Luau rules | `scripts/lib/core/` |
+| Validators | Check Luau, Open Cloud calls, assets, and UI values | `scripts/lib/validators/` |
+| MCP server | Offers the validators, skills, and references as tools and resources | `scripts/roblox-mcp.mjs`, `scripts/lib/mcp/` |
+| Adapters | Translate packs and hook events for one agent each | `scripts/lib/adapters/` |
+| Command line | Checks files, refreshes API data, and is the entry point of every hook | `scripts/roblox-optimum.mjs` |
+| OpenCode plugin | Registers skills, subagents, and hooks in OpenCode | `scripts/opencode-plugin.mjs` |
 
-Core modules never import from `scripts/lib/adapters/`. Every adapter implements `compile(catalog, outDir)` and an optional `handleHook(event, payload, helpers)` handler.
+Core, validators, and the MCP modules never import from the adapters. `npm test` fails when one does.
 
-## Ports and adapters
+## Adapters
 
-Adding native hook or manifest support for another host requires one adapter module under `scripts/lib/adapters/` and one contract test under `test/hosts/`. Each adapter declares four optional facets (`manifest`, `hook`, `subagent`, `mcp`) instead of a monolithic profile object, and the contract rejects a `hook` facet that does not match an exported `handleHook`. Code two adapters need goes in `scripts/lib/adapters/shared/`, which the registry never loads as an adapter. An adapter answers the `open-cloud-error` event with an asking or blocking verdict; any other reply falls back to asking. Where a host lets a call pass when the hook process itself fails, as Claude Code and Codex do, the manifest sets `onFailure` to `block`. Pack metadata such as marketplace entries lives in each `packs/<pack>/pack.json`, never in an adapter.
+An adapter exports `compile(catalog)`, which returns the files for its agent, and can export `handleHook(event, payload, helpers)`, which returns the reply to a hook event. It declares up to four facets: `manifest`, `hook`, `subagent`, and `mcp`. Code that two adapters share goes in `scripts/lib/adapters/shared/`.
 
-Hosts that support `AGENTS.md`, six-field `SKILL.md` skills, and stdio MCP servers use the `portable` adapter directly without host-specific adapter code.
+To support another agent, add one adapter and one contract test in `test/hosts/`. An agent that reads `SKILL.md` files and stdio MCP servers needs neither, because the `portable` adapter already covers it.
 
-## Five-ecosystem layout
+Each agent reads its own files, so none of them loads the hooks of another:
 
-The repository isolates five manifest ecosystems so native package managers do not reject unknown properties or load another host's hooks:
+| Agent | Files |
+| :--- | :--- |
+| Claude Code | `.claude-plugin/`, `hooks/hooks.json`, `.mcp.json`, `.lsp.json` |
+| Antigravity | `.antigravity-plugin/plugin.json`, `hooks.json`, `mcp_config.json`, `agents/`, `rules/roblox-luau.md` |
+| Codex | `plugin.json` under `extensions["com.openai"]`, `.agents/plugins/marketplace.json`, `hooks/codex-hooks.json`, `mcp.json`, `.codex/agents/` |
+| OpenCode V2 | `exports["./server"]` in `package.json`, which points to the plugin script |
+| Others | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` |
 
-| Harness | Isolated files | Isolation rule |
-| :--- | :--- | :--- |
-| Claude Code | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`, `.lsp.json`, `hooks/hooks.json` | Reads `.claude-plugin/` and `hooks/hooks.json`; ignores `.antigravity-plugin/` and `.agents/`. |
-| Google Antigravity | `.antigravity-plugin/plugin.json`, `mcp_config.json`, `hooks.json`, `agents/*.md`, `rules/roblox-luau.md` | Overrides root `plugin.json` using `.antigravity-plugin/plugin.json` to respect strict schema validation. |
-| OpenAI Codex | `plugin.json` (`extensions["com.openai"]`), `.agents/plugins/marketplace.json`, `hooks/codex-hooks.json`, `.codex/agents/*.toml` | Overrides root `hooks/hooks.json` via `extensions["com.openai"].hooks`, reads root `mcp.json`, and takes the subagent roles from `.codex/agents/`, which users copy because a Codex plugin cannot bundle them. |
-| OpenCode V2 | `package.json` (`exports["./server"]`), `scripts/opencode-plugin.mjs`, `dist/opencode/` | Loads the zero-dependency ESM V2 plugin (`{ id, setup }`) via `exports["./server"]` without adding a root `.opencode/` folder, and compiles `opencode.json` plus V2 subagents under `dist/opencode/`. |
-| Portable floor | `plugin.json`, `mcp.json`, `AGENTS.md`, `skills/` | Conforms to the `agent-plugins.org` v1.0.0 schema with reverse-DNS `extensions` only. |
+## A session, step by step
 
-## Luau rules
+### Start
 
-`scripts/lib/core/catalog.mjs` holds the rules that match one line. Bugs that need the shape of a whole file, such as a purchase handler that never refuses, live in `scripts/lib/validators/luau-flow.mjs` on top of the block structure from `luau-blocks.mjs`. A flow rule stays silent when a helper, another file, or an unusual form could make the code right, so it misses some bugs on purpose. The rules skip Studio fragments, and each one has a test with a bug beside correct code that looks like it.
+`SKILL_GUIDE` in `scripts/lib/core/hooks-handler.mjs` names the skill for each kind of request. Agents tend to skip skills when a request never mentions Roblox, so each adapter adds the guide before the first model call, in Roblox projects only. Claude Code, Codex, and Antigravity do this in `SessionStart`, and OpenCode in its `context` hook. The hook runs in the foreground, because a background hook answers too late. A test keeps the guide under 800 bytes and checks that it names every skill.
 
-## End of a turn
+The start also refreshes the API data in the background when it is older than a day.
 
-A rule marked `serious` in the catalog costs players money, progress, or a working server. After a write, `rememberSerious()` notes the files that hold such a finding, and the `Stop` hook of Claude Code and Codex checks them again through `takeOpenSerious()`. It sends the agent back once per file, and never when a stop hook already extended the turn. A file that was clean in between starts over. Without a serious finding nothing is stored. Antigravity has its own queue, which delivers every open finding at the end. OpenCode has only an experimental hook that can extend a turn, so the plugin leaves it alone. Scripts edited in Studio are left out, because no file can be read again.
+### After an edit
 
-## Skill guide
+The check reads the changed script, or the source sent to Studio, and replies with findings or with nothing. The rules live in two places:
 
-Agents skip a skill on a short request that never names Roblox. `SKILL_GUIDE` in `scripts/lib/core/hooks-handler.mjs` lists the skill for each kind of request, and each adapter delivers it before the first model call, in Roblox projects only: `SessionStart` in Claude Code, Codex, and Antigravity, and the `context` hook in OpenCode. The hook runs in the foreground, because a background hook answers too late. A test holds the guide under 800 bytes and checks that it names every skill.
+- `scripts/lib/core/catalog.mjs` holds the rules that match one line, and the explanation of every rule.
+- `scripts/lib/validators/luau-flow.mjs` finds bugs that need the shape of a whole file, such as a purchase handler that never refuses. These rules stay silent when a helper, another file, or an unusual form could make the code right, so they miss some bugs on purpose. They skip partial edits in Studio.
+
+A script above 1 MiB and the folders of package managers are left out.
+
+### Before an Open Cloud call
+
+`scripts/lib/validators/open-cloud.mjs` sorts the call into a tier, and the adapter turns the tier into a question, a warning, or a refusal. An adapter that gives no clear answer after an error counts as a question. Claude Code and Codex let a call pass when a hook process dies, so their manifests set `onFailure` to `block`. [Security and privacy](../SECURITY.md#open-cloud-gate) has the full table.
+
+### End of a turn
+
+Rules marked `serious` in the catalog are the ones that cost players money or progress, or that slow down or freeze a server. After an edit in Claude Code and Codex, `rememberSerious()` notes which files have such a finding. The `Stop` hook checks those files again and sends the agent back once per file. A file that was clean in between starts over.
+
+Antigravity keeps its own list and reports every open finding at the end. OpenCode offers only an experimental hook for this, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
+
+## MCP server
+
+The server speaks two revisions of the protocol: `2026-07-28`, which starts with `server/discover`, and `2025-11-25`, which starts with `initialize`. It offers:
+
+- six tools, of which only `check_luau` is loaded into every request
+- skills on demand through `skills/list` and `skills/get`, with a SHA-256 digest for each
+- the reference pages as `roblox-optimum://` resources and the skills as `skill://` resources
+- a small inspector page at `ui://roblox-optimum/inspector.html`, for clients that can show one
+
+Every tool answers in text and in JSON, so no client depends on the page. The server instructions put the key steps in the first 240 characters, because Codex shows the model only the start.
 
 ## Project settings
 
-`readProjectConfig()` in `scripts/lib/core/project.mjs` reads the nearest `.roblox-optimum.json` between a folder and the root of its Git repository. Outside a repository it reads that folder only, so a file higher up on the disk never applies. Every host therefore finds the settings from a subfolder, and the lint mode comes from the project of the checked file. An MCP server that starts outside the project, as in Codex, takes the folder from the `project_dir` argument.
+`readProjectConfig()` in `scripts/lib/core/project.mjs` looks for `.roblox-optimum.json` in a folder and its parents, up to the root of the Git repository. Outside a repository it reads that one folder, so a file elsewhere on the disk never applies. The lint mode comes from the project of the checked file. A server that starts outside the project, as in Codex, gets the folder through the `project_dir` argument.
 
-## Dual-Era MCP server
+## Generated files
 
-`scripts/roblox-mcp.mjs` speaks both the stateless `2026-07-28` revision (`server/discover` and per-request `_meta`) and the handshake `2025-11-25` revision (`initialize`). It serves:
-
-- Server instructions that name the matching skills and tools in their first 240 characters, because Codex shows the model only the start of them.
-- Deterministic tool listings with `anthropic/alwaysLoad` enabled only on `check_luau`.
-- On-demand skills via `io.modelcontextprotocol/skills` (`skills/list` with SHA-256 digests, `skills/get`, and `skill://roblox-optimum/<pack>/<skill>` resources).
-- A self-contained HTML inspector at `ui://roblox-optimum/inspector.html` (`text/html;profile=mcp-app`) with both `ui.resourceUri` and `openai/outputTemplate` metadata for Antigravity, Codex/ChatGPT, and OpenCode Desktop (`mcp_apps`) UI rendering, paired with plain-text `content` and JSON `structuredContent` outputs for every client.
-
-## Build and sync pipeline
-
-Running `node scripts/sync-rules.mjs` mirrors pack skills from `packs/` into top-level `skills/`. It also generates glob-scoped `rules/roblox-luau.md` and `.github/copilot-instructions.md` from `AGENTS.md`, and the read-only Copilot agents in `.github/agents/` from the pack subagents. Running `node scripts/build-packs.mjs` compiles all adapter targets into root manifests, Antigravity `agents/`, Codex `.codex/agents/`, and `dist/`.
+`node scripts/sync-rules.mjs` copies the skills to `skills/` and writes the rule files and Copilot agents. `node scripts/build-packs.mjs` writes the manifests, hook files, subagents, and `dist/`. With `--check`, both report a stale file instead of writing it, and CI runs them that way. [Contributing](../CONTRIBUTING.md#edit-the-source-not-the-copies) lists which source belongs to which copy.

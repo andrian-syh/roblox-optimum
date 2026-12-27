@@ -1,41 +1,38 @@
-# How to install
+# Install guide
 
-## Prerequisites
+You need Node.js 22 or later on your `PATH`. Check it with `node --version`. Roblox Studio is only needed when your agent works in Studio through the Studio MCP server.
 
-- **Node.js 22 or later** on `PATH` (`node --version`).
-- **Roblox Studio**, optional, only needed when connecting an agent to Studio through Studio MCP.
+Go to your agent: [Claude Code](#claude-code), [Google Antigravity](#google-antigravity), [OpenAI Codex](#openai-codex), [OpenCode](#opencode), or [another agent](#other-agents). To check code without an agent, see [Command line](#command-line).
 
-<details>
-<summary><strong>Claude Code</strong></summary>
+## What each agent supports
 
-Works in the Claude Code CLI, Desktop, the VS Code extension, and the JetBrains plugin.
+| | Claude Code | Antigravity | Codex | OpenCode V2 |
+| :--- | :--- | :--- | :--- | :--- |
+| 15 skills and the skill guide | Yes | Yes | Yes | Yes |
+| Luau check after an edit | Yes | Yes | Yes | Yes |
+| Reminder at the end of a turn | Serious findings | All findings | Serious findings | No |
+| Open Cloud call that can be undone | Asks | Asks every time | Warns | Asks |
+| Open Cloud call that cannot be undone | Asks | Asks every time | Blocked | Blocked |
+| Open Cloud call that is never allowed | Blocked | Blocked | Blocked | Blocked |
+| `scout` and `auditor` subagents | Included | Included | Copy two files | Included |
+| MCP server | Included | Included | Included | Add it to the config |
+
+[Security and privacy](SECURITY.md#open-cloud-gate) lists which Open Cloud calls fall in each group.
+
+## Claude Code
+
+The plugin works in the command line, the desktop app, VS Code, and JetBrains. It needs Claude Code 2.1.295 or later.
 
 ### Install
-
-The plugin needs Claude Code 2.1.295 or later (`claude --version`). From 2.1.323, Claude Code declines to load a plugin that needs a newer client.
-
-Add the marketplace once, then install the unified bundle (all six role packs, 15 skills, both subagents, hooks, and MCP server):
 
 ```bash
 claude plugin marketplace add andrian-syh/roblox-optimum
 claude plugin install roblox-optimum@roblox-optimum
 ```
 
-To install only one department pack's skills and agents (each depends on `roblox-optimum-core` automatically; use the unified `roblox-optimum` install above for hooks and MCP validators):
+Add `--scope project` to share the plugin with everyone who works on the repository, or `--scope local` to use it only there yourself.
 
-```bash
-claude plugin install roblox-optimum-engineering@roblox-optimum
-```
-
-Available single packs: `roblox-optimum-core`, `roblox-optimum-engineering`, `roblox-optimum-art-3d-ugc`, `roblox-optimum-ui-2d`, `roblox-optimum-design-economy`, `roblox-optimum-growth-pm`. Pass `--scope user`, `--scope project`, or `--scope local` to control where the plugin loads.
-
-### Verify
-
-```bash
-claude plugin list
-```
-
-Expected output lists `roblox-optimum@roblox-optimum` at the current release with status `enabled`. Invoke any skill as `/roblox-optimum:eng-luau`, `/roblox-optimum:ugc-3d`, or `/roblox-optimum:data-analytics`.
+To confirm the install, run `claude plugin list`. It shows `roblox-optimum@roblox-optimum` as enabled.
 
 ### Update
 
@@ -44,74 +41,53 @@ claude plugin marketplace update roblox-optimum
 claude plugin update roblox-optimum@roblox-optimum
 ```
 
-Run `/reload-plugins` in open Claude Code sessions to load updated skills and hooks without restarting.
+Run `/reload-plugins` in sessions that are already open.
 
-### Uninstall or disable
+### Remove
 
 ```bash
 claude plugin uninstall roblox-optimum
 claude plugin marketplace remove roblox-optimum
 ```
 
-To pause without removing files, run `claude plugin disable roblox-optimum`.
+`claude plugin disable roblox-optimum` pauses the plugin and keeps its files.
 
-### Plugin configuration and LSP options
+### Notes
 
-- Configure `userConfig` in Claude Code via `/config` or `/plugin` > Installed > `roblox-optimum` > Configure options:
-  - `supervision` (`ask`, `bal` default, or `go`), also overridable inline (`/roblox-optimum:eng-luau go`).
-  - `lintMode` (`standard` default, `hazards-only`, or `off`) for post-write Luau lint; Open Cloud `PreToolUse` safety checks always stay active.
-  - `offlineMode` (`false` default, or `true`) to disable background GitHub API dump sync.
-- `.lsp.json` integrates `luau-lsp` (`restartOnCrash: false`, `maxRestarts: 0`) when installed on `PATH`.
-- **Desktop note:** Claude Desktop supports plugins in local and SSH sessions, and each keeps its own plugin cache, so install in every environment where you edit Roblox files. Desktop WSL sessions do not load plugins; run the `claude` CLI inside WSL instead.
+- **Settings:** open `/plugin`, select `roblox-optimum` under **Installed**, and choose **Configure options**. The options are listed under [Settings](#settings).
+- **One role pack:** you can install a single pack, for example `claude plugin install roblox-optimum-engineering@roblox-optimum`. The packs are `core`, `engineering`, `art-3d-ugc`, `ui-2d`, `design-economy`, and `growth-pm`. A single pack has skills and subagents but no hooks and no MCP server.
+- **Desktop app:** install the plugin in every environment where you edit Roblox files, because local and SSH sessions keep separate plugin folders. Desktop sessions in WSL load no plugins, so run `claude` inside WSL instead.
+- **Language server:** the plugin starts `luau-lsp` when that program is on your `PATH`.
 
-</details>
+## Google Antigravity
 
-<details>
-<summary><strong>Google Antigravity</strong></summary>
-
-Works in Antigravity App 2.0, the `agy` CLI, Panel and ACP extensions, and the IDE.
+The plugin works in the Antigravity app, the `agy` command line, and the editor extensions.
 
 ### Install
 
-Install globally via the Antigravity CLI, or open **Customizations > Marketplace** in App 2.0 and add `https://github.com/andrian-syh/roblox-optimum`:
-
 ```bash
 agy plugin install https://github.com/andrian-syh/roblox-optimum
 ```
 
-- **Workspace-only team install (Antigravity App and IDE):** clone this repository into `.agents/plugins/roblox-optimum` inside your project.
-- **Antigravity CLI (`agy`) and ACP IDE extensions:** use `/plugin`, `/mcp`, and `/agents` in CLI sessions. `scout` and `auditor` are subagents (`mainAgent: false`) that the main agent delegates to. They can read and search files but have no shell, edit, or MCP tools. ACP clients (`agy acp` for VS Code, JetBrains IDEs, Android Studio, Zed, and Xcode) automatically load global (`~/.gemini/config/plugins/`) and workspace (`.agents/plugins/`) installs with identical hooks and MCP tools.
-- **Per-project settings (`.roblox-optimum.json`):** set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` at the root of the project, where a session in any subfolder of the same Git repository finds it; Open Cloud `PreToolUse` protection always stays active: every Tier W and Tier X write asks with `force_ask`, which an Always Allow grant cannot skip, and break-glass calls are denied.
+In the app, you can add the same address under **Customizations > Marketplace**. To share the plugin with a team, clone this repository into `.agents/plugins/roblox-optimum` inside your project.
 
-### Verify
-
-```bash
-agy plugin list --json
-```
-
-Expected output shows `roblox-optimum` at the current release (`enabled`) with 15 skills, `scout` (`flash`) and `auditor` (`pro`) read-only subagents, glob-scoped `rules/roblox-luau.md`, `hooks.json`, and MCP server `ro` (`check_luau` eager). Calling `get_standards` renders `ui://roblox-optimum/inspector.html` (with the interactive Quick Check tab) in App 2.0 `aux_pane` and sidebar `global` view, and plain text on CLI and IDE surfaces.
+To confirm the install, run `agy plugin list --json`. It shows `roblox-optimum` as enabled.
 
 ### Update
 
-Run the install command again to update; it replaces the installed copy. Close the Antigravity app and `agy hub` first, because the MCP servers run from the plugin folder and hold its files open.
+Close the app and `agy hub` first, because their MCP servers hold the plugin files open. Then run the install command again.
 
-```bash
-agy plugin install https://github.com/andrian-syh/roblox-optimum
-```
-
-Enable/disable toggles stored in `~/.gemini/config/config.json` persist across updates.
-
-### Uninstall or disable
+### Remove
 
 ```bash
 agy plugin uninstall roblox-optimum
 ```
 
-Or toggle off without removing files via `agy plugin disable roblox-optimum` or **Customizations > Installed**.
+`agy plugin disable roblox-optimum` pauses the plugin and keeps its files.
 
-### Studio MCP bridge (`roblox-studio-mcp-antigravity`)
+### Connect Roblox Studio
 
-Antigravity sends a `server/discover` (`2026-07-28`) probe at startup that Roblox's native `StudioMCP.exe` closes the pipe on. Configure `~/.gemini/config/mcp_config.json` with the bundled proxy so Antigravity connects cleanly:
+Antigravity opens each MCP connection with a request that Roblox's `StudioMCP.exe` does not understand, and Studio then closes the connection. The package has a bridge that answers this request. Add it to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {
@@ -124,31 +100,35 @@ Antigravity sends a `server/discover` (`2026-07-28`) probe at startup that Roblo
 }
 ```
 
-</details>
+## OpenAI Codex
 
-<details>
-<summary><strong>OpenAI Codex</strong></summary>
-
-Works in the Codex CLI, the Desktop App, IDE extensions, and Codex Cloud.
+The plugin works in the Codex command line and the desktop app. For editor extensions and Codex Cloud, see the notes below.
 
 ### Install
-
-Add the repository marketplace once, then install the unified bundle (all 15 skills, the hooks, and the MCP server):
 
 ```bash
 codex plugin marketplace add andrian-syh/roblox-optimum
 codex plugin add roblox-optimum@roblox-optimum
 ```
 
-Codex runs plugin hooks only after you trust them. Review them in `/hooks` in the CLI or under **Settings > Hooks** in the Desktop App, then start a new chat. Until then, neither the Luau check nor the Open Cloud gate runs.
+Codex ignores the hooks of a plugin until you trust them, so without this step neither the Luau check nor the Open Cloud gate runs:
 
-### Verify
+1. Open `/hooks` in the command line, or **Settings > Hooks** in the desktop app.
+2. Review and trust the five hooks of `roblox-optimum`.
+3. Start a new chat.
+
+To confirm the install, run `codex plugin list`. In a new chat, `/mcp` shows the `roblox-optimum` server with six tools.
+
+### Add the subagents
+
+A Codex plugin cannot bundle subagents, so copy them from the installed plugin:
 
 ```bash
-codex plugin list
+mkdir -p ~/.codex/agents
+cp ~/.codex/plugins/cache/roblox-optimum/roblox-optimum/*/.codex/agents/*.toml ~/.codex/agents/
 ```
 
-Expected output lists `roblox-optimum@roblox-optimum` as `installed, enabled` at the current release. In a new CLI session, `/hooks` shows five trusted hooks from the plugin, and `/mcp` shows the `roblox-optimum` server with six tools.
+Copy them into `.codex/agents/` of a trusted project instead to use them only there. Codex gives a subagent the same tools as your chat, and only its instructions tell it not to write. For an audit that must not change files, start Codex with `--sandbox read-only` and disconnect Roblox Studio.
 
 ### Update
 
@@ -156,166 +136,109 @@ Expected output lists `roblox-optimum@roblox-optimum` as `installed, enabled` at
 codex plugin marketplace upgrade roblox-optimum
 ```
 
-The command also reinstalls the plugin. Trust the hooks again after every update, because Codex skips a hook whose script changed until you review it.
+Afterwards, trust the hooks again and copy the subagents again.
 
-### Uninstall or disable
+### Remove
 
 ```bash
 codex plugin remove roblox-optimum@roblox-optimum
 codex plugin marketplace remove roblox-optimum
 ```
 
-To pause without removing files, set `enabled = false` under `[plugins."roblox-optimum@roblox-optimum"]` in `~/.codex/config.toml`.
+To pause the plugin, set `enabled = false` under `[plugins."roblox-optimum@roblox-optimum"]` in `~/.codex/config.toml`. Delete the two files in `~/.codex/agents/` yourself.
 
-### Choosing a skill
+### Notes
 
-Codex shows the model the names of the installed skills and leaves out their descriptions, so in a Roblox project the session start hook says which skill fits which request. You can also name the skill for a specialist task, for example `$roblox-optimum:economy-monetization`. To include the descriptions again, add this to `~/.codex/config.toml` and restart Codex:
+- **Calls that cannot be undone:** a Codex hook cannot ask you a question, so the gate blocks such an Open Cloud call. Run it yourself when you want it.
+- **Files written by a shell command:** the hook does not see them. Ask Codex to run `check_luau` on the file.
+- **Skill descriptions:** Codex shows the model only the names of skills, and the skill guide at the start of a chat fills that gap. To show the descriptions as well, add this to `~/.codex/config.toml` and restart Codex:
 
-```toml
-[features]
-omit_skill_descriptions = false
-```
+  ```toml
+  [features]
+  omit_skill_descriptions = false
+  ```
 
-### What the hooks cover
+- **Editor extensions:** they load no plugins. Copy the folders in `skills/` to `.agents/skills/` in your project, and add the MCP server to `~/.codex/config.toml`:
 
-| Hook | Runs on | Result |
-| :--- | :--- | :--- |
-| Luau check | `apply_patch`, and the Studio tools `multi_edit` and `execute_luau` | Reports findings with line numbers and stays silent on clean code |
-| End of a turn | A file changed in this session that still has a serious finding | Asks the agent once to fix it or to tell you |
-| Open Cloud gate | `open_cloud_invoke` | Passes a read, warns on a reversible write (Tier W), and denies an irreversible (Tier X) or break-glass call |
-| Session start | A new, resumed, cleared, forked, or compacted chat | Names the skills in a Roblox project, refreshes the API cache, and restores the core rules after a compaction |
+  ```toml
+  [mcp_servers.roblox-optimum]
+  command = "npx"
+  args = ["-y", "-p", "roblox-optimum", "roblox-mcp"]
+  default_tools_approval_mode = "writes"
+  ```
 
-- The gate denies a Tier X call instead of asking, because Codex has no `"ask"` answer for `PreToolUse`. Run such a call yourself. When the gate fails or times out, Codex blocks the call.
-- A file written through the shell passes no check. Ask Codex to run `check_luau` on it.
-- A `curl` request to Open Cloud passes no gate. Have the agent call `classify_open_cloud_call` first.
+- **Codex Cloud:** it reads `AGENTS.md` and the skills in your repository, and runs neither the hooks nor the MCP server.
 
-### Project settings
+## OpenCode
 
-Put `.roblox-optimum.json` at the root of the project. Codex finds it from any subfolder of the same Git repository, and a check on a file uses the settings of the project that file is in.
-
-```json
-{
-  "lintMode": "standard",
-  "offlineMode": false,
-  "openCloud": { "devUniverses": ["123456"] }
-}
-```
-
-`lintMode` takes `"standard"`, `"hazards-only"`, or `"off"`. `offlineMode` stops the API cache refresh. `devUniverses` lists the universes that are safe to test on.
-
-### Subagents
-
-A Codex plugin cannot bundle subagents, so copy `scout` and `auditor` from the installed plugin. Use `.codex/agents/` in a trusted project instead of `~/.codex/agents/` to limit them to that project.
-
-```bash
-mkdir -p ~/.codex/agents
-cp ~/.codex/plugins/cache/roblox-optimum/roblox-optimum/*/.codex/agents/*.toml ~/.codex/agents/
-```
-
-Codex gives a subagent the tools and the sandbox of your session, so only their instructions keep them from writing. For an audit that must not change files, start Codex with `--sandbox read-only`. The sandbox does not cover the Roblox Studio tools, so disconnect Studio for that audit too. Copy the files again after an update.
-
-### IDE extensions and Codex Cloud
-
-- **IDE extensions (VS Code, Cursor, Windsurf, JetBrains, Xcode):** Extensions do not load plugins. Add the MCP server to `~/.codex/config.toml` and keep the skills in `.agents/skills/`:
-
-```toml
-[mcp_servers.roblox-optimum]
-command = "npx"
-args = ["-y", "-p", "roblox-optimum", "roblox-mcp"]
-default_tools_approval_mode = "writes"
-```
-
-- **Codex Cloud:** Cloud containers run `AGENTS.md` and bundled skills, but no local hooks and no local MCP server.
-
-</details>
-
-<details>
-<summary><strong>OpenCode V2</strong></summary>
-
-Works in the OpenCode CLI, TUI, and Desktop.
+The plugin works in the command line, the terminal interface, and the desktop app of OpenCode V2.
 
 ### Install
-
-Install the zero-dependency OpenCode V2 server plugin directly from npm (resolved via `package.json` `exports["./server"]` to `scripts/opencode-plugin.mjs`):
 
 ```bash
 opencode plugin add roblox-optimum
 ```
 
-You can also install directly from GitHub: `opencode plugin add 'github:andrian-syh/roblox-optimum#main'`.
+Then add the MCP server to `~/.config/opencode/opencode.json`. With `codemode` off, the model can call `check_luau` directly:
 
-### Skills, subagents, and MCP server
-
-- **Skills:** The plugin registers all 15 skills when OpenCode starts. Open one with `@eng-luau` or the `/skills` dialog; skills do not appear in the `/` command menu. If you define a skill with the same ID, yours is used.
-- **Read-only subagents:** The plugin also registers `scout` and `auditor`. Both may only `read`, `glob`, and `grep`, and they ask before reading `.env` files. `auditor` can also load `eng-review` and call `check_luau` and `explain_finding`. Delete any `scout.md` or `auditor.md` copied into `~/.config/opencode/agents/` for an earlier release; a copy there takes the place of the registered agent.
-- **MCP server:** Add the local stdio server `ro` to `~/.config/opencode/opencode.json` (the same block as the generated `dist/opencode/opencode.json`): `"mcp": { "servers": { "ro": { "type": "local", "command": ["npx", "-y", "-p", "roblox-optimum", "roblox-mcp"], "codemode": false } } }`. `codemode: false` exposes `check_luau` directly to the model.
-- **Desktop inspector (`mcp_apps`):** Enable the `mcp_apps` flag in OpenCode Desktop to render `ui://roblox-optimum/inspector.html` when calling `get_standards`; TUI and CLI sessions receive text and structured JSON output.
-- **LSP note:** OpenCode V2 removed runtime LSP execution and ignores `lsp` config blocks at runtime. Post-write `execute.after` hooks and the `check_luau` MCP tool provide deterministic Luau diagnostics instead.
-- **Per-project settings (`.roblox-optimum.json`):** Set `"lintMode"` (`"standard"`, `"hazards-only"`, or `"off"`), `"offlineMode": true`, or `"openCloud": { "devUniverses": ["123456"] }` at the root of the project, where a session in any subfolder of the same Git repository finds it. `execute.before` blocks irreversible Tier X, break-glass `deny`, and internal errors fail-closed by throwing `Error`; `permission.evaluate` upgrades allowed Tier W calls carrying Open Cloud metadata to `ask`.
-
-### Verify
-
-```bash
-opencode plugin list
+```json
+{
+  "mcp": {
+    "servers": {
+      "ro": {
+        "type": "local",
+        "command": ["npx", "-y", "-p", "roblox-optimum", "roblox-mcp"],
+        "codemode": false
+      }
+    }
+  }
+}
 ```
 
-Expected output lists `roblox-optimum` loaded from `scripts/opencode-plugin.mjs`.
+To confirm the install, run `opencode plugin list`. It shows `roblox-optimum`.
 
-</details>
+### Update
 
-<details>
-<summary><strong>Cline, Cursor, Windsurf, Gemini CLI, and Zed</strong></summary>
+```bash
+opencode plugin update roblox-optimum
+```
 
-These Tier-2 hosts load the portable files rather than a dedicated plugin.
+Restart open sessions afterwards.
 
-### Install
+### Remove
 
-Portable hosts read root `AGENTS.md`, Open Agent Plugins `plugin.json` + `mcp.json`, and 6-field `agentskills.io` directories under `skills/`:
+```bash
+opencode plugin remove roblox-optimum
+```
+
+Delete the `ro` entry from `opencode.json` as well.
+
+### Notes
+
+- **Open a skill:** type `@eng-luau`, or use the `/skills` dialog. Skills do not appear in the `/` menu.
+- **Your own versions:** a skill or subagent you define under the same name replaces ours. If you copied `scout.md` or `auditor.md` into `~/.config/opencode/agents/` for an older release, delete those copies.
+
+## Other agents
+
+Cursor, Cline, Windsurf, Gemini CLI, Zed, and other agents that read `SKILL.md` files can use the skills:
 
 ```bash
 npx skills add andrian-syh/roblox-optimum -g
 ```
 
-To wire the MCP server manually in hosts without native `mcp.json` plugin loading, add one stdio entry running `npx -p roblox-optimum roblox-mcp`.
+For the checks, add an MCP server over stdio that runs `npx -y -p roblox-optimum roblox-mcp`. These agents get no hooks, so ask the agent to run `check_luau` on the scripts it writes.
 
-### Verify
+Update with `npx skills update -g`. To remove the skills, run `npx skills remove -g` and select them.
 
-```bash
-npx -p roblox-optimum roblox-optimum --check src/
-```
+## Command line
 
-Clean code exits `0` with zero stdout/stderr output.
-
-### Update
-
-```bash
-npx skills update
-```
-
-### Uninstall
-
-```bash
-npx skills remove andrian-syh/roblox-optimum -g
-```
-
-</details>
-
-<details>
-<summary><strong>CLI static checker only</strong></summary>
-
-Needs no AI harness.
-
-### Install or run directly
-
-Run directly from any Roblox repository using Node.js 22+:
+The Luau check needs no agent and no install:
 
 ```bash
 npx roblox-optimum --check src/
 ```
 
-Available formats: `--format text` (default), `--format json`, and `--format sarif`.
-
-### Expected output (when findings exist)
+A script with problems gives output like this:
 
 ```text
 Roblox standards check failed for src/CoinService.luau:
@@ -325,19 +248,56 @@ Roblox standards check failed for src/CoinService.luau:
 Standards: https://github.com/andrian-syh/roblox-optimum
 ```
 
-### Refresh live API currency cache
+| Exit code | Meaning |
+| :--- | :--- |
+| `0` | No findings |
+| `1` | At least one finding |
+| `2` | A wrong option, or a file that cannot be read |
 
-```bash
-npx roblox-optimum sync
+`--format json` and `--format sarif` print the result for other programs. The word in brackets names the rule. To accept a finding on one line, add a comment with that name, for example `-- roblox-optimum: allow(wait)`.
+
+`npx roblox-optimum sync` downloads the current Roblox API and Luau version data at once. Agents do this in the background about once a day.
+
+## Settings
+
+Claude Code has its own options for the plugin. The other agents read `.roblox-optimum.json` at the root of your project, also when a session starts in a subfolder of the same Git repository:
+
+```json
+{
+  "lintMode": "standard",
+  "offlineMode": false,
+  "openCloud": { "devUniverses": ["123456"] }
+}
 ```
 
-</details>
+| Setting | Values | Effect |
+| :--- | :--- | :--- |
+| `lintMode` | `standard` (default), `hazards-only`, `off` | What the check after an edit reports. `hazards-only` leaves out script layout. The Open Cloud gate stays on in every mode. |
+| `offlineMode` | `false` (default), `true` | Stops the daily download of API data |
+| `openCloud.devUniverses` | List of universe IDs | Names your test games, so a warning says whether a call goes to a test game or a live one. Claude Code reads this setting from the file too. |
+| `supervision` | `bal` (default), `ask`, `go` | Claude Code only. How often the agent asks before a decision. You can also set it for one task, as in `/roblox-optimum:eng-luau go`. |
 
-## Design and art tool servers
+These environment variables work in every agent and on the command line:
 
-These servers are optional and come from their vendors. Add only the ones you use, follow the vendor's page for your host, and keep each key in the host's user settings or an environment variable.
+| Variable | Effect |
+| :--- | :--- |
+| `ROBLOX_OPTIMUM=off` | Turns off every hook, including the Open Cloud gate, and the command line check |
+| `ROBLOX_OPTIMUM_OFFLINE=1` | Blocks every download |
+| `ROBLOX_OPTIMUM_LINT_MODE` | Sets `lintMode` and overrides the project file |
+| `ROBLOX_OPTIMUM_CACHE_DIR` | Moves the folder for downloaded API data |
 
-| Tool | Vendor setup | Used by |
+## What happens in a session
+
+1. In a Roblox project, the session starts with the skill guide of about 150 tokens. The agent gets it again after its context is compacted. Antigravity does not report a compaction, so there it returns every 50 model calls. Other projects get nothing.
+2. The agent opens a skill when a request fits, and reads the longer reference pages only when it needs them.
+3. After each edit of a `.luau` or `.lua` file, and after each `multi_edit` or `execute_luau` call in Studio, the check runs. The agent sees findings only.
+4. At the end of a turn, the plugin looks again at the files the agent changed. A serious finding that is still open sends the agent back once for that file. Serious means a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not part of this last step.
+
+## Design and art tools
+
+The skills can work with these tools through servers from their vendors. All of them are optional. Follow the setup page of the vendor, and keep keys in the user settings of your agent or in an environment variable.
+
+| Tool | Setup | Used by |
 | :--- | :--- | :--- |
 | Figma | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) | `art-2d`, `ui-ux-systems` |
 | Canva | [Canva connector](https://claude.com/marketplace/plugins/canva-connector) | `art-2d` |
@@ -347,20 +307,18 @@ These servers are optional and come from their vendors. Add only the ones you us
 | Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | `ugc-3d` |
 | Meshy | [Meshy MCP server](https://github.com/meshy-dev/meshy-mcp-server) | `ugc-3d` |
 
-Skills work without any of them: export the file from the tool, and the agent continues from there. Ask for a tool by name, for example "rebuild this Figma frame as Roblox UI".
+Without a server, export the file from the tool and give it to the agent.
 
-## Git pre-commit hook and CI
+## Git hook and CI
 
-With Git installed, run staged Luau validation before commits in `.git/hooks/pre-commit`:
+This `.git/hooks/pre-commit` file checks the scripts of each commit:
 
 ```bash
 #!/bin/sh
-files=$(git diff --cached --name-only --diff-filter=ACMR -- "*.luau" "*.lua")
-[ -z "$files" ] && exit 0
-npx roblox-optimum --check $files
+git diff --cached --name-only --diff-filter=ACMR -z -- "*.luau" "*.lua" | xargs -0 -r npx roblox-optimum --check
 ```
 
-Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
+These steps show findings in the Security tab of a GitHub repository. The job needs the `security-events: write` permission:
 
 ```yaml
 - name: Check Luau standards
@@ -372,21 +330,20 @@ Upload SARIF results in GitHub Actions without masking exit-code 2 errors:
     sarif_file: roblox-optimum.sarif
 ```
 
-## How activation works
-
-1. At startup, Claude Code, Antigravity, and Codex index the 15 `<domain>-<variant>` skills (Codex by name only). In a Roblox project, every host also gets a short guide that names the skill for each kind of request, about 150 tokens. It comes back after a compaction, or every 50 model calls in Antigravity, which reports none. Other projects get no text. The start also triggers a background check of the API cache.
-2. Full `SKILL.md` guides and `references/` load on demand when you ask for a role workflow or invoke a skill directly (`/roblox-optimum:eng-luau`, `/ugc-3d`, or `$roblox-optimum:eng-luau` in Codex).
-3. When local disk or Studio MCP (`multi_edit`, `execute_luau`) code is written, `PostToolUse` runs the Luau checker, staying silent (`0` tokens) on clean edits and reporting findings with line numbers when violations appear.
-4. When the agent is about to finish while a file it changed still has a serious finding (a purchase, saved data, a client value, a leak, or a frozen loop), Claude Code, Codex, and Antigravity send it back once per file to fix the problem or tell you about it. Minor findings hold the turn only in Antigravity, which delivers them there.
-5. For hosts using only core skills upfront, `roblox-mcp` serves inactive packs on demand via SEP-2640 (`skills/list` and `skills/get`).
-
 ## Troubleshooting
 
-- **`claude plugin validate . --strict` warns on `CLAUDE.local.md`:** A local untracked `CLAUDE.local.md` in a checkout triggers a `--strict` warning. Remove or move it outside the plugin directory when testing strict marketplace validation.
-- **Antigravity fails to connect to `Roblox_Studio`:** Native `StudioMCP.exe` exits when receiving `server/discover`. Switch `~/.gemini/config/mcp_config.json` to `roblox-studio-mcp-antigravity` as shown in the Antigravity section above.
-- **Codex reports `MCP startup failed` for `roblox-optimum`:** Releases up to 2.1.6 start the server with `npx` from the plugin folder, where it fails. Update the plugin, and remove any `[mcp_servers.roblox-optimum]` entry you added to `~/.codex/config.toml` as a workaround.
-- **Codex hooks do nothing:** Open `/hooks` and trust the hooks of `roblox-optimum`. An install or an update leaves them untrusted. On Windows, the hooks need a release after 2.1.6.
-- **Codex blocks every Open Cloud call with `PreToolUse hook failed`:** The gate could not run, usually because Codex does not find `node`. Check `node --version` in the environment that starts Codex, then restart it.
-- **Wrong package runs for bare `npx roblox-mcp`:** An unrelated npm package owns `roblox-mcp`. Always invoke `npx -p roblox-optimum roblox-mcp`.
-- **A `.lua` file receives no findings:** The checker reads a `.lua` file only when its own source uses `game:GetService(`, `script.Parent`, `workspace`, or `Instance.new(`; project files beside it, such as `default.project.json`, do not count. Other `.lua` files are skipped with exit `0`. A `.luau` file needs no such marker.
-- **Offline machines or air-gapped CI:** Export `ROBLOX_OPTIMUM_OFFLINE=1` to block every API dump fetch; `npx roblox-optimum sync` then keeps the cached data and exits `1`. Export `ROBLOX_OPTIMUM=off` to pause checks temporarily without uninstalling.
+**Codex hooks do nothing.** Open `/hooks` and trust the hooks of `roblox-optimum`. An update makes them untrusted again.
+
+**Codex reports `MCP startup failed`, or the hooks do nothing on Windows after you trusted them.** Update the plugin, because releases before 2.2.0 have both problems. If you added `[mcp_servers.roblox-optimum]` to `~/.codex/config.toml` as a workaround for the plugin, remove it.
+
+**Codex blocks every Open Cloud call with `PreToolUse hook failed`.** Codex cannot find `node`. Run `node --version` in the environment that starts Codex, fix the `PATH`, and restart Codex.
+
+**Claude Code asks for permission before each skill.** Update the plugin. Releases before 2.2.0 cause this.
+
+**Antigravity does not connect to Roblox Studio.** Use the bridge described under [Connect Roblox Studio](#connect-roblox-studio).
+
+**`npx roblox-mcp` starts the wrong program.** Another npm package has that name. Run `npx -p roblox-optimum roblox-mcp`.
+
+**A `.lua` file gets no findings.** Other programs use `.lua` too, so the check reads such a file only when it contains `game:GetService(`, `script.Parent`, `workspace`, or `Instance.new(`. A `.luau` file is always checked.
+
+**A folder or a large file gets no findings.** The check skips `Packages`, `DevPackages`, `ServerPackages`, `_Index`, `node_modules`, and `dist`, and files above 1 MiB.

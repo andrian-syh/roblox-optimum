@@ -1,40 +1,42 @@
-# Role packs and connected skills
+# Role packs
 
-Roblox Optimum organizes 15 role-focused skills and 2 subagents across 6 composable packs. Installing the unified `roblox-optimum` bundle provides all packs, while specialist contributors can install individual packs.
+The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work in a Roblox team. A normal install has all of them. In Claude Code you can also [install a single pack](../INSTALL.md#claude-code).
 
-## Pack inventory
+## Packs and skills
 
-| Pack | Status | Skills | Subagents | Scope |
-| :--- | :--- | :--- | :--- | :--- |
-| `core` | Active | `build-game`, `studio-ops` | `scout` | The guide from idea to release, Studio MCP safety, sync toolchains (Rojo, Argon, Script Sync, Azul), Open Cloud tiers and workflows, multi-client verification |
-| `engineering` | Active | `eng-luau`, `eng-review`, `eng-debug` | `auditor` | Luau authoring standards, security and leak review, state-ownership debugging, architecture scoring |
-| `art-3d-ugc` | Active | `ugc-3d`, `art-world` | None | 3D assets in any style, UGC accessories and clothing cages, Blender and AI generator workflows, maps, lighting, spatial audio |
-| `ui-2d` | Active | `ui-ux-design`, `ui-ux-systems`, `art-2d` | None | User flows and HUD ergonomics, WCAG contrast, StyleSheet tokens, icons and thumbnails, Figma, Canva, Adobe, and Stitch workflows |
-| `design-economy` | Active | `design-systems`, `economy-monetization` | None | Core loops, retention pacing, sink/faucet tuning, regional pricing, PolicyService compliance |
-| `growth-pm` | Active | `growth-publishing`, `data-analytics`, `pm-production` | None | Store listing, age tiers, discovery signals, analytics triage, release gates |
+| Pack | Skill | Covers |
+| :--- | :--- | :--- |
+| `core` | `build-game` | Leading a new game or a whole feature from idea to release |
+| | `studio-ops` | Studio MCP safety, sync tools, Open Cloud calls and workflows, playtests with several clients |
+| `engineering` | `eng-luau` | Script layout, server authority, saved data, networking, performance, and current APIs |
+| | `eng-review` | Findings by severity, and a score from 1 to 5 in six areas |
+| | `eng-debug` | From a symptom to a confirmed cause |
+| `art-3d-ugc` | `ugc-3d` | Meshes in any style, accessories, layered clothing, Blender, and AI generators |
+| | `art-world` | Maps, streaming, terrain, lighting, animation, effects, and spatial audio |
+| `ui-2d` | `ui-ux-design` | Flows, HUD layout, input on every device, accessibility, and localization |
+| | `ui-ux-systems` | StyleSheets, UI frameworks, motion, and rebuilding a Figma or Stitch design in Roblox |
+| | `art-2d` | Icons, thumbnails, sprites, and 2D tools and generators |
+| `design-economy` | `design-systems` | Core loops, session goals, progression, onboarding, and design documents |
+| | `economy-monetization` | Currencies, prices, products, passes, and policy rules |
+| `growth-pm` | `growth-publishing` | Store page, age ratings, discovery, events, and ads |
+| | `data-analytics` | Funnels, retention, experiments, and performance budgets |
+| | `pm-production` | Stage gates `G0` to `G3`, QA, group access, and incidents |
 
-## Which skill leads
+## How skills work together
 
-`build-game` leads work that spans several disciplines: a new game, a whole feature, or the way to a release. It finds the stage, asks up to three questions or holds an interview when a wrong guess would be expensive, and opens the specialist skills in order. It holds no rules of its own discipline, so a fact still has one owner. A task that one specialist covers goes to that skill directly.
+`build-game` leads when a request needs several disciplines. It finds the stage the game is in, asks up to three questions, and opens the other skills in order. When a wrong guess would be expensive, such as a change to the saved data of live players, it holds a longer interview first. A feature counts as done when the check is clean and someone has played it once.
+
+A request that one skill covers goes straight to that skill. Each `SKILL.md` ends with a table of connected skills, so `eng-debug` can hand a confirmed cause to `eng-luau`, and `studio-ops` can prove the fix in a playtest. Every fact has one home, and the other skills link to it.
 
 ## Subagents
 
-Both subagents only read, so large repository searches and place audits do not flood the main conversation context. [Security and privacy](../SECURITY.md#open-cloud-gate-and-least-privilege) lists the tools each host gives them and how it enforces the limit.
+- `scout` finds remotes, data stores, UI, and module calls, and returns a table of files and lines.
+- `auditor` reviews a whole project in six areas: security, lifecycle, CPU, network, data safety, and structure. It can also give a second opinion on a change to money, saved data, or remotes.
 
-- `scout`: Locates remotes, data stores, UI trees, and module call sites, returning a compact table of file paths and line numbers.
-- `auditor`: Audits multi-file systems across six scoring dimensions (security, lifecycle, CPU, network, data safety, structure) and performs independent second reads on sensitive changes.
+Both read many files so that your conversation does not have to hold them. [Security and privacy](../SECURITY.md#subagents) lists the tools they get in each agent.
 
-## Third-party tools
+## Tools outside Roblox
 
-Two skills own the guidance for outside tools, so each fact has one home:
+`ugc-3d` covers Blender, Maya, Substance 3D Painter, Blockbench, Meshy, Tripo, and Rodin. `art-2d` covers Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, and image generators. Each has one set of steps that every file passes before it goes into the game, whatever tool made it. `ui-ux-systems` takes over when a design becomes Roblox UI.
 
-| Skill | Tools | Shared check before import |
-| :--- | :--- | :--- |
-| `ugc-3d` | Blender, Maya, Substance 3D Painter, Meshy, Tripo, Rodin | Intake steps for every mesh, with `check_asset_spec` |
-| `art-2d` | Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, image generators | Intake steps for every image, with `check_ui_spec` |
-
-`ui-ux-systems` takes over when a Figma frame, Stitch screen, or web mockup becomes Roblox instances. [Security and privacy](../SECURITY.md#third-party-tools) sets the rules for access, consent, and keys.
-
-## Connected skills mesh
-
-Each `SKILL.md` ends with a Connected skills table linking neighboring skills using relative paths (for example `../eng-review/SKILL.md`) and MCP resource URIs (`skill://roblox-optimum/<pack>/<skill>`). This lets agents hand off work cleanly between diagnosing a defect, running a Studio probe, implementing a Luau fix, and verifying the result.
+The [install guide](../INSTALL.md#design-and-art-tools) links the setup of each tool, and [Security and privacy](../SECURITY.md#third-party-tools) has the rules for access and keys.

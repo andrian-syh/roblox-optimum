@@ -1,122 +1,124 @@
-# Contributing to Roblox Optimum
+# Contributing
 
-Maintenance status: Maintained.
+This project is maintained, and pull requests from people and from coding agents are welcome. Everyone who takes part follows the [Code of conduct](CODE_OF_CONDUCT.md).
 
-Contributions from human developers and coding agents are welcome. Keep every change reviewable, narrowly scoped, verified by tests, and compatible with existing users. Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+## Before you start
 
-## Authorship and provenance
+- Report a bug or a false fact with the [bug report form](https://github.com/andrian-syh/roblox-optimum/issues/new/choose). Report a vulnerability [in private](SECURITY.md#report-a-vulnerability).
+- Open a proposal before you add a role pack, a hook, or an MCP tool, change the adapter contract, or break something that users rely on. The [change impact gate](docs/governance.md#change-impact-gate) says what a change has to achieve.
+- A small fix needs no issue.
 
-Select one authorship category in every pull request description:
+## Set up
 
-- **Human-authored**: a human wrote the substantive code, rules, and prose. Autocomplete, formatting, and small lookups do not change this category.
-- **Hybrid**: both a human and one or more coding agents made substantive changes or design decisions.
-- **Autonomous agent-authored**: a coding agent produced the main implementation and tests while a human specified the task and reviewed the diff.
-
-For hybrid or autonomous agent pull requests, disclose the agent tool and model when known, what the agent changed, what a human verified directly, and any checks not run. Never present automated output reviewed only by its own generator as independently human-verified. The submitting human remains accountable for every changed line in the diff.
-
-## Scope and reviewability
-
-Open a GitHub issue before adding a new role pack, changing adapter contracts, adding hooks or MCP tools, or introducing breaking manifest changes. Keep pull requests focused on one change without unrelated formatting or drive-by rewrites.
-
-Include four items in every pull request description:
-
-1. What changed and why, including a dated Tier A or Tier B source for any engine, Open Cloud, or harness behavior rule in [Governance](docs/governance.md).
-2. Observable behavior before and after the change.
-3. Safety, compatibility, and token or file-size effects.
-4. Exact verification commands run and their observed results.
-
-Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) subject lines with no AI co-author trailers.
-
-## Safety and side effects
-
-Contributions must preserve every repository safety boundary:
-
-- Keep the Open Cloud Tier `R`, `W`, `X`, and `deny` firewall (`scripts/lib/validators/open-cloud.mjs`) intact; adapters map tool names onto the gate without lowering tiers.
-- Keep both subagents (`scout` and `auditor`) read-only on every host: no shell, edit, or inherited MCP tools in Antigravity, a ruleset that starts with a blanket deny in OpenCode V2, and explicit instructions in Codex, which has no tool list for a role.
-- Keep all validators (`luau`, `ugc-assets`, `ui-a11y`) static and offline; never execute analyzed Luau or inspect private user credentials outside test fixtures.
-- Guide third-party tools and never bundle them: no vendor server, client, or key enters the package, and a page names the vendor's official server first.
-- Never write instructions, scripts, or fixtures that bypass confirmations, alter unrelated global user files, or upload probe assets to Open Cloud.
-
-## Hooks, scripts, and evaluations
-
-- Runtime code must use Node.js 22+ built-in modules only with zero npm runtime dependencies and zero install lifecycle scripts.
-- Keep `scripts/lib/core/`, `scripts/lib/validators/`, `scripts/lib/mcp/`, and `scripts/lib/prose/` decoupled from `scripts/lib/adapters/`, including dynamic `import()` (enforced by `scripts/audit.mjs`). Add a new audit check to the module under `scripts/audit/` that owns its concern.
-- Keep lint hooks fail-open on malformed input and `EPIPE`, keep the Open Cloud gate fail-closed on malformed input, internal errors, crashes, and timeouts (ask or deny in the script, `onFailure: "block"` in the hook manifest), isolate session state per conversation ID, and add zero tokens when edited code is clean.
-- Use short JSDoc comments (`<= 3` lines, `<= 250` characters, no `@param` or `@return` tags, and no `//` line comments) in `scripts/` and `test/`.
-- Evaluations under `evals/` run without billed API calls: `npm run eval:fast` offline, and `npm run eval:codex` against the real Codex CLI with a scripted model. `evals/short-requests/run.mjs` measures skill use, and `evals/with-without/run.mjs` compares finished work, with a real model on your own subscription. Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show. Live `claude plugin eval` runs require an explicit cost cap (`--max-cost-usd`).
-
-## Code standards
-
-Each rule below comes from a defect the test suite now guards, and names the helper or test that enforces it, so a new module meets the same bar as the ones beside it.
-
-- Regular expressions: anchor a repeated identifier match at a word start with `wordContaining()` (`catalog.mjs`) instead of `\w*X\w*`, and keep every pattern linear on long lines. `test/performance.test.mjs` times each catalog pattern on 20,000-character lines.
-- Trust boundaries: treat hook stdin, MCP arguments, tool specs, and config files as untrusted. Check types before use, read numbers with `readNumber()` and choices with `readChoice()` (`validators/spec-values.mjs`), and report a present but unusable value as `invalid-value` instead of passing it as clean.
-- Security gates: when the Open Cloud gate cannot reach a decision, it asks or denies. Parse failures, thrown errors, unknown paths, and adapter replies that do not block all end in an ask (`blocksCall()` in `hooks-handler.mjs`), or in a denial on a host whose hook cannot ask.
-- Shared helpers: read files, unwrap tool calls (`unwrapToolCall()`), guard stdout (`guardStdoutPipe()`), and convert agents (`adapters/shared/`) through the existing helper. Extend it instead of writing a second copy.
-- Data ownership: pack metadata lives in `pack.json`, an agent's tier in its frontmatter, and rules in `catalog.mjs`. Adapters and scripts read them and never keep a parallel list.
-- Side effects: importing a module never reads the user's cache, touches the network, or writes files. The CLI, MCP server, and OpenCode plugin load the live overlay with `loadOverlayOnce()`.
-- Build tooling: report a malformed pack, an unreadable file, or a stale generated file with its path; never skip it.
-- Published scripts: a script printed in a reference page is shipped code. Extract it from the page in a test and run it, as `test/image-intake.test.mjs` does.
-- Tests: give every gate a negative test that fails when the check is removed, every new rule a lookalike negative, and every fixture the real host payload shape. Tests run offline against an empty cache (`test/setup.mjs`). Run a new test against the old code first to prove it catches the bug, and restore files from a copy, never with `git checkout -- <file>`.
-
-## Compatibility and breaking changes
-
-Source definitions under `packs/`, `AGENTS.md`, and adapter modules generate synced copies under `skills/`, `rules/roblox-luau.md`, `.github/copilot-instructions.md`, and `.github/agents/`, and compiled outputs under root manifests, `agents/`, `.codex/agents/`, and `dist/`. Never hand-edit generated files.
-
-Whenever a pull request modifies shipped files (`packs/`, `skills/`, `agents/`, `scripts/`, `hooks/`, `hooks.json`, `.claude-plugin/`, `.antigravity-plugin/`, `.agents/`, `.codex/`, `plugin.json`, `mcp.json`, `mcp_config.json`, `.mcp.json`, `.lsp.json`, `AGENTS.md`), bump `"version"` in `package.json`, add user-facing entries under [CHANGELOG.md](CHANGELOG.md), and regenerate artifacts:
-
-```bash
-node scripts/check-versions.mjs --fix
-node scripts/sync-rules.mjs
-node scripts/build-packs.mjs
-```
-
-Breaking changes to skill names, CLI commands, or plugin manifest paths require a GitHub issue, a migration section in [CHANGELOG.md](CHANGELOG.md), and updated install steps in [INSTALL.md](INSTALL.md).
-
-## Development setup and verification
-
-Clone the repository with Node.js 22 or newer on `PATH`:
+You need Node.js 22 or later. There is nothing to install, because the project has no dependencies.
 
 ```bash
 git clone https://github.com/andrian-syh/roblox-optimum.git
 cd roblox-optimum
-node --version
+npm test
 ```
 
-Run the full deterministic verification suite before opening a pull request:
+## Edit the source, not the copies
+
+Several folders are generated. Change the source and run the two commands below, and never edit a copy by hand.
+
+| Source | Generated from it |
+| :--- | :--- |
+| `packs/<pack>/skills/` | `skills/` |
+| `AGENTS.md` | `rules/roblox-luau.md`, `.github/copilot-instructions.md` |
+| `packs/<pack>/agents/` | `agents/`, `.codex/agents/`, `.github/agents/` |
+| `packs/<pack>/pack.json`, `scripts/lib/adapters/` | Plugin manifests, `hooks/`, `hooks.json`, MCP configurations, `dist/` |
+
+```bash
+node scripts/sync-rules.mjs
+node scripts/build-packs.mjs
+```
+
+[Architecture](docs/architecture.md) explains how the parts fit together.
+
+## Write skills and references
+
+- Give a dated source for every fact about the engine, Open Cloud, or an agent. [Governance](docs/governance.md#evidence) lists which sources count.
+- Keep each fact in one place and link to it from the others.
+- Stay within the [size limits](docs/governance.md#size-limits). `npm test` enforces them.
+- When a page changes, rewrite the section it belongs to, so that the page still reads as one text.
+- Describe a tool from another vendor without bundling it. No server, client, or key of a vendor goes into the package, and a page names the official server first.
+
+## Write code
+
+- Use Node.js built-in modules only. The package has no runtime dependencies and no install scripts.
+- Keep `core`, `validators`, `mcp`, and `prose` under `scripts/lib/` free of imports from `scripts/lib/adapters/`.
+- Describe a function in a short JSDoc block: at most 3 lines and 250 characters, with no `@param` or `@return`. Write no `//` line comments in `scripts/` and `test/`.
+- Importing a module must not read the cache, use the network, or write files.
+- Extend an existing helper before you write a second one, such as `unwrapToolCall()` for hook input and `readNumber()` for tool arguments.
+
+### Checks and gates
+
+- **Rules:** a Luau rule stays silent when it is not sure. Its test needs a real bug, and correct code that looks like that bug.
+- **Patterns:** keep a regular expression linear on long lines. `test/performance.test.mjs` runs each one on lines of 20,000 characters.
+- **Input:** treat hook input, MCP arguments, and configuration files as untrusted. Report a value that is present but unusable instead of passing it as clean.
+- **Failure:** a Luau check that fails lets the edit through. The Open Cloud gate does the opposite: when it cannot decide, it asks or blocks.
+- **Limits that stay:** never lower the tier of an Open Cloud call, give `scout` or `auditor` a tool that writes, run the Luau code under test, or add instructions that get around a confirmation.
+
+### Tests
+
+- Tests run offline with an empty cache.
+- Run a new test against the old code first, to see it fail.
+- Use the real input shape of the agent in fixtures, and neutral names instead of code from a private game.
+- A script printed in a reference page is code that users run, so a test extracts it from the page and runs it.
+- Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show.
+
+## Check your change
+
+Run these before every pull request:
 
 ```bash
 npm test
 npm run eval:fast
-npm run eval:codex
 node scripts/sync-rules.mjs --check
 node scripts/build-packs.mjs --check
-claude plugin validate --strict .
-agy plugin validate --json .
 ```
 
-`npm run eval:codex` needs the Codex CLI on `PATH` and no account; it installs the checkout into a temporary Codex home and leaves yours untouched. Inspect package contents with `npm pack --dry-run --json` to confirm no `test/`, `evals/`, or `bin/` files ship in the tarball. Report skipped checks explicitly and never extrapolate unrun commands as passes.
+Run the ones that fit your change as well:
 
-## Releasing
+| Change | Command | Needs |
+| :--- | :--- | :--- |
+| Hooks, the MCP server, or the Codex adapter | `npm run eval:codex` | Codex command line, no account |
+| A Claude Code manifest | `claude plugin validate --strict .` | Claude Code, and no `CLAUDE.local.md` in the folder |
+| An Antigravity manifest | `agy plugin validate --json .` | Antigravity command line |
+| The list of published files | `npm pack --dry-run --json` | npm |
+| The skill guide, or a skill name or description | `node evals/short-requests/run.mjs --agent claude --model sonnet` | Your own subscription |
+
+The [evaluation guide](evals/README.md) explains each evaluation and what it costs.
+
+## Open a pull request
+
+Keep it to one change, and write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) without co-author lines for an AI. The template asks for:
+
+1. What changed and why, with the source of each new fact.
+2. The behavior before and after.
+3. The effect on safety, on existing users, and on size.
+4. Each command you ran with its result, and the checks you skipped.
+
+Say who wrote the change:
+
+- **Human-authored:** a person wrote the code and text. Autocomplete and small lookups do not change this.
+- **Hybrid:** a person and an agent both made real changes or decisions.
+- **Autonomous agent-authored:** an agent did most of the work, and a person set the task and reviewed the result.
+
+For the last two, name the agent and model, what it changed, and what a person verified. The person who opens the pull request answers for every line, and a review by the agent that wrote the change does not count as a human review.
+
+A change to files that users receive also needs a higher version and a changelog entry. Set the version in `package.json` by the [version policy](docs/governance.md#versions), run `node scripts/check-versions.mjs --fix`, and generate the copies again. Write the entry in [CHANGELOG.md](CHANGELOG.md) for users: one line, about what they notice. A breaking change also needs migration steps there and in [INSTALL.md](INSTALL.md).
+
+## Release
 
 Maintainers release from `main`:
 
-1. Choose the version by the [release policy](docs/governance.md#release-and-version-policy), and bump and regenerate as in [Compatibility and breaking changes](#compatibility-and-breaking-changes).
-2. Move the entries under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) to a dated section with a compare link. Preview the GitHub release text with `node scripts/release-notes.mjs <version>`.
-3. Run the full verification suite, push to `main`, and wait for CI to pass.
-4. Create an annotated tag `v<version>` on that commit and push the tag. The `Publish` workflow tests it, stages the package on npm with provenance, and creates the GitHub release from the changelog section.
-5. Review the staged package, then approve it with two-factor authentication on npmjs.com under **Staged Packages** or with `npm stage approve <stage-id>`. Users get nothing from npm before this step.
-6. Confirm the result with `npm view roblox-optimum version`.
+1. Set the version and generate the copies as described above.
+2. Move the entries under `Unreleased` in the changelog to a dated section with a compare link. `node scripts/release-notes.mjs <version>` prints the text of the GitHub release.
+3. Run every check on this page, push to `main`, and wait until CI passes.
+4. Create the annotated tag `v<version>` on that commit and push it. The `Publish` workflow tests the tag and waits for a maintainer. After the approval, it stages the npm package and creates the GitHub release.
+5. Review the staged package and approve it with two-factor authentication, on npmjs.com under **Staged Packages** or with `npm stage approve <stage-id>`. npm users get the version only after this step.
+6. Confirm it with `npm view roblox-optimum version`.
 
-Never move or delete a published tag. Fix a bad release with a new patch version.
-
-## Documentation and pull request checklist
-
-Keep documentation examples safe to copy with neutral fixtures and read-only previews. Rewrite the section a change touches so the page still reads as one text, and follow the [wording of open points](docs/governance.md#evidence-tiers). A pull request is ready for review when:
-
-- Authorship is disclosed accurately and a human reviewed the full diff.
-- `npm test`, `npm run eval:fast`, `sync-rules.mjs --check`, and `build-packs.mjs --check` exit `0`.
-- A change to the Codex adapter, the hooks, or the MCP server also passes `npm run eval:codex`.
-- `scripts/audit.mjs` reports zero broken links, zero context-budget overruns, and zero `prose-audit` violations.
-- Manifest and skill versions are locked in `package.json` via `check-versions.mjs` and user-visible changes appear in [CHANGELOG.md](CHANGELOG.md).
-- Any non-trivial architecture or governance change aligns with [Architecture](docs/architecture.md) and [Governance](docs/governance.md).
+A published tag is never moved or deleted. Fix a bad release with a new version.

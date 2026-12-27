@@ -25,7 +25,7 @@ body:
     attributes:
       label: Version
       description: The plugin or npm version, or the commit.
-      placeholder: "2.1.4"
+      placeholder: "2.2.0"
     validations:
       required: true
   - type: dropdown
