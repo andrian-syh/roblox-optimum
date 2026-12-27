@@ -4,7 +4,7 @@ description: "Builds Roblox worlds: blockout-first maps against measured charact
 license: MIT
 compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Expanded Terrain, Avatar Joint Upgrade, Audio API"
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   pack: "art-3d-ugc"
 ---
 

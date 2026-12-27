@@ -4,7 +4,7 @@ description: "Reviews and audits existing Roblox and Luau code for exploits, mem
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Luau"
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   pack: "engineering"
 effort: high
 ---

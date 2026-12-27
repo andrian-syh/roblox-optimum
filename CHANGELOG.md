@@ -4,7 +4,9 @@ All notable changes to this project are documented in this file. Changes that af
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.1] - 2026-12-27
+
+Repairs reference pages that had been garbled since 2.0.0, and closes gaps in purchases, saves, and inventories that showed up in work by real agents.
 
 ### Changed
 
@@ -1148,7 +1150,7 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
-[Unreleased]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.0...HEAD
+[2.2.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...v2.2.0
 [2.1.6]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.4...v2.1.5
