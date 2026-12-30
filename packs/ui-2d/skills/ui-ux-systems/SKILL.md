@@ -4,7 +4,7 @@ description: "Implements Roblox UI systems: turning Figma frames, Stitch screens
 license: MIT
 compatibility: "Roblox Studio 750+, StyleSheet/StyleEditor, Fusion, React-Lua, Vide"
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
   pack: "ui-2d"
 ---
 

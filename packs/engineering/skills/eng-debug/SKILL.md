@@ -4,7 +4,7 @@ description: "Diagnoses reported Roblox symptoms down to confirmed root causes b
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Luau"
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
   pack: "engineering"
 effort: high
 ---

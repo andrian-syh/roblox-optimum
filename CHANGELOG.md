@@ -4,6 +4,27 @@ All notable changes to this project are documented in this file. Changes that af
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.2] - 2026-12-30
+
+Agents now write new scripts in one shape. `eng-luau` shows a complete model script, and the check adds style notes for the lines an agent just wrote. The notes never change the exit code of `--check`, and `lintMode: "hazards-only"` turns them off.
+
+### Added
+
+- Added a model script and eight design rules to `eng-luau`, so that new scripts come out in one shape.
+- Added a guide to module design: when to split, catalogs instead of branches, startup order, and typed functions.
+- Added style notes after an edit for documentation, types, comments inside functions, headers, and hard-coded entries.
+- Added one reminder at the end of a turn for style notes in scripts the agent created, except in OpenCode.
+
+### Changed
+
+- Changed the typing guidance: new functions have types on parameters and return values, also without `--!strict`.
+- Changed the save template to use typed data and to report the last error when every attempt failed.
+- Changed `get_standards` to return the model script beside the rules.
+
+### Fixed
+
+- Fixed the check for overwritten player data, which missed `pcall(store.SetAsync, store, ...)`.
+
 ## [2.2.1] - 2026-12-27
 
 Repairs reference pages that had been garbled since 2.0.0, and closes gaps in purchases, saves, and inventories that showed up in work by real agents.
@@ -1150,6 +1171,7 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
+[2.2.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...v2.2.0
 [2.1.6]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.5...v2.1.6

@@ -4,7 +4,7 @@ description: "Operates Roblox project tooling safely: Studio MCP connections, fi
 license: MIT
 compatibility: "Roblox Studio MCP, Rojo 7.7+, Argon, Azul 2.5+, Script Sync"
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
   pack: "core"
 ---
 

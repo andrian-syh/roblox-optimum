@@ -4,7 +4,7 @@ description: "Manages Roblox store listing metadata, Content Ratings (Maturity &
 license: MIT
 compatibility: "Roblox Creator Hub, Ads Manager, Experience Events, PolicyService"
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
   pack: "growth-pm"
 ---
 

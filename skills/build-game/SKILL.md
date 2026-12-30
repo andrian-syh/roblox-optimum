@@ -4,7 +4,7 @@ description: "Leads Roblox work that spans several disciplines, from an idea to 
 license: MIT
 compatibility: "Roblox Studio, Studio MCP, Rojo, Argon, Azul, Script Sync"
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
   pack: "core"
 ---
 

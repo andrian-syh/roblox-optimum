@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "A guide from idea to release, Studio MCP safety, sync toolchains, Open Cloud tiers, multi-client verification, and read-only scout subagent.",
   "tags": [
     "core",
