@@ -14,6 +14,7 @@ const PLAYER_SIGNAL = /\b(?:PlayerAdded|CharacterAdded|OnServerEvent)\s*:\s*Conn
 const RUNS_BARE = /(?:[:.]\s*(?:Connect|Once|ConnectParallel)|\bBindToClose|\btask\s*\.\s*(?:spawn|defer|delay))$/;
 /** A stored flag or fixed value, which has no newer progress to overwrite. */
 const CONSTANT_VALUE = /,\s*(?:true|false|[\d.]+)?\s*$/;
+const OVERWRITES = "DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync()";
 const PROTECTED = /(?:^|[^\w.:])x?pcall$/;
 
 function parameters(text) {
@@ -183,11 +184,16 @@ function dataFindings(code, functions) {
   for (const call of calls) {
     const args = code.slice(call.index + call[0].length - 1, matching(code, call.index + call[0].length - 1));
     if (call[2] === "SetAsync" && /\.\s*UserId\b/.test(args) && !CONSTANT_VALUE.test(args)) {
-      found.push([call.index, "DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync()"]);
+      found.push([call.index, OVERWRITES]);
     }
     if (runsUnguarded(code, functions, call.index)) {
       found.push([call.index, `DataStore call without pcall: ${call[2]}() can fail, and the error stops this function. Wrap it in pcall and retry`]);
     }
+  }
+
+  const passed = new RegExp(`(?<![\\w.:])(${stores.join("|")})\\.SetAsync\\s*,\\s*\\1\\s*,([^\\n]*)\\)`, "g");
+  for (const call of code.matchAll(passed)) {
+    if (/\.\s*UserId\b/.test(call[2]) && !CONSTANT_VALUE.test(call[2])) found.push([call.index, OVERWRITES]);
   }
 
   const isModule = new RegExp(`(?:^|\\n)return\\b[^\\n]*\\s*$`).test(code.trimEnd());

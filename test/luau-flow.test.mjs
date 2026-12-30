@@ -103,10 +103,16 @@ end`,
     right: [`MarketplaceService.ProcessReceipt = function() end`, `MarketplaceService.ProcessReceipt = function(info)\n\terror("not ready")\nend`],
   },
   "DataStore:SetAsync() on player data": {
-    bugs: [`pcall(function() store:SetAsync(player.UserId, data[player]) end)`],
+    bugs: [
+      `pcall(function() store:SetAsync(player.UserId, data[player]) end)`,
+      `local ok, err = pcall(store.SetAsync, store, tostring(player.UserId), state)`,
+    ],
     right: [
       `pcall(function() store:UpdateAsync(player.UserId, function() return data[player] end) end)`,
       `pcall(function() store:SetAsync(player.UserId, true) end)`,
+      `pcall(store.SetAsync, store, player.UserId, true)`,
+      `pcall(store.SetAsync, store, "version", currentVersion)`,
+      `pcall(store.UpdateAsync, store, player.UserId, merge)`,
       `pcall(function() store:SetAsync("version", currentVersion) end)`,
       `local board = game:GetService("DataStoreService"):GetOrderedDataStore("Top")\npcall(function() board:SetAsync(player.UserId, score) end)`,
       `cache:SetAsync(player.UserId, data[player])`,
