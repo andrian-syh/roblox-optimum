@@ -133,7 +133,7 @@ Evaluate systems against concrete, falsifiable technical indicators rather than 
 | **1** | Unstructured monolithic scripts mixing logic, rendering, and networking; deprecated APIs (`wait()`, `spawn()`, `BodyMovers`); hardcoded magic numbers scattered everywhere. |
 | **2** | Inconsistent file layout; scattered inline requires; logic tightly coupled to Workspace hierarchy instead of modular services. |
 | **3** | Standard three-section layout (`VARIABLES`, `FUNCTIONS`, `INITIALIZATION`); modern `task.*` APIs; clear separation of Service, Module, and Configuration constants. |
-| **4** | Single authoritative writer per piece of state; contract-level Documentation Comments (free of volatile numbers and implementation details); shared type definitions. |
+| **4** | Single authoritative writer per piece of state; new content is a new entry of data ([module-design.md](module-design.md)); contract-level Documentation Comments (free of volatile numbers and implementation details); shared type definitions. |
 | **5** | Decoupled pure logic modules suitable for automated unit testing (TestEZ / Jest-Lua); modular architecture working cleanly across toolchains. Reference: [section-layout.md](section-layout.md) & verification.md (see `studio-ops`). |
 
 ---

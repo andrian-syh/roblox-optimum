@@ -8,7 +8,7 @@ The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work i
 | :--- | :--- | :--- |
 | `core` | `build-game` | Leading a new game or a whole feature from idea to release |
 | | `studio-ops` | Studio MCP safety, sync tools, Open Cloud calls and workflows, playtests with several clients |
-| `engineering` | `eng-luau` | Script layout, server authority, saved data, networking, performance, and current APIs |
+| `engineering` | `eng-luau` | Script layout, module design, server authority, saved data, networking, performance, and current APIs |
 | | `eng-review` | Findings by severity, and a score from 1 to 5 in six areas |
 | | `eng-debug` | From a symptom to a confirmed cause |
 | `art-3d-ugc` | `ugc-3d` | Meshes in any style, accessories, layered clothing, Blender, and AI generators |

@@ -69,11 +69,11 @@ Then ask for what you want, in your own words: "add a daily reward", "coins rese
 ## What it does
 
 1. **Picks the skill.** In a Roblox project, each session starts with a guide of about 150 tokens that tells the agent which skill fits which request.
-2. **Checks each script.** After an edit on disk or through the Studio MCP server, the agent gets the line, the problem, and the replacement.
-3. **Asks about open problems.** In Claude Code, Codex, and Antigravity, an agent that is about to finish with a serious problem in a file it changed is sent back once to fix it or tell you.
+2. **Checks each script.** After an edit on disk or through the Studio MCP server, the agent gets the line, the problem, and the replacement. New code also gets style notes, for example when a function has no types.
+3. **Asks about open problems.** In Claude Code, Codex, and Antigravity, an agent that is about to finish with a serious problem in a file it changed is sent back once to fix it or tell you. The same happens once for style notes in a script it created.
 4. **Guards Open Cloud.** A call that writes, publishes, or deletes needs your approval or is blocked. Codex cannot ask, so it only warns about a call that can be undone.
 
-We compared Claude Code with and without the plugin on ten small tasks, two runs each. Work that saves items or sells coins passed 15 of 16 checks with the plugin and 9 of 16 without it. The other eight tasks came out about even, at 55 and 57 of 64, and a task took 27 seconds instead of 18. The [evaluation guide](evals/README.md#finished-work-with-and-without-the-plugin) has the method and all results.
+We compared Claude Code with and without the plugin on ten small tasks, two runs each. Work that saves items or sells coins passed 13 of 16 checks with the plugin and 9 of 16 without it. The other eight tasks came out about even, at 60 and 57 of 64, and a task took 36 seconds instead of 18. The [evaluation guide](evals/README.md#finished-work-with-and-without-the-plugin) has the method and all results.
 
 ## Skills
 
@@ -107,7 +107,7 @@ The checks are fixed rules, so the same script always gets the same answer. They
 
 | MCP tool | What it checks |
 | :--- | :--- |
-| `check_luau` | Purchases, saved data, client values, leaks, deprecated APIs, and script layout |
+| `check_luau` | Purchases, saved data, client values, leaks, deprecated APIs, and script layout, with style notes for new code |
 | `check_asset_spec` | Triangles, scale, textures, bones, and cages, from numbers the agent measured |
 | `check_ui_spec` | Touch targets, contrast, text size, gamepad focus, and safe areas, from measured values |
 | `classify_open_cloud_call` | Whether an Open Cloud call reads, writes, or cannot be undone |

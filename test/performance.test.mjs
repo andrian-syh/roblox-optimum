@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { DEPRECATED, HAZARDS } from "../scripts/lib/core/catalog.mjs";
-import { inspect } from "../scripts/lib/validators/luau.mjs";
+import { inspect, inspectStyle } from "../scripts/lib/validators/luau.mjs";
 
 const SIZE = 20_000;
 const PATTERN_BUDGET_MS = 250;
@@ -20,6 +20,11 @@ const ADVERSARIAL = [
   "GetService(".repeat(SIZE / 11),
   `while true do\n${"x".repeat(SIZE)}\nend`,
   `x = ${"a.b:".repeat(SIZE / 4)}`,
+  `local function ${"a.".repeat(SIZE / 2)}(`,
+  `local function f(${"a,".repeat(SIZE / 2)})\nend`,
+  `local QUESTS: ${"x ".repeat(SIZE / 2)}= {`,
+  `local QUESTS = {${"A = { },".repeat(SIZE / 8)}}\nfor id in QUESTS do\nend`,
+  `-- [${"= ]".repeat(SIZE / 3)}`,
 ];
 
 const elapsed = (fn) => {
@@ -39,7 +44,7 @@ test("every catalog pattern stays linear on long identifier lines", () => {
 
 test("inspect finishes adversarial sources within the hook budget", () => {
   for (const source of ADVERSARIAL) {
-    const ms = elapsed(() => inspect(source));
+    const ms = elapsed(() => [inspect(source), inspectStyle(source, { isNewScript: true })]);
     assert.ok(ms < FILE_BUDGET_MS, `inspect took ${ms.toFixed(0)} ms on a ${source.length}-char source`);
   }
 });

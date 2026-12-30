@@ -42,10 +42,13 @@ The start also refreshes the API data in the background when it is older than a 
 
 ### After an edit
 
-The check reads the changed script, or the source sent to Studio, and replies with findings or with nothing. The rules live in two places:
+The check reads the changed script, or the source sent to Studio, and replies with findings, style notes, or nothing. The rules live in three places:
 
 - `scripts/lib/core/catalog.mjs` holds the rules that match one line, and the explanation of every rule.
 - `scripts/lib/validators/luau-flow.mjs` finds bugs that need the shape of a whole file, such as a purchase handler that never refuses. These rules stay silent when a helper, another file, or an unusual form could make the code right, so they miss some bugs on purpose. They skip partial edits in Studio.
+- `scripts/lib/validators/luau-style.mjs` writes the style notes, which are advice about the shape of new code. A report keeps them in `notes`, apart from `problems`, so they never fail `--check`. The [install guide](../INSTALL.md#findings-and-style-notes) lists them and says when a project is left alone.
+
+The notes must not send an agent to rewrite your code. `writtenLines()` in `scripts/lib/core/hooks-handler.mjs` therefore reads from the payload which lines the edit added, and the hook reports only those. `check_luau` gets one whole script and cannot tell new lines from old, so its notes ask the agent to leave existing code as it is. OpenCode does not say whether a written file is new. There the hook adds notes only to edits, and a new file gets them from `check_luau`.
 
 A script above 1 MiB and the folders of package managers are left out.
 
@@ -57,7 +60,9 @@ A script above 1 MiB and the folders of package managers are left out.
 
 Rules marked `serious` in the catalog are the ones that cost players money or progress, or that slow down or freeze a server. After an edit in Claude Code and Codex, `rememberSerious()` notes which files have such a finding. The `Stop` hook checks those files again and sends the agent back once per file. A file that was clean in between starts over.
 
-Antigravity keeps its own list and reports every open finding at the end. OpenCode offers only an experimental hook for this, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
+`rememberCreated()` keeps the scripts that the agent created with open style notes. `takeOpenNotes()` checks them at the end, reports what is still open once, and forgets them. A script that existed before never causes this reminder.
+
+Antigravity reports every open finding at the end, not only the serious ones, together with the same style notes. OpenCode offers only an experimental hook for this, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
 
 ## MCP server
 

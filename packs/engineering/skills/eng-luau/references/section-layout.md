@@ -89,7 +89,7 @@ Subsections in this fixed order (omit any that are empty):
 | `-- \| Services \| --` | Roblox services via `game:GetService()`, one per line, only the ones actually used |
 | `-- \| Modules \| --` | `require()` calls, ordered by source location: **ServerScriptService, ServerStorage, ReplicatedStorage, Workspace**, then script-relative requires (`script.Parent.X`) last. A `Packages`/`ServerPackages` folder sorts as its containing service. Only locations the script can legally reach apply (client scripts skip server locations) |
 | `-- \| Objects \| --` | References to Instances (models, folders, remotes, UI). Optional: only if needed |
-| `-- \| Configuration \| --` | Constants and tunable values used across the script. `UPPER_SNAKE_CASE` |
+| `-- \| Configuration \| --` | Type definitions first, then constants and tunable values used across the script. `UPPER_SNAKE_CASE` |
 | `-- \| State Management \| --` | Mutable runtime state variables (counters, caches, flags, connection tables) |
 
 ## 2. `-- // FUNCTIONS // --`

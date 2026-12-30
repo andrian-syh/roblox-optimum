@@ -33,7 +33,6 @@ local LOAD_FAILED_MESSAGE = "Your data could not be loaded, so nothing was chang
 
 -- | State Management | --
 local purchaseWindows: { [Player]: { count: number, windowStart: number } } = {}
-local playerConnections: { [Player]: { RBXScriptConnection } } = {}
 
 
 -- // FUNCTIONS // --
@@ -51,8 +50,8 @@ local function onPurchaseRequest(player: Player, itemId: unknown)
 	local window = purchaseWindows[player]
 
 	if not window or now - window.windowStart > PURCHASE_WINDOW then
-		window = {count = 0, windowStart = now}
-		purchaseWindows[player] = window
+		purchaseWindows[player] = { count = 0, windowStart = now }
+		window = purchaseWindows[player]
 	end
 
 	if window.count >= MAX_PURCHASES_PER_WINDOW then
@@ -68,8 +67,6 @@ end
 	script starts.
 ]]
 local function onPlayerAdded(player: Player)
-	playerConnections[player] = {}
-
 	if not PlayerData.Load(player) and player.Parent then
 		player:Kick(LOAD_FAILED_MESSAGE)
 	end
@@ -80,12 +77,6 @@ end
 ]]
 local function onPlayerRemoving(player: Player)
 	PlayerData.Save(player)
-
-	for _, connection in playerConnections[player] or {} do
-		connection:Disconnect()
-	end
-
-	playerConnections[player] = nil
 	purchaseWindows[player] = nil
 end
 
@@ -120,17 +111,17 @@ game:BindToClose(onClose)
 -- | Services | --
 local DataStoreService = game:GetService("DataStoreService")
 
--- | Modules | --
-local DeepCopy = require(script.Parent.DeepCopy)
-
 -- | Configuration | --
+export type SaveData = { coins: number, level: number }
+
 local STORE_NAME = "PlayerData"
-local MAX_RETRIES = 3
+local MAX_ATTEMPTS = 3
 local RETRY_BASE_DELAY = 1
+local DEFAULT_DATA: SaveData = { coins = 0, level = 1 }
 
 -- | State Management | --
 local store = DataStoreService:GetDataStore(STORE_NAME)
-local sessions: { [Player]: { data: { [string]: any }, saveable: boolean } } = {}
+local sessions: { [Player]: { data: SaveData, saveable: boolean } } = {}
 local runningSaves = 0
 
 local PlayerData = {}
@@ -139,23 +130,33 @@ local PlayerData = {}
 -- // FUNCTIONS // --
 -- | Private | --
 --[[
-	Runs a fallible operation under this module's retry policy.
+	Runs an operation that can fail under this module's retry policy, and reports the last
+	failure when no attempt worked.
 
-	@param fn (() -> T...) -- The operation to attempt; may be retried multiple times
-	@return boolean -- Whether it eventually succeeded, followed by its results
+	@param operation () -> T -- May run more than once
+	@return boolean -- Whether an attempt succeeded
+	@return T? -- What the successful attempt returned
 ]]
-local function withRetry<T...>(fn: () -> T...): (boolean, T...)
-	for attempt = 1, MAX_RETRIES do
-		local results = table.pack(pcall(fn))
+local function withRetry<T>(operation: () -> T): (boolean, T?)
+	local failure = ""
 
-		if results[1] then
-			return table.unpack(results, 1, results.n) :: any
+	for attempt = 1, MAX_ATTEMPTS do
+		local ok, result = pcall(operation)
+
+		if ok then
+			return true, result
 		end
 
-		task.wait(RETRY_BASE_DELAY * 2 ^ (attempt - 1))
+		failure = tostring(result)
+
+		if attempt < MAX_ATTEMPTS then
+			task.wait(RETRY_BASE_DELAY * 2 ^ (attempt - 1))
+		end
 	end
 
-	return false
+	warn(`Data store request failed: {failure}`)
+
+	return false, nil
 end
 
 
@@ -176,7 +177,7 @@ function PlayerData.Load(player: Player): boolean
 	end
 
 	sessions[player] = {
-		data = if ok and stored ~= nil then stored else DeepCopy(PlayerData.Defaults),
+		data = if ok and stored ~= nil then stored else table.clone(DEFAULT_DATA),
 		saveable = ok,
 	}
 
@@ -204,7 +205,7 @@ function PlayerData.Save(player: Player): boolean
 	runningSaves += 1
 
 	local ok = withRetry(function()
-		store:UpdateAsync(`player_{player.UserId}`, function()
+		return store:UpdateAsync(`player_{player.UserId}`, function()
 			return session.data
 		end)
 	end)
@@ -230,11 +231,6 @@ end
 
 
 -- // INITIALIZATION // --
-PlayerData.Defaults = {
-	coins = 0,
-	level = 1,
-}
-
 return PlayerData
 ```
 
@@ -263,9 +259,9 @@ local displayedCoins = 0
 	Synchronizes the coin display with the player's current state.
 ]]
 local function updateCoinDisplay()
-	local coins = player:GetAttribute(COIN_ATTRIBUTE) or 0
+	local coins = player:GetAttribute(COIN_ATTRIBUTE)
 
-	if coins == displayedCoins then
+	if typeof(coins) ~= "number" or coins == displayedCoins then
 		return
 	end
 
@@ -281,8 +277,8 @@ updateCoinDisplay()
 
 ## Notes on the templates
 
-- The ModuleScript's table (`local PlayerData = {}`) lives at the end of State Management; static data assigned to it (like `Defaults`) may be set in INITIALIZATION.
-- `table.pack`/`table.unpack` in `withRetry` is acceptable here because retries are rare-path; never do this in a hot loop.
+- The ModuleScript's table (`local PlayerData = {}`) lives at the end of State Management. Types stand at the top of Configuration.
+- `table.clone` copies one level. Once the default data holds a table, such as an inventory, use the project's deep copy, or every new player shares that table.
 - The LocalScript reads state via Attributes rather than a RemoteEvent: prefer attribute/tag replication for simple state; reserve remotes for actions. An attribute on the `Player` replicates to every client, which suits coins shown on a leaderboard anyway; state the design keeps private goes to its owner through a targeted remote ([performance.md](performance-profiling.md#network)).
 - Every declared Service/Module/Object/constant in these templates is used. Copy that discipline and declare only what the script needs.
 - Bare `WaitForChild` is fine for containers that always replicate (ReplicatedStorage, PlayerGui). For `workspace` descendants under StreamingEnabled, use a timeout or a CollectionService tag signal instead ([patterns/network.md](patterns/network.md#streaming-streamingenabled)).

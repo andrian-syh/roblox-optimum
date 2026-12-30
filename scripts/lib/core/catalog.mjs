@@ -758,6 +758,48 @@ export const EXPLANATIONS = {
       "headers a file does carry is judged.",
     read: "section-layout.md",
   },
+  "Function without documentation": {
+    advice: "Say above it what the function is for, in at most 3 lines",
+    why: "A reader who only calls the function should not have to read its body to learn what it promises.",
+    instead: "A comment block right above the function, about its purpose and never about its steps.",
+    read: "section-layout.md",
+  },
+  "Function without types": {
+    advice: "Give every parameter and the return value a type, and unknown to a value from a client",
+    why: "Without a type, the checker accepts every call, and a wrong argument shows up only while the game runs.",
+    instead: "A type on each parameter and on the return value. This needs no --!strict header.",
+    read: "module-design.md",
+  },
+  "Comment inside a function": {
+    advice: "Say it with a name or a constant, or move the reason into the block above the function",
+    why: "A note beside a statement goes out of date when the statement changes, and a good name does not.",
+    instead: "A clear name, a named constant, or a small function. The reason goes into the block above.",
+    read: "section-layout.md",
+  },
+  "Blank line after a header": {
+    advice: "Put the first line of the group right under its header",
+    why: "The same spacing in every script lets a reader find a group without searching for it.",
+    instead: "The first line of code, or the next smaller header, directly under the header.",
+    read: "section-layout.md",
+  },
+  "Script without section headers": {
+    advice: "Add -- // VARIABLES // --, -- // FUNCTIONS // --, and -- // INITIALIZATION // --, each only when it has content",
+    why: "With the same three sections in every script, a reader knows where to find the settings, the rules, and the start.",
+    instead: "The three section headers in this order, or the layout the project already uses.",
+    read: "section-layout.md",
+  },
+  "Entry named in the logic": {
+    advice: "Loop over the table and read a field, such as kind, so that the next entry needs no edit here",
+    why: "When the logic names entries of a table it also loops over, each new entry needs a second edit, and a forgotten one fails without an error.",
+    instead: "A field that says what the entry reacts to, and logic that reports what happened, such as coins earned.",
+    read: "module-design.md",
+  },
+  "Variables without group headers": {
+    advice: "Add the headers that apply: -- | Services | --, Modules, Objects, Configuration, State Management",
+    why: "In a long script a reader looks for a setting or a state table by its group.",
+    instead: "One header for each group that has content, in the order Services, Modules, Objects, Configuration, State Management.",
+    read: "section-layout.md",
+  },
   "while true do": {
     serious: true,
     why:

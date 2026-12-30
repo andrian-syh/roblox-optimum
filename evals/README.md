@@ -61,20 +61,32 @@ Run it before a release. One round of all tasks takes about 40 model calls, and 
 
 Claude Code completes the ten requests in `tasks.json` in fresh copies of the same game, once with the plugin and once without. Your own settings and instructions are left out. A second model reads the changed files and the last message without knowing which side they come from, and answers four yes-or-no questions about each task. The questions are about what a player or the owner of the game would notice, not about the style this plugin prefers.
 
-`--out` keeps every change, reply, and reason. `--plugin <folder>` tests another version. After a fix, use `--tasks <file>` with new requests, to see whether it helps beyond the tasks it was written for.
+`--out` keeps every change, reply, and reason. `--plugin <folder>` tests another version. After a fix, use `--tasks <file>` with new requests, to see whether it helps beyond the tasks it was written for. `design-tasks.json` holds three such requests about structure: whether the next quest, item, or pet is one more entry of data.
 
-Results of 2026-12-27 with Claude Code 2.1.346, two rounds, Sonnet 5.5 for the work and Opus as the judge:
+Results with Claude Code 2.1.346, two rounds each, Sonnet 5.5 for the work and Opus as the judge. The first two columns are from 2026-12-27, and the last one is from 2026-12-30:
 
-| | With the plugin | Without it |
+| | Without the plugin | Release 2.2.0 | Release 2.2.2 |
+| :--- | :--- | :--- | :--- |
+| Saving items and selling coins | 9 of 16 | 15 of 16 | 13 of 16 |
+| The other eight tasks | 57 of 64 | 55 of 64 | 60 of 64 |
+| All ten tasks | 66 of 80 | 70 of 80 | 73 of 80 |
+| Average time for a task | 18 s | 27 s | 36 s |
+
+The gain is in saved data and purchases. With two rounds, a difference of one or two checks can be chance, so 2.2.0 and 2.2.2 count as equal. The judge also missed one kind of shutdown bug in three scripts, so the totals are slightly high. Release 2.2.2 was measured shortly before it was finished.
+
+The rounds of 2026-12-27 led to the rule `BindToClose ends before a save`. With written guidance alone, one of three later runs saved correctly on shutdown in the task about lost coins. With the rule, all four did.
+
+Results of 2026-12-30 for `design-tasks.json`, with the same agent and models. Release 2.2.1 worked on 13 tasks. The style notes of 2.2.2 were tried on 22 while they were being written, and the last 13 of those also had the reminder for new scripts:
+
+| | Release 2.2.1 | Style notes of 2.2.2 |
 | :--- | :--- | :--- |
-| Saving items and selling coins | 15 of 16 | 9 of 16 |
-| The other eight tasks | 55 of 64 | 57 of 64 |
-| All ten tasks | 70 of 80 | 66 of 80 |
-| Average time for a task | 27 s | 18 s |
+| New scripts without an open style note | 11 of 26 | 36 of 43 |
+| Another quest needs one more entry only | 1 of 7 | 8 of 10 |
+| A quest pays only once | 5 of 7 | 5 of 10 |
+| The four checks on pets | 8 of 12 | 12 of 24 |
+| All checks | 32 of 52 | 57 of 88 |
 
-The gain is in saved data and purchases. With two rounds, a difference of one or two checks can be chance. The judge also missed one kind of shutdown bug in three scripts, so both totals are slightly high.
-
-These rounds led to the rule `BindToClose ends before a save`. With written guidance alone, one of three later runs saved correctly on shutdown in the task about lost coins. With the rule, all four did.
+The notes give scripts one shape and stop logic that names its own entries. They do not make the rest of a feature better: the total stayed at about 6 in 10, agents still leave functions and fields that nothing uses, and a task takes 10 to 30 seconds longer. Written design rules alone, tried before the notes, helped none of five quest runs.
 
 ## Skill cases and triggers
 

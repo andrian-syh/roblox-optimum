@@ -74,6 +74,88 @@ ROBLOX LUAU SKILL - INVARIANT CARD
 12 User authority outranks these rules. Recommend; never refactor unasked.
 ```
 
+## Shape of the code
+
+Write every new script in this shape, down to the headers and blank lines. It fits ModuleScripts as shown; a `Script` or `LocalScript` leaves out the Private and Public headers and the `return`. An existing project keeps its own shape ([adaptive-mode.md](references/adaptive-mode.md)).
+
+```lua
+-- // VARIABLES // --
+-- | Services | --
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- | Modules | --
+local ItemCatalog = require(ReplicatedStorage.Shared.ItemCatalog)
+
+-- | Configuration | --
+local MAX_STACK = 99
+
+-- | State Management | --
+local inventories: { [Player]: { [string]: number } } = {}
+
+local Inventory = {}
+
+
+-- // FUNCTIONS // --
+-- | Private | --
+--[[
+	Returns how many of an item a player holds, treating one without an inventory as holding none.
+]]
+local function countOf(player: Player, itemId: string): number
+	local inventory = inventories[player]
+
+	if not inventory then
+		return 0
+	end
+
+	return inventory[itemId] or 0
+end
+
+
+-- | Public | --
+--[[
+	Gives a player one more of an item, or refuses and says why.
+
+	@return string? -- The reason nothing was given; nil on success
+]]
+function Inventory.Add(player: Player, itemId: string): (boolean, string?)
+	if not ItemCatalog[itemId] then
+		return false, "UnknownItem"
+	end
+
+	local count = countOf(player, itemId)
+
+	if count >= MAX_STACK then
+		return false, "StackFull"
+	end
+
+	local inventory = inventories[player] or {}
+	inventory[itemId] = count + 1
+	inventories[player] = inventory
+
+	return true, nil
+end
+
+
+-- // INITIALIZATION // --
+Players.PlayerRemoving:Connect(function(player)
+	inventories[player] = nil
+end)
+
+return Inventory
+```
+
+Decide these before the first line of a feature ([module-design.md](references/module-design.md)):
+
+1. **One job for each script.** A script that connects signals and remotes stays thin, and the rules live in a ModuleScript. A small helper with one caller stays where it is used.
+2. **Things of one kind are data.** Items, pets, and quests are entries of one frozen catalog, and no other line names an entry. Code loops over the catalog, reads what an entry carries, and reports what happened, such as coins earned, never which quest it helps. The next entry then changes no logic and no second list.
+3. **Each fact has one owner.** A price, limit, or name is written once, and the server, the client, and the UI read it there.
+4. **Dependencies point one way:** entry script, then feature module, then shared data. A lower module never requires a higher one.
+5. **What can fail says so.** Return success and a reason, and keep `error` and `assert` for misuse by a programmer.
+6. **Every parameter and return value has a type** in new functions, `unknown` for what a client sends. This needs no `--!strict` header.
+7. **Everything has a user.** Before you finish, search for each function, field, and file you added, and remove what nothing calls or reads.
+8. **VARIABLES only declares.** Creating instances, parenting, connecting, and looping belong in INITIALIZATION or in a function it calls.
+
 ## Reference routing
 
 Load only the reference matching the task; each file is self-contained.
@@ -82,6 +164,7 @@ Authoring and language:
 
 - [templates.md](references/templates.md): new `Script`, `LocalScript`, or `ModuleScript` templates
 - [section-layout.md](references/section-layout.md): layout hierarchy, subsection order, and Documentation Comment rules
+- [module-design.md](references/module-design.md): splitting a feature, catalogs, dependencies, `Init` and `Start`, public functions, typed classes
 - [style-rules.md](references/style-rules.md): naming, deprecated and misremembered APIs, module hygiene
 - [adaptive-mode.md](references/adaptive-mode.md): existing codebases with established house conventions
 - [community-libraries.md](references/community-libraries.md): ProfileStore, Packet, Trove, Knit, Fusion

@@ -9,15 +9,18 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 
 import { isSerious } from "./catalog.mjs";
 import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
-import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin } from "./project.mjs";
+import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin, VENDOR } from "./project.mjs";
 
 export { guardStdoutPipe };
 import { formatReport } from "./report.mjs";
-import { checkFile, inspect, inspectHazardsOnly } from "../validators/luau.mjs";
+import { checkFile, inspect, inspectHazardsOnly, inspectStyle } from "../validators/luau.mjs";
+import { SHORT_SCRIPT } from "../validators/luau-style.mjs";
 import { decide } from "../validators/open-cloud.mjs";
 
 const PATCH_TARGET = /^\*\*\* (?:Add File|Update File|Move to):\s*(.+?)\s*$/gm;
 const PATH_KEYS = ["file_path", "filePath", "path", "Path", "TargetFile", "target_file"];
+const SAMPLED_FOLDERS = 200;
+const SAMPLED_SCRIPTS = 20;
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Lists which skill fits which request, for agents that would otherwise start without one. */
@@ -56,6 +59,81 @@ export function payloadRoot(payload) {
     : (payload?.workspacePaths?.[0] ?? payload?.workspaceRoots?.[0] ?? process.cwd());
 }
 
+function patchText(payload) {
+  const input = payload?.tool_input;
+  return typeof input === "string" ? input : (input?.command ?? input?.patch ?? input?.patchText ?? input?.input);
+}
+
+const trimmedLines = (text) => String(text ?? "").split("\n").map((line) => line.trim());
+
+function createsFile(payload) {
+  const { args } = unwrapToolCall(payload);
+  if (payload?.tool_response?.type === "create") return true;
+  if (typeof args?.CodeContent === "string") return args.Overwrite !== true;
+  const patch = patchText(payload);
+  return typeof patch === "string" && patch.includes("*** Add File:") && !patch.includes("*** Update File:");
+}
+
+/**
+ * Returns the trimmed lines a call added to files, or an empty set when the payload does not
+ * tell new lines from old ones, so that notes never reach the code of someone else.
+ */
+export function writtenLines(payload) {
+  const { args } = unwrapToolCall(payload);
+  const reply = payload?.tool_response;
+  const patch = patchText(payload);
+  const plusLines = (lines) => lines.filter((line) => String(line).startsWith("+")).map((line) => line.slice(1));
+
+  if (Array.isArray(reply?.structuredPatch) && reply.structuredPatch.length > 0) {
+    return new Set(trimmedLines(plusLines(reply.structuredPatch.flatMap((hunk) => hunk?.lines ?? [])).join("\n")));
+  }
+  if (typeof patch === "string" && patch.includes("*** ")) return new Set(trimmedLines(plusLines(patch.split("\n")).join("\n")));
+
+  const chunks = Array.isArray(args?.ReplacementChunks) ? args.ReplacementChunks : [args];
+  const edits = createsFile(payload)
+    ? [["", args?.content ?? args?.CodeContent]]
+    : chunks.map((edit) => [
+        edit?.old_string ?? edit?.oldString ?? edit?.TargetContent,
+        edit?.new_string ?? edit?.newString ?? edit?.ReplacementContent,
+      ]);
+  return new Set(
+    edits
+      .filter(([before, after]) => typeof before === "string" && typeof after === "string")
+      .flatMap(([before, after]) => trimmedLines(after).filter((line) => !trimmedLines(before).includes(line))),
+  );
+}
+
+/**
+ * Tells whether a project shows a house style without the three sections: at least three scripts
+ * long enough to need headers, and none that has them.
+ */
+function hasOwnLayout(path, root) {
+  const folders = new Set([dirname(path), root].map((folder) => resolve(folder)));
+  let sampled = 0;
+  let longScripts = 0;
+  for (const folder of folders) {
+    if (sampled++ >= SAMPLED_FOLDERS || longScripts >= SAMPLED_SCRIPTS) break;
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const full = join(folder, entry.name);
+      if (entry.isDirectory() && !entry.name.startsWith(".") && !VENDOR.includes(entry.name)) folders.add(full);
+      if (!entry.isFile() || !/\.luau?$/i.test(entry.name) || normalizePath(full) === normalizePath(path)) continue;
+      const text = readFileSync(full, "utf8");
+      if (/^-- (?:\/\/|\|) /m.test(text)) return false;
+      if (text.split("\n").length > SHORT_SCRIPT) longScripts++;
+    }
+  }
+  return longScripts >= 3;
+}
+
+function styleOf(path, written, isNewFile, root) {
+  if (written.size === 0) return [];
+  try {
+    return inspectStyle(readFileSync(path, "utf8"), { written, isNewScript: isNewFile && !hasOwnLayout(path, root) });
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Extracts file paths written by a tool call across Claude Code, Antigravity, and patch tools.
  */
@@ -69,13 +147,7 @@ export function targetsFromPayload(payload) {
   const base = payloadRoot(payload);
   if (typeof direct === "string") return [isAbsolute(direct) ? direct : resolve(base, direct)];
 
-  const patchSource =
-    typeof payload?.tool_input === "string"
-      ? payload.tool_input
-      : (payload?.tool_input?.command ??
-        payload?.tool_input?.patch ??
-        payload?.tool_input?.patchText ??
-        payload?.tool_input?.input);
+  const patchSource = patchText(payload);
   if (typeof patchSource !== "string") return [];
 
   return [...new Set([...patchSource.matchAll(PATCH_TARGET)].map((m) => resolve(base, m[1])))];
@@ -210,9 +282,10 @@ function readSessionState(file) {
       touched: Array.isArray(parsed.touched) ? parsed.touched : [],
       seenHashes: Array.isArray(parsed.seenHashes) ? parsed.seenHashes : [],
       stopped: Array.isArray(parsed.stopped) ? parsed.stopped : [],
+      created: Array.isArray(parsed.created) ? parsed.created : [],
     };
   } catch {
-    return { pending: [], touched: [], seenHashes: [], stopped: [] };
+    return { pending: [], touched: [], seenHashes: [], stopped: [], created: [] };
   }
 }
 
@@ -240,7 +313,7 @@ export function queueSessionReports(payload, checkedPaths, reports, sessionsDir 
   const seen = new Set(state.seenHashes);
   let added = 0;
   for (const report of reports) {
-    const key = `${normalizePath(report.path)}\t${findingsDigest(sid, report.path, report.problems)}`;
+    const key = `${normalizePath(report.path)}\t${findingsDigest(sid, report.path, [...report.problems, ...(report.notes ?? [])])}`;
     if (seen.has(key)) continue;
     seen.add(key);
     state.seenHashes.push(key);
@@ -303,8 +376,35 @@ export function rememberSerious(payload, checkedPaths, reports, sessionsDir = pl
   const state = readSessionState(file);
   const clean = new Set(checkedPaths.map(normalizePath).filter((path) => !open.has(path)));
   const touched = [...new Set([...state.touched, ...open])].filter((path) => !clean.has(path));
-  if (touched.length === 0) rmSync(file, { force: true });
+  if (touched.length === 0 && state.created.length === 0) rmSync(file, { force: true });
   else writeSessionState(file, { ...state, touched, stopped: state.stopped.filter((path) => !clean.has(path)) });
+}
+
+/**
+ * Notes which scripts the agent created with open style notes, for one reminder at the end of
+ * the turn.
+ */
+export function rememberCreated(payload, reports, sessionsDir = pluginDataDir("sessions")) {
+  const created = reports.filter((r) => r.isNewFile && r.notes?.length > 0).map((r) => normalizePath(r.path));
+  if (created.length === 0) return;
+  const file = sessionQueuePath(payload, sessionsDir);
+  const state = readSessionState(file);
+  writeSessionState(file, { ...state, created: [...new Set([...state.created, ...created])] });
+}
+
+/**
+ * Returns the style notes still open in scripts the agent created, and forgets those scripts.
+ */
+export function takeOpenNotes(payload, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  if (!existsSync(file)) return [];
+  const state = readSessionState(file);
+  if (state.created.length === 0) return [];
+  writeSessionState(file, { ...state, created: [] });
+  return state.created
+    .filter((path) => existsSync(path))
+    .map((path) => ({ path, status: "clean", problems: [], notes: inspectStyle(readFileSync(path, "utf8"), { isNewScript: true }) }))
+    .filter(({ notes }) => notes.length > 0);
 }
 
 /**
@@ -352,7 +452,12 @@ export function evaluateWritePayload(payload) {
   const checkedPaths = diskResults
     .filter((r) => r.status === "clean" || r.status === "problems")
     .map((r) => r.path);
-  const reports = diskResults.filter((r) => r.status === "problems");
+  const written = writtenLines(payload);
+  const isNewFile = createsFile(payload);
+  const wantsNotes = (path) => checkedPaths.includes(path) && resolveLintMode(dirname(path), root) === "standard";
+  const reports = diskResults
+    .map((r) => (wantsNotes(r.path) ? { ...r, isNewFile, notes: styleOf(r.path, written, isNewFile, root) } : r))
+    .filter((r) => r.status === "problems" || r.notes?.length > 0);
 
   const lintMode = resolveLintMode(root);
   const studio = lintMode === "off" ? null : studioSourceFromPayload(payload);
@@ -362,8 +467,9 @@ export function evaluateWritePayload(payload) {
       lintMode === "hazards-only" || studio.kind === "execute_luau" || studio.fragment
         ? inspectHazardsOnly(studio.source, studio.path, studio.runContext)
         : inspect(studio.source, studio.path, studio.runContext);
-    if (problems.length > 0) {
-      reports.push({ path: studio.path, status: "problems", problems });
+    const notes = lintMode === "standard" && studio.kind === "multi_edit" && !studio.fragment ? inspectStyle(studio.source, { isNewScript: true }) : [];
+    if (problems.length > 0 || notes.length > 0) {
+      reports.push({ path: studio.path, status: problems.length > 0 ? "problems" : "clean", problems, notes });
     }
   }
 
@@ -417,7 +523,12 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
       compactPointer: COMPACT_POINTER,
       skillGuide: SKILL_GUIDE,
       sessionsDir,
-      evaluateWritePayload: () => evaluateWritePayload(payload),
+      evaluateWritePayload: () => {
+        const result = evaluateWritePayload(payload);
+        rememberCreated(payload, result.reports, sessionsDir);
+        return result;
+      },
+      takeOpenNotes: () => takeOpenNotes(payload, sessionsDir),
       queueSessionReports: (checkedPaths, reports) => queueSessionReports(payload, checkedPaths, reports, sessionsDir),
       drainSessionPending: () => drainSessionPending(payload, sessionsDir),
       rememberSerious: (checkedPaths, reports) => rememberSerious(payload, checkedPaths, reports, sessionsDir),

@@ -55,6 +55,7 @@ node scripts/build-packs.mjs
 ### Checks and gates
 
 - **Rules:** a Luau rule stays silent when it is not sure. Its test needs a real bug, and correct code that looks like that bug.
+- **Style notes:** advice about the shape of new code goes in `luau-style.mjs` and never into the findings, because a finding fails the CI of our users.
 - **Patterns:** keep a regular expression linear on long lines. `test/performance.test.mjs` runs each one on lines of 20,000 characters.
 - **Input:** treat hook input, MCP arguments, and configuration files as untrusted. Report a value that is present but unusable instead of passing it as clean.
 - **Failure:** a Luau check that fails lets the edit through. The Open Cloud gate does the opposite: when it cannot decide, it asks or blocks.

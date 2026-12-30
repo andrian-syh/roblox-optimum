@@ -27,19 +27,31 @@ function artifactUri(path) {
   return near.split(sep).join("/");
 }
 
+function findingsText({ path, problems }) {
+  const lines = problems.map((p) => `  - ${p}${slugOf(p) === null ? "" : ` [${slugOf(p)}]`}`);
+  return `Roblox standards check failed for ${path}:\n${lines.join("\n")}`;
+}
+
+const NEW_LINES = "Fix them before you finish, unless the project has its own style:";
+const WHOLE_SCRIPT = "They cover the whole script. Apply them only to code you write now, and leave the rest as it is, also in a review:";
+
+/**
+ * Formats the style notes of one script, with the limits that keep them off the code of others.
+ */
+export function notesText({ path, notes }, { wholeScript = false } = {}) {
+  const heading = wholeScript ? `Style notes for ${path}. ${WHOLE_SCRIPT}` : `Style notes for the lines you just wrote in ${path}. ${NEW_LINES}`;
+  return `${heading}\n${notes.map((note) => `  - ${note}`).join("\n")}`;
+}
+
 /**
  * Formats check results as plain text for CLI, commit hooks, and agent context messages.
  */
 export function formatReport(reports) {
-  const body = reports
-    .map(
-      (r) =>
-        `Roblox standards check failed for ${r.path}:\n` +
-        r.problems.map((p) => `  - ${p}${slugOf(p) === null ? "" : ` [${slugOf(p)}]`}`).join("\n"),
-    )
-    .join("\n\n");
-
-  return `${body}\n\nStandards: ${HOME_PAGE}\n`;
+  const parts = [
+    ...reports.filter((r) => r.problems.length > 0).map(findingsText),
+    ...reports.filter((r) => r.notes?.length > 0).map(notesText),
+  ];
+  return `${parts.join("\n\n")}\n\nStandards: ${HOME_PAGE}\n`;
 }
 
 /**

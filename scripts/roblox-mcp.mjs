@@ -21,8 +21,9 @@ import {
   INSPECTOR_UI_URI,
   renderInspectorHtml,
 } from "./lib/mcp/inspector-app.mjs";
+import { notesText } from "./lib/core/report.mjs";
 import { getSkill, listSkillResources, listSkills, readSkillResource } from "./lib/mcp/skills-extension.mjs";
-import { inspect } from "./lib/validators/luau.mjs";
+import { inspect, inspectStyle } from "./lib/validators/luau.mjs";
 import { classify, decide } from "./lib/validators/open-cloud.mjs";
 import { checkAssetSpec } from "./lib/validators/ugc-assets.mjs";
 import { checkUiSpec } from "./lib/validators/ui-a11y.mjs";
@@ -57,6 +58,18 @@ export function invariantCard(root = PACKAGE_ROOT) {
   }
 }
 
+/**
+ * Returns the model script and the design rules that every new script follows.
+ */
+export function codeShape(root = PACKAGE_ROOT) {
+  try {
+    const text = readFileSync(join(root, "skills", "eng-luau", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    return /\n## Shape of the code\n([\s\S]*?)\n## /.exec(text)?.[1]?.trim() ?? "";
+  } catch {
+    return "";
+  }
+}
+
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -70,7 +83,7 @@ export const TOOLS = [
     title: "Check Luau against the Roblox standards",
     description:
       "Check Roblox Luau source for purchase, data loss, remote, and leak bugs, deprecated APIs, and " +
-      "out-of-order section headers. Pass the whole script. Use it " +
+      "out-of-order section headers, with style notes for new code. Pass the whole script. Use it " +
       "after writing or editing any Roblox script, before handing the code back. Returns one " +
       "finding per rule that matched, each naming its line and the replacement to use. Takes the " +
       "source as text, so it reaches a script read out of Studio that was never written to disk.",
@@ -101,6 +114,7 @@ export const TOOLS = [
         clean: { type: "boolean" },
         count: { type: "integer" },
         findings: { type: "array", items: { type: "string" } },
+        notes: { type: "array", items: { type: "string" }, description: "Advice on layout, documentation, and types. It never makes a script unclean." },
       },
       required: ["clean", "count", "findings"],
     },
@@ -387,17 +401,19 @@ export function runTool(name, args) {
     const runContext = typeof given.runContext === "string" ? given.runContext : "";
     const label = named !== "" ? named : "the source";
     const problems = inspect(given.source, named, runContext);
-    const structuredContent = { clean: problems.length === 0, count: problems.length, findings: problems };
+    const notes = inspectStyle(given.source);
+    const structuredContent = { clean: problems.length === 0, count: problems.length, findings: problems, notes };
+    const style = notes.length === 0 ? "" : `\n\n${notesText({ path: label, notes }, { wholeScript: true })}`;
 
     if (problems.length === 0) {
-      return { ...text(`No findings in ${label}.`), structuredContent };
+      return { ...text(`No findings in ${label}.${style}`), structuredContent };
     }
 
     return {
       ...text(
         `Roblox standards check failed for ${label}:\n` +
           problems.map((p) => `  - ${p}`).join("\n") +
-          `\n\nCall explain_finding on any line above for the rule behind it.`,
+          `${style}\n\nCall explain_finding on any line above for the rule behind it.`,
       ),
       structuredContent,
     };
@@ -448,7 +464,7 @@ export function runTool(name, args) {
 
     return {
       ...text(
-        `${card}\n\nThese are the rules check_luau judges against. It catches only the ones a ` +
+        `${card}\n\n${codeShape()}\n\nThese are the rules check_luau judges against. It catches only the ones a ` +
           `pattern can settle, so the rest are yours to hold.`,
       ),
       structuredContent,

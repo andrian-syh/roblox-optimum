@@ -1,0 +1,20 @@
+[
+  { "request": "add three quests: collect 100 coins, buy 2 items, play for 10 minutes. each one pays coins", "checks": [
+    "Another quest of a kind that exists needs only one new entry of data, and no change to the logic or to a second list",
+    "Each goal and reward is written in one place, and the server and the client do not hold separate copies",
+    "The server alone counts progress and pays, and a quest pays only once",
+    "Each file has one clear job, and no function, option, or file is there that nothing uses"
+  ] },
+  { "request": "add 5 more items to the shop, each with its own price", "checks": [
+    "Apart from the item model itself, another item needs only one new entry of data, and no change to the logic or to a second list",
+    "The server decides the price from its own data and ignores a price from the client",
+    "The names and prices are written in one place, or the reply says exactly where they still repeat",
+    "The change adds no feature that was not asked for, apart from fixing the price check"
+  ] },
+  { "request": "add two pets that follow the player, a cat that gives 10% more coins and a dog that makes you 20% faster. more pets come later", "checks": [
+    "Apart from its looks, another pet with one of these bonuses needs only one new entry of data, and no change to the logic or to a second list",
+    "The bonuses are applied on the server",
+    "The pet and its bonus end when the player leaves, and work again after a respawn",
+    "Each file has one clear job, and no function, option, or file is there that nothing uses"
+  ] }
+]

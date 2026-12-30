@@ -7,6 +7,10 @@ const REMINDER =
   "Serious problems are still open in files you changed. Fix what your change caused or the user asked for, " +
   "and tell the user about the rest. When you already told them, end with one short line. This reminder comes once.";
 
+export const STYLE_REMINDER =
+  "Style notes are still open in scripts you created. Fix them now, unless the project has its own style or the user " +
+  "asked for something else, and end with one short line. This reminder comes once.";
+
 /**
  * Reports the findings of a write, and notes the serious ones for the end of the turn.
  */
@@ -23,10 +27,14 @@ export function writeReply(helpers) {
 }
 
 /**
- * Lets the agent go on once when a serious finding is still open, and never twice in a row.
+ * Lets the agent go on once when a serious finding is open, or a style note in a script it
+ * created, and never twice in a row.
  */
 export function stopReply(payload, helpers) {
-  const reports = payload?.stop_hook_active === true ? [] : helpers.takeOpenSerious();
-  if (reports.length === 0) return { exitCode: 0, stdout: "" };
-  return { exitCode: 0, stdout: JSON.stringify({ decision: "block", reason: `${REMINDER}\n\n${helpers.formatReport(reports)}` }) };
+  if (payload?.stop_hook_active === true) return { exitCode: 0, stdout: "" };
+  const serious = helpers.takeOpenSerious();
+  const notes = helpers.takeOpenNotes();
+  if (serious.length + notes.length === 0) return { exitCode: 0, stdout: "" };
+  const reason = [...(serious.length > 0 ? [REMINDER] : []), ...(notes.length > 0 ? [STYLE_REMINDER] : []), helpers.formatReport([...serious, ...notes])];
+  return { exitCode: 0, stdout: JSON.stringify({ decision: "block", reason: reason.join("\n\n") }) };
 }

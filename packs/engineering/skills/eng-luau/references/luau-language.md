@@ -36,7 +36,7 @@ The rules that silently produce wrong behavior rather than an error. None is exo
 
 ## Typing
 
-- Typing is opt-in (invariant card item 8). In a typed file, annotate public signatures, Configuration constants, and State tables.
+- The strictness header is opt-in (invariant card item 8), and annotations are not: which ones new code carries is in [module-design.md](module-design.md#typed-signatures).
 - **Share types through a dedicated types module:** `export type Loadout = { ... }` in one ModuleScript, consumed as `Types.Loadout` on both server and client: one definition, zero drift.
 - **Precise table & dictionary typing:** prefer explicit optionality `{ [string]: ItemData? }` when indexing an arbitrary key can return `nil`, rather than assuming `{ [string]: ItemData }`.
 - **The cast operator `::` silences the checker: treat every cast as a claim you must have already proven.** Cast to *narrow* after a runtime check (`value :: string` after `typeof(value) == "string"`), never to force incompatible shapes through. An unchecked cast is a suppressed error, not a fix.

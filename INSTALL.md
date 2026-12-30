@@ -269,7 +269,7 @@ Standards: https://github.com/andrian-syh/roblox-optimum
 | :--- | :--- | :--- | :--- | :--- |
 | 15 skills and the skill guide | Yes | Yes | Yes | Yes |
 | Luau check after an edit | Yes | Yes | Yes | Yes |
-| Reminder at the end of a turn | Serious findings | All findings | Serious findings | No |
+| Reminder at the end of a turn | Serious findings, style of new scripts | All findings, style of new scripts | Serious findings, style of new scripts | No |
 | Open Cloud call that can be undone | Asks | Asks every time | Warns | Asks |
 | Open Cloud call that cannot be undone | Asks | Asks every time | Blocked | Blocked |
 | Open Cloud call that is never allowed | Blocked | Blocked | Blocked | Blocked |
@@ -292,7 +292,7 @@ Claude Code has its own options for the plugin. The other agents read `.roblox-o
 
 | Setting | Values | Effect |
 | :--- | :--- | :--- |
-| `lintMode` | `standard` (default), `hazards-only`, `off` | What the check after an edit reports. `hazards-only` leaves out script layout. The Open Cloud gate stays on in every mode. |
+| `lintMode` | `standard` (default), `hazards-only`, `off` | What the check after an edit reports. `hazards-only` leaves out section order and style notes. The Open Cloud gate stays on in every mode. |
 | `offlineMode` | `false` (default), `true` | Stops the daily download of API data |
 | `openCloud.devUniverses` | List of universe IDs | Names your test games, so a warning says whether a call goes to a test game or a live one. Claude Code reads this setting from the file too. |
 | `supervision` | `bal` (default), `ask`, `go` | Claude Code only. How often the agent asks before a decision. You can also set it for one task, as in `/roblox-optimum:eng-luau go`. |
@@ -310,8 +310,19 @@ These environment variables work in every agent and on the command line:
 
 1. In a Roblox project, the session starts with the skill guide of about 150 tokens. The agent gets it again after its context is compacted. Antigravity does not report a compaction, so there it returns every 50 model calls. Other projects get nothing.
 2. The agent opens a skill when a request fits, and reads the longer reference pages only when it needs them.
-3. After each edit of a `.luau` or `.lua` file, and after each `multi_edit` or `execute_luau` call in Studio, the check runs. The agent sees findings only.
-4. At the end of a turn, the plugin looks again at the files the agent changed. A serious finding that is still open sends the agent back once for that file. Serious means a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not part of this last step.
+3. After each edit of a `.luau` or `.lua` file, and after each `multi_edit` or `execute_luau` call in Studio, the check runs. The agent sees the findings of the whole script, and style notes about the lines of that edit.
+4. At the end of a turn, the plugin looks again at the files the agent changed. It sends the agent back once for each file with a serious finding, and once for the scripts the agent created that still have style notes. Serious means a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not part of this last step.
+
+### Findings and style notes
+
+A finding names a bug, a deprecated API, or sections in the wrong order, and makes `--check` exit with `1`. A style note is advice for new code and never changes the exit code. There are notes for:
+
+- a function without documentation or types
+- a comment inside a function
+- missing or badly spaced section headers
+- logic that names the entries of its own table, so that each new entry needs a second edit
+
+A project with its own style is left alone: when it has at least three scripts of more than 40 lines and none uses the section headers, a new script without them gets no notes. To turn the notes off, set `lintMode` to `hazards-only`.
 
 ## Design and art tools
 

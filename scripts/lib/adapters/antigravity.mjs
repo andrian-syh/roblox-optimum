@@ -6,6 +6,7 @@
 import { join } from "node:path";
 
 import { agentTier, cleanAgentBody } from "./shared/agents.mjs";
+import { STYLE_REMINDER } from "./shared/writes.mjs";
 import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 
@@ -205,11 +206,13 @@ function handleHook(event, payload, helpers) {
     ) {
       return { exitCode: 0, stdout: "{}" };
     }
-    const reports = helpers.checkUnstoppedTouched();
+    const notes = helpers.takeOpenNotes();
+    const reports = [...helpers.checkUnstoppedTouched(), ...notes];
     if (reports.length === 0) return { exitCode: 0, stdout: "{}" };
+    const reminder = notes.length > 0 ? `${STYLE_REMINDER}\n\n` : "";
     return {
       exitCode: 0,
-      stdout: JSON.stringify({ decision: "continue", reason: helpers.formatReport(reports) }),
+      stdout: JSON.stringify({ decision: "continue", reason: `${reminder}${helpers.formatReport(reports)}` }),
     };
   }
 

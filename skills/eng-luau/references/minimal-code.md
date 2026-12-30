@@ -137,10 +137,10 @@ These target code volume, never structure. The three-section layout, the doc blo
 - **Guard clauses over nesting.** Validate and return early; do not wrap the body in a pyramid of `if` blocks.
 - **No forwarding wrappers.** A function whose entire body is a call to another function with the same arguments earns nothing. Call the target.
 - **No defensive code for excluded states.** If a prior guard or the type already rules a case out, do not check it again. Re-validation across a **yield** is a different thing and is required.
-- **No abstraction for a single caller.** Generalize at the second caller, not in anticipation of one.
+- **No abstraction for a single caller.** Generalize at the second caller, not in anticipation of one. A catalog for two things of one kind is data and not an abstraction ([module-design.md](module-design.md#entries-are-data)).
 - **Do not re-derive what is already in scope.** Pass the value rather than recomputing or re-looking-up the instance.
 - **One concept per function.** A function that needs "and" in its description is two functions, and its doc comment will say so.
-- **Fewest ModuleScripts.** A module holding one small function that only one script calls belongs in that script. Split when a second consumer appears.
+- **Fewest ModuleScripts that keep one job each.** A module holding one small function that only one script calls belongs in that script. When to split is in [module-design.md](module-design.md#when-to-split-and-when-not).
 - **No new dependency for what a few lines cover.** A Wally package earns its place by owning a concern, not by saving a helper ([community-libraries.md](community-libraries.md)).
 - **Same size, take the correct one.** Where two engine or standard-library routes are equally short, pick the one that holds on the edge cases. Writing less code never means picking the flimsier algorithm.
 

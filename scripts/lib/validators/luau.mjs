@@ -10,6 +10,7 @@ import {
   CONTEXT_ERRORS,
   DEPRECATED,
   EXITS,
+  EXPLANATIONS,
   HAZARDS,
   LOOP_START,
   NEVER_YIELDS,
@@ -22,6 +23,7 @@ import { VENDOR as VENDOR_DIRS } from "../core/project.mjs";
 import { applySuppressions } from "../core/suppress.mjs";
 import { blockClose, matching, withoutClosures } from "./luau-blocks.mjs";
 import { flowFindings } from "./luau-flow.mjs";
+import { sectionHeaderName, styleNotes } from "./luau-style.mjs";
 
 export const MAX_SYNC_FILE_BYTES = 1024 * 1024;
 const ALL_VENDOR = VENDOR_DIRS;
@@ -247,15 +249,6 @@ function usesThisLayout(names) {
   return new Set(names).size >= 2;
 }
 
-/**
- * Returns the section a comment line names when the name is all the comment says, ignoring
- * decoration such as `// --`, so prose that mentions a section is not taken for a header.
- */
-function sectionHeaderName(line) {
-  const text = line.replace(/[-/=*#[\]\s]+/g, " ").trim().toUpperCase();
-  return SECTIONS.includes(text) ? text : null;
-}
-
 function findingsIn(rawSource, path, runContext, { hazardsOnly = false, wholeFile = true } = {}) {
   const source = String(rawSource ?? "").replace(/\r\n/g, "\n");
   const problems = [];
@@ -350,6 +343,18 @@ export function inspectDetailed(source, path = "", runContext = "", options = {}
   return applySuppressions(
     stripNonCode(normalized, true),
     findingsIn(normalized, path, runContext, options),
+  );
+}
+
+/**
+ * Returns advisory style notes for one script, one line for each rule. The options are those of
+ * `styleNotes`.
+ */
+export function inspectStyle(source, options) {
+  const text = String(source ?? "").replace(/\r\n/g, "\n");
+  const views = { code: stripNonCode(text), withComments: stripNonCode(text, true) };
+  return styleNotes(text, views, options).map(
+    ({ rule, lines }) => `Line ${lines.join(", ")}: ${rule}. ${EXPLANATIONS[rule].advice}.`,
   );
 }
 

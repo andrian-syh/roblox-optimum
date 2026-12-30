@@ -4,11 +4,12 @@ Design-decision carve-outs, regression examples that pass clean, and review-mode
 
 ### Code economy and device scalability: authoring goals, not review standards
 
-The reuse ladder ([minimal-code.md](minimal-code.md)), the frame and device budgets ([device-performance.md](device-performance.md)), and the edge-case catalog ([edge-cases.md](edge-cases.md)) bind **what you write**. They are not a rubric for judging an existing codebase:
+The reuse ladder ([minimal-code.md](minimal-code.md)), the frame and device budgets ([device-performance.md](device-performance.md)), the module rules ([module-design.md](module-design.md)), and the edge-case catalog ([edge-cases.md](edge-cases.md)) bind **what you write**. They are not a rubric for judging an existing codebase:
 
 - Do **not** flag a project for lacking device tiers, adaptive quality, or a degradation ladder. Most experiences ship without them, and adding one is a feature the user requests, not a defect you found.
 - Do **not** flag a hand-written helper as a violation because an engine API exists. Propose the replacement as **Advisory**; the team may have had a reason, and a deliberate, justified reimplementation is not a defect.
 - Do **not** report a missing edge-case guard on suspicion. It is a finding only with a concrete failure scenario, exactly like every other finding: the catalog is a prompt for your own writing, not a list of things to demand.
+- Do **not** flag a project for branching on a name instead of using a catalog, for another way of splitting modules, or for missing type annotations. Each is Advisory at most, and the change is a refactor the user chooses.
 - Do **not** flag code for being longer than you would have written it. Length alone is Advisory at most, and rewriting for brevity is an unrequested refactor.
 - Do **not** turn a maturity score into findings. [evaluation-matrix.md](evaluation-matrix.md) is an audit rubric the user asks for; a dimension scoring 3 has *passed*, and the distance to 5 is headroom, not defects.
 - Do **not** flag a project for hand-setting UI properties instead of adopting the styling system, or for not using `UIFlexItem`, `StyleQuery`, or `CanvasGroup`. Those are authoring recommendations for new work ([ui-crossplatform.md](ui-crossplatform.md)); converting an existing interface is a project the user chooses.
