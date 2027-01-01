@@ -18,7 +18,6 @@ import { SHORT_SCRIPT } from "../validators/luau-style.mjs";
 import { decide } from "../validators/open-cloud.mjs";
 
 const PATCH_TARGET = /^\*\*\* (?:Add File|Update File|Move to):\s*(.+?)\s*$/gm;
-const PART_CLASS = /["'](?:Part|WedgePart|CornerWedgePart|TrussPart|SpawnLocation)["']/;
 const PATH_KEYS = ["file_path", "filePath", "path", "Path", "TargetFile", "target_file"];
 const SAMPLED_FOLDERS = 200;
 const SAMPLED_SCRIPTS = 20;
@@ -39,13 +38,28 @@ export const COMPACT_POINTER =
   "Roblox Optimum active: re-read loaded skill invariants (server authority, cleanup, layout) before editing.\n" +
   "Run check_luau or `npx roblox-optimum --check <files>` before reporting Luau work done.";
 
-export const BUILD_NOTE =
-  "You built parts in Studio. When the build is done, call check_build of roblox-optimum with its container. It finds " +
-  "parts that hang in the air, faces that flicker, and parts that fall, which a screenshot hides. Fix what it names, then check again.";
-
-export const BUILD_REMINDER =
-  "Nobody checked the parts you built in Studio. Call check_build of roblox-optimum with their container now, fix what it " +
-  "names, and tell the user what is left. This reminder comes once.";
+/** What an agent builds in Studio that a screenshot cannot judge, and the tool that checks it. */
+export const STUDIO_CHECKS = {
+  check_build: {
+    builds: /["'](?:Part|WedgePart|CornerWedgePart|TrussPart|SpawnLocation)["']/,
+    note:
+      "You built parts in Studio. When the build is done, call check_build of roblox-optimum with its container. It finds " +
+      "parts that hang in the air, faces that flicker, and parts that fall, which a screenshot hides. Fix what it names, then check again.",
+    reminder:
+      "Nobody checked the parts you built in Studio. Call check_build of roblox-optimum with their container now, fix what it " +
+      "names, and tell the user what is left. This reminder comes once.",
+  },
+  check_screen: {
+    builds: /["']ScreenGui["']|\bStarterGui\b/,
+    note:
+      "You built UI in Studio. When the screen is done, call check_screen of roblox-optimum. It measures your screens on a phone, a " +
+      "tablet, and a TV, and finds text that does not fit, buttons that overlap or are too small for a thumb, and pieces off the screen. " +
+      "Fix what it names, then check again.",
+    reminder:
+      "Nobody checked the screens you built in Studio. Call check_screen of roblox-optimum now, fix what it names, and tell the user " +
+      "what is left. This reminder comes once.",
+  },
+};
 
 function fromToolArgs(args) {
   let read = args;
@@ -295,10 +309,10 @@ function readSessionState(file) {
       seenHashes: Array.isArray(parsed.seenHashes) ? parsed.seenHashes : [],
       stopped: Array.isArray(parsed.stopped) ? parsed.stopped : [],
       created: Array.isArray(parsed.created) ? parsed.created : [],
-      build: typeof parsed.build === "string" ? parsed.build : "",
+      built: parsed.built && typeof parsed.built === "object" ? parsed.built : {},
     };
   } catch {
-    return { pending: [], touched: [], seenHashes: [], stopped: [], created: [], build: "" };
+    return { pending: [], touched: [], seenHashes: [], stopped: [], created: [], built: {} };
   }
 }
 
@@ -366,7 +380,7 @@ export function checkUnstoppedTouched(payload, sessionsDir = pluginDataDir("sess
   const reports = remaining.map(checkFile).filter((r) => r.status === "problems");
 
   if (reports.length === 0) {
-    if (state.build === "") rmSync(file, { force: true });
+    if (Object.keys(state.built).length === 0) rmSync(file, { force: true });
     return [];
   }
 
@@ -390,7 +404,7 @@ export function rememberSerious(payload, checkedPaths, reports, sessionsDir = pl
   const state = readSessionState(file);
   const clean = new Set(checkedPaths.map(normalizePath).filter((path) => !open.has(path)));
   const touched = [...new Set([...state.touched, ...open])].filter((path) => !clean.has(path));
-  if (touched.length === 0 && state.created.length === 0 && state.build === "") rmSync(file, { force: true });
+  if (touched.length === 0 && state.created.length === 0 && Object.keys(state.built).length === 0) rmSync(file, { force: true });
   else writeSessionState(file, { ...state, touched, stopped: state.stopped.filter((path) => !clean.has(path)) });
 }
 
@@ -406,35 +420,37 @@ export function rememberCreated(payload, reports, sessionsDir = pluginDataDir("s
   writeSessionState(file, { ...state, created: [...new Set([...state.created, ...created])] });
 }
 
-/** Tells whether a tool call built parts in Studio, or checked what was built. */
-export function buildStep(payload) {
-  if (/(?:^|_)check_build$/.test(unwrapToolCall(payload).name)) return "checked";
+/** Lists the checks that a tool call asks for because it built something in Studio, or that it just ran. */
+export function buildSteps(payload) {
+  const ran = Object.keys(STUDIO_CHECKS).find((tool) => new RegExp(`(?:^|_)${tool}$`).test(unwrapToolCall(payload).name));
+  if (ran) return [[ran, "checked"]];
   const studio = studioSourceFromPayload(payload);
-  const builds = studio?.kind === "execute_luau" && studio.source.includes("Instance.new(") && PART_CLASS.test(studio.source);
-  return builds && resolveLintMode(payloadRoot(payload)) === "standard" ? "open" : "";
+  if (studio?.kind !== "execute_luau" || !studio.source.includes("Instance.new(") || resolveLintMode(payloadRoot(payload)) !== "standard") return [];
+  return Object.keys(STUDIO_CHECKS).filter((tool) => STUDIO_CHECKS[tool].builds.test(studio.source)).map((tool) => [tool, "open"]);
 }
 
 /**
- * Keeps whether the parts an agent built are checked, and returns the note for the first build
- * of a session.
+ * Keeps whether the parts and screens an agent built are checked, and returns the note for the
+ * first build of each kind in a session.
  */
 export function rememberBuild(payload, sessionsDir = pluginDataDir("sessions")) {
-  const step = buildStep(payload);
-  if (step === "") return "";
+  const steps = buildSteps(payload);
+  if (steps.length === 0) return "";
   const file = sessionQueuePath(payload, sessionsDir);
   const state = readSessionState(file);
-  writeSessionState(file, { ...state, build: step });
-  return step === "open" && state.build === "" ? BUILD_NOTE : "";
+  writeSessionState(file, { ...state, built: { ...state.built, ...Object.fromEntries(steps) } });
+  return steps.filter(([tool, step]) => step === "open" && state.built[tool] === undefined).map(([tool]) => STUDIO_CHECKS[tool].note).join("\n");
 }
 
-/** Returns the reminder for parts that were built and never checked, once per build. */
+/** Returns the reminder for parts and screens that were built and never checked, once per build. */
 export function takeOpenBuild(payload, sessionsDir = pluginDataDir("sessions")) {
   const file = sessionQueuePath(payload, sessionsDir);
   if (!existsSync(file)) return "";
   const state = readSessionState(file);
-  if (state.build !== "open") return "";
-  writeSessionState(file, { ...state, build: "reminded" });
-  return BUILD_REMINDER;
+  const open = Object.keys(STUDIO_CHECKS).filter((tool) => state.built[tool] === "open");
+  if (open.length === 0) return "";
+  writeSessionState(file, { ...state, built: { ...state.built, ...Object.fromEntries(open.map((tool) => [tool, "reminded"])) } });
+  return open.map((tool) => STUDIO_CHECKS[tool].reminder).join("\n");
 }
 
 /**

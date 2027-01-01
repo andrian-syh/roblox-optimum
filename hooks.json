@@ -22,7 +22,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau|check_build)",
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau|check_build|check_screen)",
         "hooks": [
           {
             "type": "command",

@@ -70,7 +70,7 @@ test("Claude Code manifests and hooks schema match v2.0.0 contract", () => {
   assert.equal(hooks.PreToolUse[0].matcher, "mcp__.*__open_cloud_invoke");
   assert.deepEqual(
     hooks.PostToolUse.map((h) => h.matcher),
-    ["Write", "Edit", "mcp__.*__(multi_edit|execute_luau|check_build)"],
+    ["Write", "Edit", "mcp__.*__(multi_edit|execute_luau|check_build|check_screen)"],
   );
   assert.deepEqual(
     hooks.PostToolUse[0].hooks.map((h) => h.if),

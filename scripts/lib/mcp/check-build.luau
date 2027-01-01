@@ -1,6 +1,6 @@
 --!strict
 -- Finds the faults in a build of parts that a screenshot hides. It changes nothing in the place.
--- studio-build.mjs fills in the container and runs this in the Edit datamodel.
+-- studio-checks.mjs fills in the container and runs this in the Edit datamodel.
 
 local CONTAINER = "Workspace"
 

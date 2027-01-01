@@ -11,7 +11,7 @@ import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 
 const ANTIGRAVITY_WRITES =
-  "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau|check_build)";
+  "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau|check_build|check_screen)";
 
 /**
  * Antigravity's `ask` honors a standing "Always Allow" grant, so an Open Cloud write would run

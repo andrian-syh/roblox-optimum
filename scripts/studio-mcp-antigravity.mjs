@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 import { guardStdoutPipe, ranAsScript } from "./lib/core/project.mjs";
-import { findStudioMcp, versionsRoot } from "./lib/mcp/studio-build.mjs";
+import { findStudioMcp, versionsRoot } from "./lib/mcp/studio-checks.mjs";
 import { decide } from "./lib/validators/open-cloud.mjs";
 
 export { findStudioMcp, versionsRoot };

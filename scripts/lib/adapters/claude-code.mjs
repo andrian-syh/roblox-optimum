@@ -220,7 +220,7 @@ function compileArtifacts(catalog) {
           ],
         },
         {
-          matcher: "mcp__.*__(multi_edit|execute_luau|check_build)",
+          matcher: "mcp__.*__(multi_edit|execute_luau|check_build|check_screen)",
           hooks: [
             {
               type: "command",

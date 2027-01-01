@@ -22,7 +22,7 @@ import {
   renderInspectorHtml,
 } from "./lib/mcp/inspector-app.mjs";
 import { notesText } from "./lib/core/report.mjs";
-import { checkBuild } from "./lib/mcp/studio-build.mjs";
+import { checkBuild, checkScreen } from "./lib/mcp/studio-checks.mjs";
 import { getSkill, listSkillResources, listSkills, readSkillResource } from "./lib/mcp/skills-extension.mjs";
 import { inspect, inspectStyle } from "./lib/validators/luau.mjs";
 import { classify, decide } from "./lib/validators/open-cloud.mjs";
@@ -40,9 +40,9 @@ const INSTRUCTIONS =
   "Roblox or Luau work: open the roblox-optimum skill that fits (eng-luau, eng-review, eng-debug, " +
   "studio-ops). Call get_standards once before writing Luau, check_luau after every edit, and " +
   "classify_open_cloud_call before an Open Cloud write. This holds whether or not the user names " +
-  "this server, and for source read out of Studio. Building with parts in Studio: open art-world, and call " +
-  "check_build after you build or move parts. Findings are one line each; explain_finding " +
-  "expands one into the rule behind it. When Roblox Studio MCP tools are connected, read the " +
+  "this server, and for source read out of Studio. In Studio, call check_build after you build or move parts " +
+  "(skill art-world), and check_screen after you build or change UI (skill ui-ux-systems). Findings are one " +
+  "line each; explain_finding expands one into the rule behind it. When Roblox Studio MCP tools are connected, read the " +
   "Studio MCP guide (resource roblox-optimum://references/studio-mcp.md) before the first Studio " +
   "write, and read every write back. Read roblox-optimum://references/open-cloud.md before any " +
   "open_cloud_invoke call that is not a GET. Unsure an Open Cloud endpoint or scope exists: look " +
@@ -237,6 +237,21 @@ export const TOOLS = [
       type: "object",
       properties: {
         container: { type: "string", description: "Path of the Model or Folder under Workspace, such as House or Map.Shops; defaults to all of Workspace." },
+        studio_id: { type: "string", description: "Id from list_roblox_studios. Needed only when several places are open." },
+      },
+    },
+  },
+  {
+    name: "check_screen",
+    title: "Check the UI screens in the open Studio",
+    description:
+      "Measures the ScreenGuis in the open Roblox Studio on phones, a tablet, and a TV, closed screens too, and names the faults with their size: pieces cut off or out of reach, text that does not fit or has too little contrast, buttons that overlap or are too small for a thumb, texts on top of each other, pieces under Roblox's top bar, images that did not load, and leftover default text. Call it after you build or change UI, fix what it names, and call it again. It reads StarterGui, or the player's own screens while a playtest runs, which is the only way to reach UI that scripts build. Studio shows each device for a moment and returns to the view it had. Nothing in the place changes.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        screen: { type: "string", description: "Name of one ScreenGui, such as Shop; defaults to all of them." },
+        devices: { type: "boolean", description: "False measures only the view that Studio shows now; defaults to true." },
         studio_id: { type: "string", description: "Id from list_roblox_studios. Needed only when several places are open." },
       },
     },
@@ -501,10 +516,14 @@ export function runTool(name, args) {
     return { ...text(summary), structuredContent: result };
   }
 
-  if (name === "check_build") {
-    const container = typeof given.container === "string" && given.container.trim() !== "" ? given.container.trim() : undefined;
-    const studioId = typeof given.studio_id === "string" && given.studio_id !== "" ? given.studio_id : undefined;
-    return checkBuild({ container, studioId }).then(text, (problem) => fail(`The build was not checked: ${problem.message}.`));
+  if (name === "check_build" || name === "check_screen") {
+    const named = (value) => (typeof value === "string" && value.trim() !== "" ? value.trim() : undefined);
+    const studioId = named(given.studio_id);
+    const result =
+      name === "check_build"
+        ? checkBuild({ container: named(given.container), studioId })
+        : checkScreen({ screen: named(given.screen), devices: given.devices !== false, studioId });
+    return result.then(text, (problem) => fail(`Nothing was checked: ${problem.message}.`));
   }
 
   if (name === "check_ui_spec") {

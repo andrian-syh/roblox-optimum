@@ -49,7 +49,13 @@ local function readLight()
 	return values
 end
 
+-- Only Workspace and Lighting can be given back, so everything else that restore clears has to be empty.
 local function keep()
+	for _, container in CONTAINERS do
+		local isKept = container == Workspace or container == Lighting
+		assert(isKept or #contents(container) == 0, `{container.Name} is not empty; open a new Baseplate`)
+	end
+	assert(Workspace.Terrain:CountCells() == 0, "the place has terrain; open a new Baseplate")
 	local data = { light = readLight() }
 	for _, container in { Workspace, Lighting } do
 		local packed = SerializationService:SerializeInstancesAsync(contents(container))

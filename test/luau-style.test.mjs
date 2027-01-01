@@ -198,14 +198,17 @@ for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
   });
 }
 
-const BUILD = 'local part = Instance.new("Part")\npart.Parent = workspace';
+const BUILT = [
+  ["check_build", "parts", 'local part = Instance.new("Part")\npart.Parent = workspace'],
+  ["check_screen", "screens", 'local screen = Instance.new("ScreenGui")\nscreen.Parent = game:GetService("StarterGui")'],
+];
 const call = (adapter, name, args) =>
   adapter === antigravityAdapter
     ? { hookEventName: "PostToolUse", toolCall: { name: "call_mcp_tool", args: { ServerName: "any", ToolName: name, Arguments: args } } }
     : { tool_name: `mcp__any__${name}`, tool_input: args };
 
-for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
-  test(`${adapter.name}: a build in Studio is noted once and reminded of until check_build ran`, async () => {
+for (const [adapter, [check, things, source]] of [claudeAdapter, codexAdapter, antigravityAdapter].flatMap((one) => BUILT.map((kind) => [one, kind]))) {
+  test(`${adapter.name}: ${things} built in Studio are noted once and reminded of until ${check} ran`, async () => {
     const dir = mkdtempSync(join(tmpdir(), "ro-build-"));
     const run = async (id, mode, payload) =>
       (await runHook({ mode, adapter, sessionsDir: join(dir, "sessions"), stdinText: JSON.stringify({ session_id: id, conversationId: id, cwd: dir, ...payload }) })).stdout;
@@ -215,14 +218,18 @@ for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
       return adapter === antigravityAdapter ? run(id, "post-tool-use", { hookEventName: "PreInvocation" }) : reply;
     };
     try {
-      assert.doesNotMatch(await tool("a", "execute_luau", { code: "return #workspace:GetChildren()" }), /check_build/, "reading is not building");
-      assert.match(await tool("a", "execute_luau", { code: BUILD }), /call check_build/);
-      assert.doesNotMatch(await tool("a", "execute_luau", { code: BUILD }), /check_build/, "the note comes once");
-      assert.match(await stop("a"), /Nobody checked the parts/);
+      const other = BUILT.find(([name]) => name !== check)[0];
+      assert.doesNotMatch(await tool("a", "execute_luau", { code: "return #game.StarterGui:GetChildren() + #workspace:GetChildren()" }), /check_/, "reading is not building");
+      const note = await tool("a", "execute_luau", { code: source });
+      assert.match(note, new RegExp(`call ${check}`));
+      assert.doesNotMatch(note, new RegExp(other));
+      assert.doesNotMatch(await tool("a", "execute_luau", { code: source }), /check_/, "the note comes once");
+      await tool("a", other, {});
+      assert.match(await stop("a"), new RegExp(`Nobody checked the ${things}`), "the other check does not count");
       assert.doesNotMatch(await stop("a"), /Nobody checked/, "the reminder comes once");
 
-      await tool("b", "execute_luau", { code: BUILD });
-      await tool("b", "check_build", { container: "House" });
+      await tool("b", "execute_luau", { code: source });
+      await tool("b", check, {});
       assert.doesNotMatch(await stop("b"), /Nobody checked/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

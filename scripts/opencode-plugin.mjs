@@ -8,12 +8,12 @@ import { applyOpenCodeResult, openCodeAgent } from "./lib/adapters/opencode.mjs"
 import { loadOverlayOnce } from "./lib/core/overlay.mjs";
 import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
 import {
-  BUILD_NOTE,
-  buildStep,
+  buildSteps,
   COMPACT_POINTER,
   evaluateWritePayload,
   openCloudInputFromPayload,
   SKILL_GUIDE,
+  STUDIO_CHECKS,
 } from "./lib/core/hooks-handler.mjs";
 import { loadPacks } from "./lib/core/pack-loader.mjs";
 import { CLI_SCRIPT, PACKAGE_ROOT, isRobloxProject } from "./lib/core/project.mjs";
@@ -185,9 +185,9 @@ export function createOpenCodePlugin() {
             session_id: event.sessionID,
           };
           const { reports } = evaluateWritePayload(payload);
-          const built = buildStep(payload) === "open" && !toldToCheck.has(event.sessionID);
-          if (built) toldToCheck.add(event.sessionID);
-          const notes = [...(reports.length > 0 ? [formatReport(reports)] : []), ...(built ? [BUILD_NOTE] : [])];
+          const built = buildSteps(payload).filter(([tool, step]) => step === "open" && !toldToCheck.has(`${event.sessionID} ${tool}`));
+          for (const [tool] of built) toldToCheck.add(`${event.sessionID} ${tool}`);
+          const notes = [...(reports.length > 0 ? [formatReport(reports)] : []), ...built.map(([tool]) => STUDIO_CHECKS[tool].note)];
           if (notes.length > 0) event.result = applyOpenCodeResult(event.result, notes.join("\n"), reports.length);
         } catch {}
       });

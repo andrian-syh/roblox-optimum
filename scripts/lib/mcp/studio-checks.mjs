@@ -1,6 +1,6 @@
 /**
- * Runs the fixed, read-only build check in the open Studio, so that no agent has to copy it.
- * It talks to the MCP server that Roblox ships with Studio, and sends nothing else there.
+ * Runs the fixed, read-only checks of builds and screens in the open Studio, so that no agent has
+ * to copy them. It talks to the MCP server that Roblox ships with Studio, and sends nothing else there.
  */
 
 import { spawn } from "node:child_process";
@@ -11,7 +11,8 @@ import { createInterface } from "node:readline";
 
 import { VERSION } from "../core/project.mjs";
 
-const SCRIPT = new URL("./check-build.luau", import.meta.url);
+const BUILD_CHECK = new URL("./check-build.luau", import.meta.url);
+const SCREEN_CHECK = new URL("./check-screen.luau", import.meta.url);
 const TIMEOUT_MS = 60_000;
 
 /**
@@ -60,7 +61,7 @@ function openStudio(file, args) {
     for (const { fail } of waiting.values()) fail(new Error(reason));
     waiting.clear();
   };
-  const timer = setTimeout(() => failAll("Studio did not answer within a minute, so check a smaller container"), TIMEOUT_MS);
+  const timer = setTimeout(() => failAll("Studio did not answer within a minute, so check a smaller part"), TIMEOUT_MS);
   child.on("error", (error) => failAll(error.message));
   child.on("close", () => failAll("the Studio MCP server closed the connection"));
   child.stdin.on("error", () => {});
@@ -104,24 +105,54 @@ function openStudio(file, args) {
   };
 }
 
-/** The check as Luau source. The name travels as byte escapes, so no name can add code. */
-export function checkSource(container) {
-  const bytes = [...Buffer.from(container, "utf8")].map((byte) => `\\${String(byte).padStart(3, "0")}`).join("");
-  return readFileSync(SCRIPT, "utf8").replace('CONTAINER = "Workspace"', () => `CONTAINER = "${bytes}"`);
+/** A Luau string. The name travels as byte escapes, so no name can add code. */
+function luauString(name) {
+  return `"${[...Buffer.from(name, "utf8")].map((byte) => `\\${String(byte).padStart(3, "0")}`).join("")}"`;
 }
 
-/** Checks what was built in a container of Workspace and returns the findings as text. Throws with what to do when Studio is not ready. */
-export async function checkBuild({ container = "Workspace", studioId, file = findStudioMcp(), args = [] } = {}) {
+/** The build check as Luau source, for one container. */
+export function buildSource(container) {
+  return readFileSync(BUILD_CHECK, "utf8").replace('CONTAINER = "Workspace"', () => `CONTAINER = ${luauString(container)}`);
+}
+
+/** The screen check as Luau source, for one screen or all of them, on several devices or only the current view. */
+export function screenSource(screen, devices) {
+  return readFileSync(SCREEN_CHECK, "utf8")
+    .replace('SCREEN = ""', () => `SCREEN = ${luauString(screen)}`)
+    .replace("DEVICES = true", () => `DEVICES = ${devices}`);
+}
+
+let lastCheck = Promise.resolve();
+
+/** Runs one check after the other, because two at once would change the simulated device under each other. */
+function runCheck(place, toCall) {
+  const check = lastCheck.then(() => runInStudio(place, toCall));
+  lastCheck = check.catch(() => {});
+  return check;
+}
+
+/** Runs a check in the open place and returns its findings as text. Throws with what to do when Studio is not ready. */
+async function runInStudio({ studioId, file = findStudioMcp(), args = [] }, toCall) {
   if (!file) throw new Error("Roblox Studio is not installed on this computer");
   const studio = openStudio(file, args);
   try {
     await studio.start();
     const { studios = [] } = JSON.parse(await studio.call("list_roblox_studios", {}));
-    const open = studios.filter(({ id }) => studioId === undefined || id === studioId);
+    const open = studios.filter(({ id, mode }) => mode !== "Unavailable" && (studioId === undefined || id === studioId));
     if (open.length === 0) throw new Error(studioId === undefined ? "no place is open in Studio" : `no open Studio has the id ${studioId}`);
     if (open.length > 1) throw new Error(`several places are open, so pass studio_id: ${open.map(({ id, name }) => `${id} (${name})`).join(", ")}`);
-    return await studio.call("execute_luau", { studio_id: open[0].id, datamodel_type: "Edit", code: checkSource(container) });
+    return await studio.call("execute_luau", { studio_id: open[0].id, ...toCall(open[0]) });
   } finally {
     studio.close();
   }
+}
+
+/** Checks what was built in a container of Workspace. */
+export function checkBuild({ container = "Workspace", ...place } = {}) {
+  return runCheck(place, () => ({ datamodel_type: "Edit", code: buildSource(container) }));
+}
+
+/** Checks the screens of StarterGui, or those of the player while a playtest runs. */
+export function checkScreen({ screen = "", devices = true, ...place } = {}) {
+  return runCheck(place, ({ mode }) => ({ datamodel_type: mode === "Play" ? "Client" : "Edit", code: screenSource(screen, devices) }));
 }
