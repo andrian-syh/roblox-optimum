@@ -12,9 +12,9 @@ The 15 skills and 2 subagents come in 6 packs, sorted by the kind of work in a R
 | | `eng-review` | Findings by severity, and a score from 1 to 5 in six areas |
 | | `eng-debug` | From a symptom to a confirmed cause |
 | `art-3d-ugc` | `ugc-3d` | Meshes in any style, accessories, layered clothing, Blender, and AI generators |
-| | `art-world` | Maps, streaming, terrain, lighting, animation, effects, and spatial audio |
-| `ui-2d` | `ui-ux-design` | Flows, HUD layout, input on every device, accessibility, and localization |
-| | `ui-ux-systems` | StyleSheets, UI frameworks, motion, and rebuilding a Figma or Stitch design in Roblox |
+| | `art-world` | Building with parts and checking the result, maps, streaming, terrain, lighting, animation, effects, and spatial audio |
+| `ui-2d` | `ui-ux-design` | Flows, HUD layout, input on every device, young players, honest offers, accessibility, and localization |
+| | `ui-ux-systems` | Building and checking screens, StyleSheets, UI frameworks, motion, and rebuilding a Figma or Stitch design in Roblox |
 | | `art-2d` | Icons, thumbnails, sprites, and 2D tools and generators |
 | `design-economy` | `design-systems` | Core loops, session goals, progression, onboarding, and design documents |
 | | `economy-monetization` | Currencies, prices, products, passes, and policy rules |
@@ -37,6 +37,6 @@ Both read many files so that your conversation does not have to hold them. [Secu
 
 ## Tools outside Roblox
 
-`ugc-3d` covers Blender, Maya, Substance 3D Painter, Blockbench, Meshy, Tripo, and Rodin. `art-2d` covers Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, and image generators. In both skills, every file passes the same steps before it goes into the game, whatever tool made it. `ui-ux-systems` takes over when a design becomes Roblox UI.
+`ugc-3d` covers Blender, Maya, Substance 3D Painter, Blockbench, Meshy, Tripo, and Rodin. `art-2d` covers Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, and image generators. In both skills, every file passes the same steps before it goes into the game, whatever tool made it. `ui-ux-systems` takes over when a design becomes Roblox UI, and also turns design tokens from a JSON file into a `StyleSheet`.
 
 The [install guide](../INSTALL.md#design-and-art-tools) links a setup page for the tools with an MCP server, and [Security and privacy](../SECURITY.md#third-party-tools) has the rules for access and keys.

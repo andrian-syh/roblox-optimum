@@ -69,6 +69,7 @@ node scripts/build-packs.mjs
 - Users run the scripts that a skill contains or prints on a reference page, so a test runs each one.
 - Agents copy the Luau examples in the packs, so a test checks them with the same rules as any other script.
 - When only Codex can show a behavior, add a scenario to `evals/codex-e2e.mjs`.
+- CI has no Studio. When `check-build.luau` or `check-screen.luau` learns a new fault, plant one in `evals/3d/place.luau` or `evals/screens.luau`, beside a correct piece that looks like it.
 
 ## Check your change
 
@@ -86,6 +87,8 @@ Some changes need one more check:
 | Change | Command | Needs |
 | :--- | :--- | :--- |
 | Hooks, the MCP server, or the Codex adapter | `npm run eval:codex` | Codex command line, no account |
+| `check-build.luau` or `check-screen.luau` | `node evals/studio-checks.mjs` | Roblox Studio with one new local Baseplate open |
+| `roblox_mesh.py`, or the export code for Blender | `npm test` | Blender, or its tests are skipped. Set `BLENDER` to the program when it is not found |
 | A Claude Code manifest | `claude plugin validate --strict .` | Claude Code, and no `CLAUDE.local.md` in the folder |
 | An Antigravity manifest | `agy plugin validate --json .` | Antigravity command line |
 | The list of published files | `npm pack --dry-run --json` | npm |

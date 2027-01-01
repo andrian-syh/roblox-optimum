@@ -5,6 +5,7 @@ The tests prove that the code does what it says. The evaluations show what an ag
 | Evaluation | Question it answers | Cost |
 | :--- | :--- | :--- |
 | [Fast checks](#fast-checks) | Are the packs, skills, and tools complete and connected? | None, offline |
+| [Studio checks](#studio-checks) | Do `check_build` and `check_screen` name planted faults and nothing else? | None, with Studio open |
 | [Codex end to end](#codex-end-to-end) | Does Codex run the hooks and tools as intended? | None, scripted model |
 | [Short requests](#short-requests) | Does an agent open the right skill? | Your subscription |
 | [Finished work](#finished-work-with-and-without-the-plugin) | Is the result better with the plugin? | Your subscription |
@@ -20,6 +21,14 @@ npm run eval:fast
 ```
 
 CI runs these checks, and so should you before every commit. They confirm that the MCP server serves all 6 packs and 15 skills, that every link between skills resolves, that the validators accept good input and reject bad input, and that the case files and trigger queries are well formed.
+
+## Studio checks
+
+```bash
+node evals/studio-checks.mjs
+```
+
+Run this after a change to `check-build.luau` or `check-screen.luau`, because CI has no Studio. Open one new local Baseplate and no other place. In about ten seconds, the script builds a small town and three screens with planted faults, then a correct town and four correct screens that look like them, and compares what the checks say. It leaves the place as it was.
 
 ## Codex end to end
 

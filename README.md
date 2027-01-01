@@ -70,13 +70,13 @@ After that, ask in your own words: "add a daily reward", "coins reset when playe
 
 1. **Picks the skill.** Each session in a Roblox project starts with a guide of about 150 tokens, so the agent knows which skill to open for your request.
 2. **Checks each script.** After every edit, on disk or through the Studio MCP server, the agent gets the line, the problem, and what to use instead. New code also gets style notes, for example about a function without types.
-3. **Checks what it builds.** In Studio, `check_build` finds parts that hang in the air, faces that flicker, and parts that fall when the game starts. For Blender, a script in the skill does the same for a model and draws it from four sides.
-4. **Follows up before the agent stops.** When a file the agent changed still has a serious problem, the plugin sends it back once to fix the problem or tell you. The same happens once for style notes in scripts it created, and for a build in Studio that it never checked. This works in Claude Code, Codex, and Antigravity.
+3. **Checks what it builds.** In Studio, `check_build` finds parts that hang in the air, faces that flicker, and parts that fall when the game starts. `check_screen` measures the interface on phones, a tablet, and a TV, and finds buttons that overlap, text that does not fit, and pieces off the screen. For Blender, a script in the skill checks a model and draws it from four sides.
+4. **Follows up before the agent stops.** When a file the agent changed still has a serious problem, the plugin sends it back once to fix the problem or tell you. The same happens once for style notes in scripts it created, and for parts or screens in Studio that it never checked. This works in Claude Code, Codex, and Antigravity.
 5. **Guards Open Cloud.** A call that writes, publishes, or deletes waits for your approval or is blocked. Codex cannot ask you, so there a call that can be undone only gets a warning.
 
 We gave Claude Code ten small tasks, twice with the plugin and twice without it. The plugin helped most where players can lose something: saving items and selling coins passed 13 of 16 checks with it and 9 of 16 without. The other eight tasks were about even, at 60 and 57 of 64. A task took 36 seconds with the plugin and 18 without. The [evaluation guide](evals/README.md#finished-work-with-and-without-the-plugin) has the method and all results.
 
-We measured 3D work too, and [what went wrong there](evals/README.md#3d-work) led to the build and model checks. If a model or a build still goes wrong, a [short report](https://github.com/andrian-syh/roblox-optimum/issues/new?template=bug_report.yml) with your request and a screenshot helps us most.
+We measured 3D work too, and [what went wrong there](evals/README.md#3d-work) led to the build and model checks. If a model, a build, or a screen still goes wrong, a [short report](https://github.com/andrian-syh/roblox-optimum/issues/new?template=bug_report.yml) with your request and a screenshot helps us most.
 
 ## Skills
 
@@ -92,7 +92,7 @@ The 15 skills come in 6 role packs. The agent opens the right one on its own. To
 | `art-3d-ugc` | `ugc-3d` | Models, avatar items, clothing, and generated meshes |
 | | `art-world` | Building with parts in Studio, maps, terrain, lighting, animation, effects, and sound |
 | `ui-2d` | `ui-ux-design` | Screen layout and flow on phone, gamepad, PC, and TV |
-| | `ui-ux-systems` | Building the interface, also from Figma or Google Stitch |
+| | `ui-ux-systems` | Building and checking the interface, also from Figma, Google Stitch, or design tokens |
 | | `art-2d` | Icons, thumbnails, and textures |
 | `design-economy` | `design-systems` | Core loops, progression, and onboarding |
 | | `economy-monetization` | Prices, passes, currencies, and paid-item rules |
@@ -112,8 +112,9 @@ Every check is a fixed rule that runs on your computer, so the same script alway
 | :--- | :--- |
 | `check_luau` | Purchases, saved data, client values, leaks, deprecated APIs, and script layout, with style notes for new code |
 | `check_build` | Parts in the open Studio that hang in the air, flicker, fall, or lie in one place twice |
+| `check_screen` | Screens in the open Studio, on phones, a tablet, and a TV: cut off, covered, overlapping, too small, or hard to read |
 | `check_asset_spec` | Triangles, scale, textures, bones, and cages, from numbers the agent measured |
-| `check_ui_spec` | Touch targets, contrast, text size, gamepad focus, and safe areas, from measured values |
+| `check_ui_spec` | Touch targets, contrast, text size, gamepad focus, and safe areas, from values in a plan |
 | `classify_open_cloud_call` | Whether an Open Cloud call reads, writes, or cannot be undone |
 | `explain_finding` | Why a rule exists and what to use instead |
 | `get_standards` | The core rules, a model script, and the list of packs |

@@ -13,7 +13,7 @@ We aim to confirm your report within 3 business days, give a first assessment wi
 | Command injection, or reading and writing outside the allowed folders | A missed problem or a false alarm in a check, which belongs in a [normal issue](https://github.com/andrian-syh/roblox-optimum/issues) |
 | A call that gets past the Open Cloud gate | A problem in Node.js, Roblox Studio, your agent, or another MCP server |
 | Skill text that makes an agent do something harmful | A fork or a repackaged copy |
-| The MCP server, the Studio bridge for Antigravity, the hooks, and the API data download | |
+| The MCP server, the checks in Studio, the Studio bridge for Antigravity, the hooks, and the API data download | |
 | A subagent that can do more than this page says | |
 
 ## Supported versions
@@ -29,20 +29,23 @@ We aim to confirm your report within 3 business days, give a first assessment wi
 | :--- | :--- | :--- |
 | Luau check, on the command line or after an edit | The script you name or the agent wrote. After a new script, also other Luau files of the project, to see whether it has its own style. | Findings and style notes to your terminal or agent |
 | Asset and UI checks | The numbers the agent passes in | Findings to your agent |
-| Build check | Position, size, color, and name of the parts in the place that is open in Studio, when the agent calls `check_build`. It runs one fixed script that changes nothing, through the MCP server that comes with Studio. | Findings to your agent |
+| Build check | Shape, place, look, and name of the parts in the open place, when the agent calls `check_build` | Findings to your agent, with the names of parts |
+| Screen check | Size, place, text, colors, and image IDs of the screens in the open place, when the agent calls `check_screen` | Findings to your agent, with the names and texts of the pieces it reports |
 | MCP server | Its own skills and references, downloaded API data, and `.roblox-optimum.json` of your project | Answers to your agent, over stdio |
 | Open Cloud gate | The method, path, files, and scopes of a planned call, and `.roblox-optimum.json` | Its decision to your agent |
 | Studio bridge for Antigravity | Messages between Antigravity and `StudioMCP.exe` | The same messages, without the calls it blocks |
 | API data download | Public files on GitHub | An HTTPS `GET` request with no data about you or your project |
 
-Only the download uses the network. It runs in the background about once a day in a Roblox project, and whenever you run `npx roblox-optimum sync`. From `MaximumADHD/Roblox-Client-Tracker`, a community mirror of Roblox's API data, it reads the engine version and `Full-API-Dump.json`. From `luau-lang/luau`, it reads the latest release number. A request stops after 5 seconds or 50 MB. The plugin checks and stores the data and never executes it. `ROBLOX_OPTIMUM_OFFLINE=1` blocks every request.
+The two checks in Studio each run one fixed script through the MCP server that comes with Studio, and change nothing in your place. For a few seconds, `check_screen` switches the Device Simulator and shows copies of closed screens. Then it removes the copies and sets the device back. It also asks Studio to load the images of the screens, which Studio gets from Roblox.
+
+The plugin itself uses the network only for the download. It runs in the background about once a day in a Roblox project, and whenever you run `npx roblox-optimum sync`. From `MaximumADHD/Roblox-Client-Tracker`, a community mirror of Roblox's API data, it reads the engine version and `Full-API-Dump.json`. From `luau-lang/luau`, it reads the latest release number. A request stops after 5 seconds or 50 MB. The plugin checks and stores the data and never executes it. `ROBLOX_OPTIMUM_OFFLINE=1` blocks every request.
 
 Your agent, your model provider, and any other MCP servers you use handle data under their own terms.
 
 ## What is stored
 
 - **API data** is kept in the data folder your agent gives the plugin, or in `~/.cache/roblox-optimum`. Set `ROBLOX_OPTIMUM_CACHE_DIR` to move it.
-- **Session notes** hold the paths of scripts the agent changed or created and their open findings and style notes, and whether a build in Studio was checked, so that the agent can be reminded at the end of a turn. Each session has one file, in the same data folder or in the temporary folder of your system. The next write removes files older than 24 hours.
+- **Session notes** hold the paths of scripts the agent changed or created and their open findings and style notes, and whether parts and screens built in Studio were checked, so that the agent can be reminded at the end of a turn. Each session has one file, in the same data folder or in the temporary folder of your system. The next write removes files older than 24 hours.
 
 After you remove the plugin, `~/.cache/roblox-optimum` and the subagents you copied into `~/.codex/agents/` can remain. You can delete both.
 
@@ -99,8 +102,9 @@ The package has no dependencies and no install scripts. Always start its MCP ser
 
 ## Alerts from security scanners
 
-A scanner may flag three things. They are there on purpose:
+A scanner may flag four things. They are there on purpose:
 
-- `scripts/studio-mcp-antigravity.mjs` looks for `StudioMCP.exe` in the Roblox Studio folders on Windows and starts it. It runs only when you add the bridge to your Antigravity configuration.
+- `scripts/lib/mcp/studio-checks.mjs` looks for the MCP server in the folders of Roblox Studio, starts it, and sends it `check-build.luau` or `check-screen.luau`. It runs only when the agent calls `check_build` or `check_screen`, and the agent can choose nothing but names and the view.
+- `scripts/studio-mcp-antigravity.mjs` starts the same program as a bridge. It runs only when you add the bridge to your Antigravity configuration.
 - `scripts/lib/core/currency-sync.mjs` downloads the API data described above.
 - The review guides in `packs/engineering/` and `packs/core/` name dangerous calls such as `loadstring` and `memory-store:flush`, so that an agent recognizes them.

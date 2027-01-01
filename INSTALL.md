@@ -111,7 +111,7 @@ Codex runs the hooks of a plugin only after you trust them. Until then, neither 
 2. Review and trust the five hooks of `roblox-optimum`.
 3. Start a new chat.
 
-To confirm the install, run `codex plugin list`. In a new chat, `/mcp` shows the `roblox-optimum` server with seven tools.
+To confirm the install, run `codex plugin list`. In a new chat, `/mcp` shows the `roblox-optimum` server with eight tools.
 
 ### Add the subagents
 
@@ -269,7 +269,8 @@ Agents refresh the Roblox API and Luau version data in the background about once
 | :--- | :--- | :--- | :--- | :--- |
 | 15 skills and the skill guide | Yes | Yes | Yes | Yes |
 | Luau check after an edit | Yes | Yes | Yes | Yes |
-| Reminder at the end of a turn | Serious findings, style of new scripts | All findings, style of new scripts | Serious findings, style of new scripts | No |
+| Note to check parts and screens built in Studio | Yes | Yes | Yes | Yes |
+| Reminder at the end of a turn | Serious findings, style of new scripts, unchecked parts and screens | All findings, style of new scripts, unchecked parts and screens | Serious findings, style of new scripts, unchecked parts and screens | No |
 | Open Cloud call that can be undone | Asks | Asks every time | Warns | Asks |
 | Open Cloud call that cannot be undone | Asks | Asks every time | Blocked | Blocked |
 | Open Cloud call that is never allowed | Blocked | Blocked | Blocked | Blocked |
@@ -311,7 +312,7 @@ These environment variables work in every agent and on the command line:
 1. In a Roblox project, the session starts with the skill guide, which takes about 150 tokens. The agent gets it again after its context is compacted. Antigravity does not report that, so there the guide returns every 50 model calls. In other projects, the plugin adds nothing.
 2. When a request fits a skill, the agent opens it. It reads the longer reference pages only when it needs them.
 3. The check runs after each edit of a `.luau` or `.lua` file, and after each `multi_edit` or `execute_luau` call in Studio. The agent sees findings for the whole script and style notes for the lines of that edit.
-4. After the first call that builds parts in Studio, the agent gets one note to run `check_build` when it is done. If it never does, the plugin reminds it once at the end of the turn. OpenCode gives the note only.
+4. After the first call that builds parts in Studio, the agent gets one note to run `check_build` when it is done, and after the first that builds a screen, one to run `check_screen`. If it never does, the plugin reminds it once at the end of the turn. OpenCode gives the notes only. While `check_screen` measures, Studio shows your screens on phones, a tablet, and a TV for a few seconds, closed ones too, and then the view you had.
 5. Before the agent ends its turn, the plugin looks again at the files it changed. It sends the agent back once for each file with a serious finding, and once for style notes in scripts the agent created. A finding is serious when it concerns a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not checked again.
 
 ### Findings and style notes
@@ -334,8 +335,9 @@ All of these tools are optional. The skills work with them through servers from 
 | Figma | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) | `art-2d`, `ui-ux-systems` |
 | Canva | [Canva connector](https://claude.com/marketplace/plugins/canva-connector) | `art-2d` |
 | Adobe | [Adobe connector](https://claude.com/marketplace/plugins/adobe-creativity) | `art-2d` |
+| Illustrator (Beta) | [Server in the app](https://helpx.adobe.com/illustrator/desktop/connect-with-other-apps-and-tools/about-using-ai-tools-with-illustrator.html) | `art-2d` |
 | Penpot | [Penpot MCP server](https://help.penpot.app/mcp/) | `art-2d`, `ui-ux-systems` |
-| Google Stitch | [Stitch skills and MCP server](https://github.com/google-labs-code/stitch-skills) | `art-2d`, `ui-ux-systems` |
+| Google Stitch | [Command line](https://www.npmjs.com/package/@google/stitch), or [skills and MCP server](https://github.com/google-labs-code/stitch-skills) | `art-2d`, `ui-ux-systems` |
 | Blender | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | `ugc-3d` |
 | Meshy | [Meshy MCP server](https://github.com/meshy-dev/meshy-mcp-server) | `ugc-3d` |
 
@@ -373,6 +375,8 @@ Add these steps to a GitHub Actions job to see findings in the Security tab of y
 **Claude Code asks for permission before each skill.** Update the plugin. Releases before 2.2.0 have this problem.
 
 **Antigravity does not connect to Roblox Studio.** Use the bridge described under "Connect Roblox Studio" in the Antigravity part of [Choose your agent](#choose-your-agent).
+
+**`check_build` or `check_screen` says that nothing was checked.** The message names the reason. Open a place in Studio, and turn on **Assistant Settings > MCP Servers > Enable Studio as MCP server**. When several places are open, tell the agent which one you mean.
 
 **`npx roblox-mcp` starts the wrong program.** That name belongs to another npm package. Run `npx -p roblox-optimum roblox-mcp`.
 

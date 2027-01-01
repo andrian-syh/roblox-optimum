@@ -9,7 +9,7 @@ Four agents load the same skills and checks, each in its own way. The skills and
 | Role packs | Skills, references, and subagents | `packs/` |
 | Core | Finds packs, handles hook events, keeps session notes and API data, and holds the one-line Luau rules | `scripts/lib/core/` |
 | Validators | Check Luau, Open Cloud calls, assets, and UI values | `scripts/lib/validators/` |
-| MCP server | Offers the validators, skills, and references as tools and resources | `scripts/roblox-mcp.mjs`, `scripts/lib/mcp/` |
+| MCP server | Offers the validators, the checks in Studio, the skills, and the references as tools and resources | `scripts/roblox-mcp.mjs`, `scripts/lib/mcp/` |
 | Adapters | Translate packs and hook events for one agent each | `scripts/lib/adapters/` |
 | Command line | Checks files, refreshes API data, and is the entry point of every hook | `scripts/roblox-optimum.mjs` |
 | OpenCode plugin | Registers skills, subagents, and hooks in OpenCode | `scripts/opencode-plugin.mjs` |
@@ -62,24 +62,27 @@ The catalog marks a rule as `serious` when the bug costs players money or progre
 
 Style notes get one reminder too, but only for scripts the agent created. `rememberCreated()` keeps a list of them, and at the end `takeOpenNotes()` checks each script again, reports what is still open, and clears the list.
 
-In Antigravity, the end of a turn brings up every open finding, serious or not, and the same style notes. A build in Studio that `check_build` never saw brings one reminder in all three agents. OpenCode has only an experimental hook for this event, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
+In Antigravity, the end of a turn brings up every open finding, serious or not, and the same style notes. Parts or screens built in Studio that `check_build` or `check_screen` never saw bring one reminder in all three agents. OpenCode has only an experimental hook for this event, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
 
 ## MCP server
 
 The server speaks two revisions of the protocol: `2026-07-28`, which starts with `server/discover`, and `2025-11-25`, which starts with `initialize`. It offers:
 
-- seven tools, of which Claude Code loads only `check_luau` into every request
+- eight tools, of which Claude Code loads only `check_luau` into every request
 - skills on demand through `skills/list` and `skills/get`, with a SHA-256 digest for each
 - the reference pages as `roblox-optimum://` resources and the skills as `skill://` resources
 - a small inspector page at `ui://roblox-optimum/inspector.html`, for clients that can show one
 
-Every tool that returns data answers in text and in JSON, so no client depends on the page. Codex shows the model only the start of the server instructions, so the key steps stand in the first 240 characters.
+The tools that return data answer in text and in JSON, so no client depends on the page. `explain_finding` and the two checks in Studio answer in text only. Codex shows the model only the start of the server instructions, so the key steps stand in the first 240 characters.
 
-### Builds in Studio
+### Checks in Studio
 
-`check_build` is the only tool that talks to another program. `scripts/lib/mcp/studio-build.mjs` starts the MCP server that comes with Studio, finds the open place, runs `check-build.luau` in the Edit datamodel, and closes the connection. The agent passes only the name of a container, which travels as byte escapes, so it cannot add code. Running the script from here spares the agent from copying 15 KB of Luau into a tool call.
+`check_build` and `check_screen` are the only tools that talk to another program. `scripts/lib/mcp/studio-checks.mjs` starts the MCP server that comes with Studio, finds the open place, runs one Luau script there, and closes the connection. The agent passes only a name, which travels as byte escapes, so it cannot add code. Running the scripts from here spares the agent from copying 45 KB of Luau into a tool call.
 
-The script compares every pair of parts that lie close together. It reports a group of parts that touches nothing which could hold it, and two visible faces of different look in one plane. Meshes and unions count as boxes, so it can miss a gap next to them. `rememberBuild()` in the hook handler notes a call that builds parts, and `check_build` clears that note.
+- `check-build.luau` runs in the Edit datamodel and compares every pair of parts that lie close together. It reports a group of parts that touches nothing which could hold it, and two visible faces of different look in one plane. Meshes and unions count as boxes, so it can miss a gap next to them.
+- `check-screen.luau` reads `StarterGui`, or the player's own screens on the client while a playtest runs. It measures on the smallest and the largest phone, a tablet, and a TV of the Device Simulator, and then restores the device. Closed screens have no current size, so open copies in `CoreGui` stand in for them. The Edit view has no top bar, so the script takes its height off the simulated screen. It works out the order in which the engine draws the pieces, so that it can tell two texts on top of each other from a window that covers the HUD. It cannot see pixels, so it only lists text that lies over an image or a gradient, and it skips the contrast of text with an outline.
+
+`STUDIO_CHECKS` in the hook handler holds, for each check, the pattern of a call that builds something, the note, and the reminder. `rememberBuild()` keeps what was built, and the matching check clears it. CI has no Studio, so `node evals/studio-checks.mjs` proves both scripts by hand, on planted faults and on correct pieces that look like them.
 
 The check for models is a Python file in `ugc-3d`, `scripts/roblox_mesh.py`, because it has to run in the Blender of the user. `test/blender-script.test.mjs` runs it on planted faults and on correct models that look like them, and CI repeats that in each supported release line of Blender.
 
