@@ -5,12 +5,14 @@
  * the first edit, or at the answer, so a run costs little quota.
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+
+import { hasPluginTools, pluginArguments, PLUGIN_TOOLS, stop } from "../session.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TIMEOUT_MS = 120_000;
@@ -31,14 +33,14 @@ const AGENTS = {
   claude: {
     command: "claude",
     args: (request, { model, plugin }) => [
-      "-p", request, "--model", model, "--plugin-dir", plugin, "--setting-sources", "project", "--strict-mcp-config",
-      "--permission-mode", "acceptEdits", "--max-turns", "12", "--no-session-persistence", "--output-format", "stream-json", "--verbose",
+      "-p", request, "--model", model, "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits",
+      "--max-turns", "12", "--no-session-persistence", "--output-format", "stream-json", "--verbose", ...pluginArguments(plugin), "--allowedTools", PLUGIN_TOOLS,
     ],
     calls: (event) =>
       event.type === "assistant" ? event.message.content.filter((part) => part.type === "tool_use").map((part) => ({ id: part.id, name: part.name, input: part.input })) : [],
     results: (event) =>
       event.type === "user" ? [event.message.content].flat().filter((part) => part.type === "tool_result").map((part) => ({ id: part.tool_use_id, ok: part.is_error !== true })) : [],
-    ending: (event) => (event.type === "result" ? "answer" : undefined),
+    ending: (event) => (event.type === "result" ? "answer" : event.subtype === "init" && !hasPluginTools([event]) ? "no tools" : undefined),
   },
   antigravity: {
     command: "agy",
@@ -52,11 +54,6 @@ const AGENTS = {
 function skillOf({ name, input }) {
   if (name === "Skill") return String(input?.skill ?? "").replace(/^roblox-optimum:/, "");
   return SKILL_FILE.exec(JSON.stringify(input ?? {}).replaceAll("\\\\", "/"))?.[1];
-}
-
-function stop(child) {
-  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
-  else child.kill();
 }
 
 function runRequest(request, options) {
