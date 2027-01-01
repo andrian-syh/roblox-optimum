@@ -29,6 +29,7 @@ We aim to confirm your report within 3 business days, give a first assessment wi
 | :--- | :--- | :--- |
 | Luau check, on the command line or after an edit | The script you name or the agent wrote. After a new script, also other Luau files of the project, to see whether it has its own style. | Findings and style notes to your terminal or agent |
 | Asset and UI checks | The numbers the agent passes in | Findings to your agent |
+| Build check | Position, size, color, and name of the parts in the place that is open in Studio, when the agent calls `check_build`. It runs one fixed script that changes nothing, through the MCP server that comes with Studio. | Findings to your agent |
 | MCP server | Its own skills and references, downloaded API data, and `.roblox-optimum.json` of your project | Answers to your agent, over stdio |
 | Open Cloud gate | The method, path, files, and scopes of a planned call, and `.roblox-optimum.json` | Its decision to your agent |
 | Studio bridge for Antigravity | Messages between Antigravity and `StudioMCP.exe` | The same messages, without the calls it blocks |
@@ -41,7 +42,7 @@ Your agent, your model provider, and any other MCP servers you use handle data u
 ## What is stored
 
 - **API data** is kept in the data folder your agent gives the plugin, or in `~/.cache/roblox-optimum`. Set `ROBLOX_OPTIMUM_CACHE_DIR` to move it.
-- **Session notes** hold the paths of scripts the agent changed or created and their open findings and style notes, so that the agent can be reminded at the end of a turn. Each session has one file, in the same data folder or in the temporary folder of your system. The next write removes files older than 24 hours.
+- **Session notes** hold the paths of scripts the agent changed or created and their open findings and style notes, and whether a build in Studio was checked, so that the agent can be reminded at the end of a turn. Each session has one file, in the same data folder or in the temporary folder of your system. The next write removes files older than 24 hours.
 
 After you remove the plugin, `~/.cache/roblox-optimum` and the subagents you copied into `~/.codex/agents/` can remain. You can delete both.
 

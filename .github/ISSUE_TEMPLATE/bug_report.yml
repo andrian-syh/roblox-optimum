@@ -13,6 +13,7 @@ body:
       options:
         - Luau checker (missed problem or false positive)
         - Asset or UI validator
+        - 3D result (model, map, or build in Studio)
         - Open Cloud gate
         - Skill or reference content
         - Hooks, plugin, or MCP server

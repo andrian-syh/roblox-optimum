@@ -62,18 +62,26 @@ The catalog marks a rule as `serious` when the bug costs players money or progre
 
 Style notes get one reminder too, but only for scripts the agent created. `rememberCreated()` keeps a list of them, and at the end `takeOpenNotes()` checks each script again, reports what is still open, and clears the list.
 
-In Antigravity, the end of a turn brings up every open finding, serious or not, and the same style notes. OpenCode has only an experimental hook for this event, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
+In Antigravity, the end of a turn brings up every open finding, serious or not, and the same style notes. A build in Studio that `check_build` never saw brings one reminder in all three agents. OpenCode has only an experimental hook for this event, so the plugin does not use it. Scripts edited in Studio are left out, because there is no file to check again.
 
 ## MCP server
 
 The server speaks two revisions of the protocol: `2026-07-28`, which starts with `server/discover`, and `2025-11-25`, which starts with `initialize`. It offers:
 
-- six tools, of which Claude Code loads only `check_luau` into every request
+- seven tools, of which Claude Code loads only `check_luau` into every request
 - skills on demand through `skills/list` and `skills/get`, with a SHA-256 digest for each
 - the reference pages as `roblox-optimum://` resources and the skills as `skill://` resources
 - a small inspector page at `ui://roblox-optimum/inspector.html`, for clients that can show one
 
-Every tool answers in text and in JSON, so no client depends on the page. Codex shows the model only the start of the server instructions, so the key steps stand in the first 240 characters.
+Every tool that returns data answers in text and in JSON, so no client depends on the page. Codex shows the model only the start of the server instructions, so the key steps stand in the first 240 characters.
+
+### Builds in Studio
+
+`check_build` is the only tool that talks to another program. `scripts/lib/mcp/studio-build.mjs` starts the MCP server that comes with Studio, finds the open place, runs `check-build.luau` in the Edit datamodel, and closes the connection. The agent passes only the name of a container, which travels as byte escapes, so it cannot add code. Running the script from here spares the agent from copying 15 KB of Luau into a tool call.
+
+The script compares every pair of parts that lie close together. It reports a group of parts that touches nothing which could hold it, and two visible faces of different look in one plane. Meshes and unions count as boxes, so it can miss a gap next to them. `rememberBuild()` in the hook handler notes a call that builds parts, and `check_build` clears that note.
+
+The check for models is a Python file in `ugc-3d`, `scripts/roblox_mesh.py`, because it has to run in the Blender of the user. `test/blender-script.test.mjs` runs it on planted faults and on correct models that look like them, and CI repeats that in each supported release line of Blender.
 
 ## Project settings
 

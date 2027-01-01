@@ -111,7 +111,7 @@ Codex runs the hooks of a plugin only after you trust them. Until then, neither 
 2. Review and trust the five hooks of `roblox-optimum`.
 3. Start a new chat.
 
-To confirm the install, run `codex plugin list`. In a new chat, `/mcp` shows the `roblox-optimum` server with six tools.
+To confirm the install, run `codex plugin list`. In a new chat, `/mcp` shows the `roblox-optimum` server with seven tools.
 
 ### Add the subagents
 
@@ -311,7 +311,8 @@ These environment variables work in every agent and on the command line:
 1. In a Roblox project, the session starts with the skill guide, which takes about 150 tokens. The agent gets it again after its context is compacted. Antigravity does not report that, so there the guide returns every 50 model calls. In other projects, the plugin adds nothing.
 2. When a request fits a skill, the agent opens it. It reads the longer reference pages only when it needs them.
 3. The check runs after each edit of a `.luau` or `.lua` file, and after each `multi_edit` or `execute_luau` call in Studio. The agent sees findings for the whole script and style notes for the lines of that edit.
-4. Before the agent ends its turn, the plugin looks again at the files it changed. It sends the agent back once for each file with a serious finding, and once for style notes in scripts the agent created. A finding is serious when it concerns a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not checked again.
+4. After the first call that builds parts in Studio, the agent gets one note to run `check_build` when it is done. If it never does, the plugin reminds it once at the end of the turn. OpenCode gives the note only.
+5. Before the agent ends its turn, the plugin looks again at the files it changed. It sends the agent back once for each file with a serious finding, and once for style notes in scripts the agent created. A finding is serious when it concerns a purchase, saved data, an unchecked client value, a leak, or a loop that freezes the server. Scripts edited in Studio are not checked again.
 
 ### Findings and style notes
 
