@@ -28,18 +28,17 @@ export { checkBatch, checkFile, inspect, inspectHazardsOnly } from "./lib/valida
 export { checkAssetSpec } from "./lib/validators/ugc-assets.mjs";
 export { checkUiSpec } from "./lib/validators/ui-a11y.mjs";
 
-const USAGE = `roblox-optimum - deterministic Roblox standards and multi-domain validators
+const USAGE = `roblox-optimum - Roblox and Luau checks for AI coding agents, CI, and the command line
 
 Usage:
   roblox-optimum --check <file...>   Check files. Exit 1 when a file has findings.
                                      --format json or --format sarif prints machine output.
-  roblox-optimum sync [--quiet]      Refresh the local API currency cache from the Roblox API
-                                     dump and the latest Luau release.
+  roblox-optimum sync [--quiet]      Download the current Roblox API and Luau version data.
   roblox-optimum build [--target X]  Compile pack manifests and artifacts (--check verifies sync).
   roblox-optimum --hook <adapter>    Run a post-write / lifecycle hook for an adapter (${ADAPTER_IDS.join(", ")}).
-  roblox-optimum --session           Run silent background currency sync on session start.
+  roblox-optimum --session           Refresh old API data in the background at the start of a session.
   roblox-optimum --compact           Emit the two-line post-compaction reload pointer.
-  roblox-optimum --stop              Remind the agent once of serious findings it leaves open.
+  roblox-optimum --stop              Remind the agent once of serious findings and style notes it leaves open.
   roblox-optimum --open-cloud        Run the Open Cloud PreToolUse safety gate.
   roblox-optimum --selftest          Run the repository test suite from a checkout.
   roblox-optimum --help              Show this text.

@@ -4,7 +4,7 @@
     "name": "andrian-syh",
     "url": "https://github.com/andrian-syh"
   },
-  "description": "Role-focused Roblox development tooling and deterministic validators for AI agents",
+  "description": "Roblox and Luau skills for AI coding agents, with checks that run on every script they write",
   "plugins": [
     {
       "name": "roblox-optimum",
@@ -67,7 +67,7 @@
         "supervision": {
           "type": "string",
           "title": "Supervision level",
-          "description": "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+          "description": "How often the agent asks you first: ask (before every decision), bal (before important ones, default), or go (never, except before something that cannot be undone).",
           "options": [
             "ask",
             "bal",
@@ -78,7 +78,7 @@
         "lintMode": {
           "type": "string",
           "title": "Post-write Luau lint mode",
-          "description": "Controls automatic Luau checks after edits: standard (layout and hazards), hazards-only (deprecations and security only), or off (pause lint while keeping Open Cloud protection active).",
+          "description": "What the Luau check reports after an edit: standard (everything, default), hazards-only (no section order and no style notes), or off (nothing). The Open Cloud gate stays on in every mode.",
           "options": [
             "standard",
             "hazards-only",
@@ -89,7 +89,7 @@
         "offlineMode": {
           "type": "boolean",
           "title": "Offline mode",
-          "description": "Disable background GitHub fetches for Roblox API deprecation updates.",
+          "description": "Stops the daily download of Roblox API and Luau version data from GitHub.",
           "default": false
         }
       }
@@ -195,7 +195,7 @@
         "supervision": {
           "type": "string",
           "title": "Supervision level",
-          "description": "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+          "description": "How often the agent asks you first: ask (before every decision), bal (before important ones, default), or go (never, except before something that cannot be undone).",
           "options": [
             "ask",
             "bal",

@@ -4,26 +4,27 @@ All notable changes to this project are documented in this file. Changes that af
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.2] - 2026-12-30
+## [2.2.2] - 2027-01-01
 
-Agents now write new scripts in one shape. `eng-luau` shows a complete model script, and the check adds style notes for the lines an agent just wrote. The notes never change the exit code of `--check`, and `lintMode: "hazards-only"` turns them off.
+Agents now save player data more safely and write new scripts in one shape. A server that a player just left could overwrite what the next one had saved. The new save template prevents that, and a new check finds saves that ignore the stored data. New code also gets style notes, which never change the exit code of `--check`. To turn them off, set `lintMode` to `hazards-only`.
 
 ### Added
 
-- Added a model script and eight design rules to `eng-luau`, so that new scripts come out in one shape.
-- Added a guide to module design: when to split, catalogs instead of branches, startup order, and typed functions.
-- Added style notes after an edit for documentation, types, comments inside functions, headers, and hard-coded entries.
+- Added a check for `UpdateAsync` calls that ignore the stored data and overwrite it like `SetAsync`.
+- Added a complete model script and eight design rules to `eng-luau`, so that new scripts share one shape.
+- Added a module design guide about splitting features, catalogs of data, startup order, and typed functions.
+- Added style notes on new code about documentation, types, comments inside functions, headers, and hard-coded entries.
 - Added one reminder at the end of a turn for style notes in scripts the agent created, except in OpenCode.
 
 ### Changed
 
-- Changed the typing guidance: new functions have types on parameters and return values, also without `--!strict`.
-- Changed the save template to use typed data and to report the last error when every attempt failed.
-- Changed `get_standards` to return the model script beside the rules.
+- Changed the save template to let one server at a time own the data of a player, and to save at intervals.
+- Changed the typing guidance to put types on parameters and return values of new functions, also without `--!strict`.
+- Changed `get_standards` to return the model script together with the rules.
 
 ### Fixed
 
-- Fixed the check for overwritten player data, which missed `pcall(store.SetAsync, store, ...)`.
+- Fixed the saved data checks, which missed a method passed to `pcall`, such as `pcall(store.SetAsync, store, ...)`.
 
 ## [2.2.1] - 2026-12-27
 

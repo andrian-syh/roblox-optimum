@@ -19,7 +19,7 @@ export const CODEX_OPENAI_EXTENSION = {
     displayName: "Roblox Optimum",
     shortDescription: "Roblox and Luau AI standards",
     longDescription:
-      "Role-focused Roblox and Luau standards paired with deterministic validators for Luau, 3D/UGC assets, UI accessibility, and Open Cloud safety.",
+      "Roblox and Luau skills for AI coding agents, with checks for Luau, 3D and UGC assets, UI accessibility, and Open Cloud calls.",
     developerName: "andrian-syh",
     category: "Developer Tools",
     capabilities: ["Read", "Write", "Interactive"],

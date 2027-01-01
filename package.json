@@ -1,7 +1,7 @@
 {
   "name": "roblox-optimum",
   "version": "2.2.2",
-  "description": "Roblox and Luau standards for AI agents, paired with deterministic multi-domain validators.",
+  "description": "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
   "keywords": [
     "roblox",
     "luau",

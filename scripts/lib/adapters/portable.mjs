@@ -15,7 +15,7 @@ function compileArtifacts(catalog) {
     displayName: "Roblox Optimum",
     version: VERSION,
     description:
-      "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
+      "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
     author: {
       name: "andrian-syh",
       url: "https://github.com/andrian-syh",

@@ -1,16 +1,16 @@
 # Contributing
 
-This project is maintained, and pull requests from people and from coding agents are welcome. Everyone who takes part follows the [Code of conduct](CODE_OF_CONDUCT.md).
+Pull requests from people and from coding agents are welcome. Everyone who takes part follows the [Code of conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start
 
-- Report a bug or a false fact with the [bug report form](https://github.com/andrian-syh/roblox-optimum/issues/new/choose). Report a vulnerability [in private](SECURITY.md#report-a-vulnerability).
-- Open a proposal before you add a role pack, a hook, or an MCP tool, change the adapter contract, or break something that users rely on. The [change impact gate](docs/governance.md#change-impact-gate) says what a change has to achieve.
-- A small fix needs no issue.
+- To report a bug or a false fact, use the [bug report form](https://github.com/andrian-syh/roblox-optimum/issues/new/choose). Report a vulnerability [in private](SECURITY.md#report-a-vulnerability).
+- Open a proposal first when you want to add a role pack, a hook, or an MCP tool, change the adapter contract, or break something that users rely on. The [change impact gate](docs/governance.md#change-impact-gate) says what a change has to achieve.
+- For a small fix, skip the issue and open the pull request.
 
 ## Set up
 
-You need Node.js 22 or later. There is nothing to install, because the project has no dependencies.
+You need Node.js 22 or later. The project has no dependencies, so there is nothing to install.
 
 ```bash
 git clone https://github.com/andrian-syh/roblox-optimum.git
@@ -20,7 +20,7 @@ npm test
 
 ## Edit the source, not the copies
 
-Several folders are generated. Change the source and run the two commands below, and never edit a copy by hand.
+Several folders are generated. Never edit them by hand. Change the source, then run the two commands below.
 
 | Source | Generated from it |
 | :--- | :--- |
@@ -38,11 +38,11 @@ node scripts/build-packs.mjs
 
 ## Write skills and references
 
-- Give a dated source for every fact about the engine, Open Cloud, or an agent. [Governance](docs/governance.md#evidence) lists which sources count.
+- Every fact about the engine, Open Cloud, or an agent needs a dated source. [Governance](docs/governance.md#evidence) lists which sources count.
 - Keep each fact in one place and link to it from the others.
 - Stay within the [size limits](docs/governance.md#size-limits). `npm test` enforces them.
-- When a page changes, rewrite the section it belongs to, so that the page still reads as one text.
-- Describe a tool from another vendor without bundling it. No server, client, or key of a vendor goes into the package, and a page names the official server first.
+- When you change a page, rewrite the section around the change, so that the page still reads as one text.
+- Describe the tool of another vendor without bundling it. A page names the official server first, and the package contains no server, client, or key of a vendor.
 
 ## Write code
 
@@ -54,20 +54,21 @@ node scripts/build-packs.mjs
 
 ### Checks and gates
 
-- **Rules:** a Luau rule stays silent when it is not sure. Its test needs a real bug, and correct code that looks like that bug.
-- **Style notes:** advice about the shape of new code goes in `luau-style.mjs` and never into the findings, because a finding fails the CI of our users.
+- **Rules:** a Luau rule stays silent when it is not sure. Test it with a real bug and with correct code that looks like that bug.
+- **Style notes:** advice about the shape of new code belongs in `luau-style.mjs`. Keep it out of the findings, because a finding fails the CI of our users.
 - **Patterns:** keep a regular expression linear on long lines. `test/performance.test.mjs` runs each one on lines of 20,000 characters.
-- **Input:** treat hook input, MCP arguments, and configuration files as untrusted. Report a value that is present but unusable instead of passing it as clean.
+- **Input:** treat hook input, MCP arguments, and configuration files as untrusted. When a value is there but unusable, report it instead of passing it as clean.
 - **Failure:** a Luau check that fails lets the edit through. The Open Cloud gate does the opposite: when it cannot decide, it asks or blocks.
 - **Limits that stay:** never lower the tier of an Open Cloud call, give `scout` or `auditor` a tool that writes, run the Luau code under test, or add instructions that get around a confirmation.
 
 ### Tests
 
 - Tests run offline with an empty cache.
-- Run a new test against the old code first, to see it fail.
+- Run a new test against the old code first and watch it fail.
 - Use the real input shape of the agent in fixtures, and neutral names instead of code from a private game.
-- A script printed in a reference page is code that users run, so a test extracts it from the page and runs it.
-- Add a scenario to `evals/codex-e2e.mjs` for behavior that only Codex can show.
+- Users run the scripts printed in a reference page, so a test extracts each script from the page and runs it.
+- Agents copy the Luau examples in the packs, so a test checks them with the same rules as any other script.
+- When only Codex can show a behavior, add a scenario to `evals/codex-e2e.mjs`.
 
 ## Check your change
 
@@ -80,7 +81,7 @@ node scripts/sync-rules.mjs --check
 node scripts/build-packs.mjs --check
 ```
 
-Run the ones that fit your change as well:
+Some changes need one more check:
 
 | Change | Command | Needs |
 | :--- | :--- | :--- |
@@ -90,11 +91,11 @@ Run the ones that fit your change as well:
 | The list of published files | `npm pack --dry-run --json` | npm |
 | The skill guide, or a skill name or description | `node evals/short-requests/run.mjs --agent claude --model sonnet` | Your own subscription |
 
-The [evaluation guide](evals/README.md) explains each evaluation and what it costs.
+The [evaluation guide](evals/README.md) explains what each evaluation measures and what it costs.
 
 ## Open a pull request
 
-Keep it to one change, and write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) without co-author lines for an AI. The template asks for:
+Keep a pull request to one change. Write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), without co-author lines for an AI. The template asks for:
 
 1. What changed and why, with the source of each new fact.
 2. The behavior before and after.
@@ -107,9 +108,9 @@ Say who wrote the change:
 - **Hybrid:** a person and an agent both made real changes or decisions.
 - **Autonomous agent-authored:** an agent did most of the work, and a person set the task and reviewed the result.
 
-For the last two, name the agent and model, what it changed, and what a person verified. The person who opens the pull request answers for every line, and a review by the agent that wrote the change does not count as a human review.
+For the last two, name the agent and model, what it changed, and what a person verified. Whoever opens the pull request answers for every line. A review by the agent that wrote the change does not count as a human review.
 
-A change to files that users receive also needs a higher version and a changelog entry. Set the version in `package.json` by the [version policy](docs/governance.md#versions), run `node scripts/check-versions.mjs --fix`, and generate the copies again. Write the entry in [CHANGELOG.md](CHANGELOG.md) for users: one line, about what they notice. A breaking change also needs migration steps there and in [INSTALL.md](INSTALL.md).
+When users receive a changed file, the change also needs a higher version and a changelog entry. Choose the version by the [version policy](docs/governance.md#versions) and set it in `package.json`. Then run `node scripts/check-versions.mjs --fix` and generate the copies again. In [CHANGELOG.md](CHANGELOG.md), write one line about what users will notice. For a breaking change, add migration steps there and in [INSTALL.md](INSTALL.md).
 
 ## Release
 
@@ -122,4 +123,4 @@ Maintainers release from `main`:
 5. Review the staged package and approve it with two-factor authentication, on npmjs.com under **Staged Packages** or with `npm stage approve <stage-id>`. npm users get the version only after this step.
 6. Confirm it with `npm view roblox-optimum version`.
 
-A published tag is never moved or deleted. Fix a bad release with a new version.
+Never move or delete a published tag. Fix a bad release with a new version.

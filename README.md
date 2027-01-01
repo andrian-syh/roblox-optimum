@@ -14,7 +14,7 @@ Roblox and Luau skills for AI coding agents, with checks that run on every scrip
 
 </div>
 
-Ask an agent for a shop and it may write this script. It runs in Studio, and it lets a player choose the price and lose their coins:
+Ask an agent for a shop, and it may write the script below. It runs fine in Studio. In a live game, a player can set the price to zero, and coins can vanish when the server shuts down:
 
 ```lua
 local Remotes = game.ReplicatedStorage.Remotes
@@ -30,21 +30,21 @@ game.Players.PlayerRemoving:Connect(function(player)
 end)
 ```
 
-With roblox-optimum installed, the agent reads this right after it saves the file:
+With roblox-optimum installed, the agent sees this as soon as it saves the file:
 
 ```text
 Roblox standards check failed for src/Shop.server.luau:
   - Line 5: Unchecked client value: price comes from the client and is used as is. Look it up on the server, or check type and range first. [unchecked-client-value]
   - Line 9: PlayerRemoving save without BindToClose: a shutdown can end the server before the save finishes. Add game:BindToClose() and wait for every save. [playerremoving-save-without-bindtoclose]
-  - Line 10: DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync(). [datastore-setasync-on-player-data]
+  - Line 10: DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync() and read the stored value in its callback. [datastore-setasync-on-player-data]
   - Line 10: DataStore call without pcall: SetAsync() can fail, and the error stops this function. Wrap it in pcall and retry. [datastore-call-without-pcall]
 ```
 
-The check never blocks an edit, and a clean script adds nothing to the conversation.
+The check reports and never blocks the edit. When a script is clean, the agent sees nothing.
 
 ## Install
 
-You need Node.js 22 or later. Run the commands for your agent:
+You need Node.js 22 or later. Then run the commands for your agent:
 
 ```bash
 # Claude Code
@@ -62,22 +62,22 @@ codex plugin add roblox-optimum@roblox-optimum
 opencode plugin add roblox-optimum
 ```
 
-Cursor, Cline, Windsurf, Gemini CLI, and Zed can use the skills and the MCP server without a plugin. The [install guide](INSTALL.md) covers them, along with updates, settings, and what each agent supports.
+Cursor, Cline, Windsurf, Gemini CLI, and Zed have no plugin, but they can use the skills and the MCP server. The [install guide](INSTALL.md) shows how, and also covers updates, settings, and what each agent supports.
 
-Then ask for what you want, in your own words: "add a daily reward", "coins reset when players rejoin", or "make me a game about running a noodle stall".
+After that, ask in your own words: "add a daily reward", "coins reset when players rejoin", or "make me a game about running a noodle stall".
 
 ## What it does
 
-1. **Picks the skill.** In a Roblox project, each session starts with a guide of about 150 tokens that tells the agent which skill fits which request.
-2. **Checks each script.** After an edit on disk or through the Studio MCP server, the agent gets the line, the problem, and the replacement. New code also gets style notes, for example when a function has no types.
-3. **Asks about open problems.** In Claude Code, Codex, and Antigravity, an agent that is about to finish with a serious problem in a file it changed is sent back once to fix it or tell you. The same happens once for style notes in a script it created.
-4. **Guards Open Cloud.** A call that writes, publishes, or deletes needs your approval or is blocked. Codex cannot ask, so it only warns about a call that can be undone.
+1. **Picks the skill.** Each session in a Roblox project starts with a guide of about 150 tokens, so the agent knows which skill to open for your request.
+2. **Checks each script.** After every edit, on disk or through the Studio MCP server, the agent gets the line, the problem, and what to use instead. New code also gets style notes, for example about a function without types.
+3. **Follows up before the agent stops.** When a file the agent changed still has a serious problem, the plugin sends it back once to fix the problem or tell you. The same happens once for style notes in scripts it created. This works in Claude Code, Codex, and Antigravity.
+4. **Guards Open Cloud.** A call that writes, publishes, or deletes waits for your approval or is blocked. Codex cannot ask you, so there a call that can be undone only gets a warning.
 
-We compared Claude Code with and without the plugin on ten small tasks, two runs each. Work that saves items or sells coins passed 13 of 16 checks with the plugin and 9 of 16 without it. The other eight tasks came out about even, at 60 and 57 of 64, and a task took 36 seconds instead of 18. The [evaluation guide](evals/README.md#finished-work-with-and-without-the-plugin) has the method and all results.
+We gave Claude Code ten small tasks, twice with the plugin and twice without it. The plugin helped most where players can lose something: saving items and selling coins passed 13 of 16 checks with it and 9 of 16 without. The other eight tasks were about even, at 60 and 57 of 64. A task took 36 seconds with the plugin and 18 without. The [evaluation guide](evals/README.md#finished-work-with-and-without-the-plugin) has the method and all results.
 
 ## Skills
 
-The plugin has 15 skills in 6 role packs. The agent opens them on its own, or you can call one by name: `/roblox-optimum:eng-luau` in Claude Code, `$roblox-optimum:eng-luau` in Codex, and `@eng-luau` in OpenCode.
+The 15 skills come in 6 role packs. The agent opens the right one on its own. To pick one yourself, call it by name: `/roblox-optimum:eng-luau` in Claude Code, `$roblox-optimum:eng-luau` in Codex, and `@eng-luau` in OpenCode.
 
 | Pack | Skill | Use it for |
 | :--- | :--- | :--- |
@@ -97,13 +97,13 @@ The plugin has 15 skills in 6 role packs. The agent opens them on its own, or yo
 | | `data-analytics` | Retention, funnels, and performance numbers |
 | | `pm-production` | Release gates, QA, and incidents |
 
-Two subagents keep large searches out of your conversation: `scout` finds code, and `auditor` reviews a whole project. Neither is meant to edit, and [Security and privacy](SECURITY.md#subagents) shows how each agent enforces that. [Role packs](docs/packs.md) explains how the skills hand work to each other.
+Two subagents do the heavy reading outside your conversation. `scout` finds code, and `auditor` reviews a whole project. Both are meant to read and never to edit, and [Security and privacy](SECURITY.md#subagents) shows how firmly each agent enforces that. [Role packs](docs/packs.md) explains how the skills hand work to each other.
 
-The skills also cover the tools around Roblox, such as Figma, Blender, Meshy, and image generators: how to connect them, what they may cost or license, and what to check before an import. You bring the tool and its key. The plugin ships neither.
+The skills also know the tools around Roblox, such as Figma, Blender, Meshy, and image generators. They explain how to connect a tool, what to know about its cost and license, and what to check before an import. You bring the tool and its key, because the plugin includes neither.
 
 ## Checks
 
-The checks are fixed rules, so the same script always gets the same answer. They run on your computer, and agents reach them through the bundled MCP server:
+Every check is a fixed rule that runs on your computer, so the same script always gets the same answer. Agents call the checks through the bundled MCP server:
 
 | MCP tool | What it checks |
 | :--- | :--- |
@@ -112,31 +112,31 @@ The checks are fixed rules, so the same script always gets the same answer. They
 | `check_ui_spec` | Touch targets, contrast, text size, gamepad focus, and safe areas, from measured values |
 | `classify_open_cloud_call` | Whether an Open Cloud call reads, writes, or cannot be undone |
 | `explain_finding` | Why a rule exists and what to use instead |
-| `get_standards` | The core rules and the list of packs |
+| `get_standards` | The core rules, a model script, and the list of packs |
 
-A rule about a whole script stays silent when a helper or another file could make the code right, so a clean result does not prove that the game works. Play the change in Studio too. `studio-ops` guides the agent through that test, with two clients when a remote is involved.
+When a helper or another file could make the code right, a rule stays silent. A clean result therefore does not prove that the game works, so play the change in Studio as well. `studio-ops` guides the agent through that test, with two clients when a remote is involved.
 
 ## Command line
 
-The Luau check also runs without an agent, for example in CI or a Git hook:
+The Luau check also works without an agent, for example in CI or a Git hook:
 
 ```bash
 npx roblox-optimum --check src/
 ```
 
-It exits with `0` when the code is clean, `1` when it has findings, and `2` when it cannot read a file. Add `--format json` or `--format sarif` for other tools. The install guide has a [pre-commit hook and a GitHub Actions example](INSTALL.md#git-hook-and-ci).
+The exit code is `0` for clean code, `1` for findings, and `2` for a wrong option or a file it cannot read. For other tools, add `--format json` or `--format sarif`. The install guide has a [pre-commit hook and a GitHub Actions example](INSTALL.md#git-hook-and-ci).
 
 ## Privacy and security
 
-- The plugin has no telemetry, no account, and no server of its own. Your code stays between you and your agent.
-- Its only network access is a daily download of public Roblox API and Luau version data from GitHub, which `ROBLOX_OPTIMUM_OFFLINE=1` turns off.
-- The package has no npm dependencies and no install scripts, and npm releases carry a provenance statement.
+- There is no telemetry, no account, and no server behind the plugin. Your code stays between you and your agent.
+- The plugin goes online for one thing, a daily download of public Roblox API and Luau version data from GitHub. `ROBLOX_OPTIMUM_OFFLINE=1` turns it off.
+- The npm package has no dependencies and no install scripts, and each release carries a provenance statement.
 
-[Security and privacy](SECURITY.md) lists what each part reads and stores, and how to report a vulnerability in private.
+[Security and privacy](SECURITY.md) lists what each part reads, sends, and stores, and how to report a vulnerability in private.
 
 ## Contributing
 
-Read [Contributing](CONTRIBUTING.md) before a pull request, and the [Code of conduct](CODE_OF_CONDUCT.md) before you join in. [Architecture](docs/architecture.md) and [Governance](docs/governance.md) explain the code and the rules for content, and the [changelog](CHANGELOG.md) lists every release.
+Pull requests are welcome. Start with [Contributing](CONTRIBUTING.md) and the [Code of conduct](CODE_OF_CONDUCT.md). [Architecture](docs/architecture.md) explains the code, [Governance](docs/governance.md) the rules for content, and the [changelog](CHANGELOG.md) lists every release.
 
 ## License
 

@@ -3,7 +3,7 @@
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
   "version": "2.2.2",
-  "description": "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
+  "description": "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
   "author": {
     "name": "andrian-syh",
     "url": "https://github.com/andrian-syh"

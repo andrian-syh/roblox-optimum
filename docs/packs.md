@@ -1,6 +1,6 @@
 # Role packs
 
-The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work in a Roblox team. A normal install has all of them. In Claude Code you can also [install a single pack](../INSTALL.md#choose-your-agent).
+The 15 skills and 2 subagents come in 6 packs, sorted by the kind of work in a Roblox team. A normal install brings all of them. In Claude Code, you can also [install a single pack](../INSTALL.md#choose-your-agent).
 
 ## Packs and skills
 
@@ -24,19 +24,19 @@ The plugin has 15 skills and 2 subagents in 6 packs, one for each kind of work i
 
 ## How skills work together
 
-`build-game` leads when a request needs several disciplines. It finds the stage the game is in, asks up to three questions, and opens the other skills in order. When a wrong guess would be expensive, such as a change to the saved data of live players, it holds a longer interview first. A feature counts as done when the check is clean and someone has played it once.
+When a request needs several disciplines, `build-game` leads. It works out which stage the game is in, asks up to three questions, and opens the other skills in order. If a wrong guess would be expensive, such as a change to the saved data of live players, it asks more before it starts. A feature is done when the check is clean and someone has played it once.
 
-A request that one skill covers goes straight to that skill. Each `SKILL.md` ends with a table of connected skills, so `eng-debug` can hand a confirmed cause to `eng-luau`, and `studio-ops` can prove the fix in a playtest. Every fact has one home, and the other skills link to it.
+A request that one skill covers goes straight to that skill. Each `SKILL.md` ends with a table of connected skills. That is how `eng-debug` hands a confirmed cause to `eng-luau`, and how `studio-ops` proves the fix in a playtest. Every fact stands in one skill, and the others link to it.
 
 ## Subagents
 
 - `scout` finds remotes, data stores, UI, and module calls, and returns a table of files and lines.
 - `auditor` reviews a whole project in six areas: security, lifecycle, CPU, network, data safety, and structure. It can also give a second opinion on a change to money, saved data, or remotes.
 
-Both read many files so that your conversation does not have to hold them. [Security and privacy](../SECURITY.md#subagents) lists the tools they get in each agent.
+Both read many files so that your conversation does not have to hold them. [Security and privacy](../SECURITY.md#subagents) lists which tools they get in each agent.
 
 ## Tools outside Roblox
 
-`ugc-3d` covers Blender, Maya, Substance 3D Painter, Blockbench, Meshy, Tripo, and Rodin. `art-2d` covers Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, and image generators. Each has one set of steps that every file passes before it goes into the game, whatever tool made it. `ui-ux-systems` takes over when a design becomes Roblox UI.
+`ugc-3d` covers Blender, Maya, Substance 3D Painter, Blockbench, Meshy, Tripo, and Rodin. `art-2d` covers Figma, Canva, Adobe, Affinity, Penpot, Aseprite, Google Stitch, and image generators. In both skills, every file passes the same steps before it goes into the game, whatever tool made it. `ui-ux-systems` takes over when a design becomes Roblox UI.
 
-The [install guide](../INSTALL.md#design-and-art-tools) links the setup of each tool, and [Security and privacy](../SECURITY.md#third-party-tools) has the rules for access and keys.
+The [install guide](../INSTALL.md#design-and-art-tools) links a setup page for the tools with an MCP server, and [Security and privacy](../SECURITY.md#third-party-tools) has the rules for access and keys.

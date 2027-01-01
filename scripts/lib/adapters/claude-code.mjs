@@ -22,7 +22,7 @@ const USER_CONFIG = {
     type: "string",
     title: "Supervision level",
     description:
-      "Confirmation cadence: ask (every decision), bal (consequential decisions, default), or go (end-to-end).",
+      "How often the agent asks you first: ask (before every decision), bal (before important ones, default), or go (never, except before something that cannot be undone).",
     options: ["ask", "bal", "go"],
     default: "bal",
   },
@@ -30,14 +30,14 @@ const USER_CONFIG = {
     type: "string",
     title: "Post-write Luau lint mode",
     description:
-      "Controls automatic Luau checks after edits: standard (layout and hazards), hazards-only (deprecations and security only), or off (pause lint while keeping Open Cloud protection active).",
+      "What the Luau check reports after an edit: standard (everything, default), hazards-only (no section order and no style notes), or off (nothing). The Open Cloud gate stays on in every mode.",
     options: ["standard", "hazards-only", "off"],
     default: "standard",
   },
   offlineMode: {
     type: "boolean",
     title: "Offline mode",
-    description: "Disable background GitHub fetches for Roblox API deprecation updates.",
+    description: "Stops the daily download of Roblox API and Luau version data from GitHub.",
     default: false,
   },
 };
@@ -80,7 +80,7 @@ function compileArtifacts(catalog) {
     displayName: "Roblox Optimum",
     version: VERSION,
     description:
-      "Role-focused Roblox and Luau standards for AI agents paired with deterministic validators.",
+      "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
     author: AUTHOR,
     homepage: HOME_PAGE,
     repository: `${HOME_PAGE}.git`,
@@ -97,7 +97,7 @@ function compileArtifacts(catalog) {
   const marketplaceJson = {
     name: "roblox-optimum",
     owner: AUTHOR,
-    description: "Role-focused Roblox development tooling and deterministic validators for AI agents",
+    description: "Roblox and Luau skills for AI coding agents, with checks that run on every script they write",
     plugins: [
       {
         name: "roblox-optimum",

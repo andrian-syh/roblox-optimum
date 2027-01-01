@@ -1,10 +1,10 @@
 # Governance
 
-These are the rules for content and versions. `npm test` enforces every limit on this page that a program can measure.
+This page has the rules for content and versions. Where a program can measure a limit, `npm test` enforces it.
 
 ## Size limits
 
-An agent pays for every page it reads, so each kind of file has a limit:
+Every page an agent reads costs tokens, so each kind of file has a limit:
 
 | File | Limit |
 | :--- | :--- |
@@ -15,23 +15,23 @@ An agent pays for every page it reads, so each kind of file has a limit:
 | Subagent | 12,288 bytes |
 | `rules/roblox-luau.md` | 20,480 bytes |
 
-A skill can use seven frontmatter keys: `name`, `description`, `license`, `compatibility`, `metadata`, `argument-hint`, and `effort`. Leave out `allowed-tools`, because Claude Code asks for permission before it opens a skill that has it.
+The frontmatter of a skill can have seven keys: `name`, `description`, `license`, `compatibility`, `metadata`, `argument-hint`, and `effort`. Leave out `allowed-tools`. With it, Claude Code asks for permission before it opens the skill.
 
 ## Evidence
 
-Every technical claim needs a source from one of three tiers:
+Support every technical claim with a source from one of three tiers:
 
 - **Tier A:** the engine API dump, Roblox's `openapi.json` for Open Cloud, or a test run in Studio.
 - **Tier B:** the official Roblox documentation or the official documentation of an agent, with the date you read it.
 - **Tier C:** an established standard, the documentation of a library, or a vendor's own pages about its own tool.
 
-A reference page shows the basis beside the claim: `[Roblox]`, `[Standard]`, `[Vendor]`, or `[Heuristic]`. A claim about a new API without a Tier A or Tier B source gets `[Verify]` or `[UNVERIFIED]`.
+In a reference page, put the basis beside the claim: `[Roblox]`, `[Standard]`, `[Vendor]`, or `[Heuristic]`. Mark a claim about a new API as `[Verify]` or `[UNVERIFIED]` until it has a Tier A or Tier B source.
 
-Write an open point as the step the reader takes, such as "read the terms of the current plan before a release". What you opened, ran, or skipped while writing belongs in the pull request.
+When a point stays open, write it as a step for the reader, such as "read the terms of the current plan before a release". What you opened, ran, or skipped while writing belongs in the pull request.
 
 ## Change impact gate
 
-A change to a skill, rule, or validator has to do at least one of these:
+Every change to a skill, rule, or validator must do at least one of these:
 
 - catch a real bug or exploit
 - improve the result of an evaluation
@@ -40,13 +40,13 @@ A change to a skill, rule, or validator has to do at least one of these:
 
 ## Writing
 
-Write in plain English with active voice, sentence case headings, and one term for each thing. `npm test` fails on em dashes, en dashes, emojis, decorative arrows, title case headings, and a list of stock phrases. Read the page once more as its reader before you commit, because the test cannot tell whether a sentence helps.
+Write in plain English, in active voice, with sentence case headings and one term for each thing. `npm test` fails on em dashes, en dashes, emojis, decorative arrows, title case headings, and a list of stock phrases. The test cannot tell whether a sentence helps, so read the page once more as its reader before you commit.
 
 ## Versions
 
-`package.json` holds the version, and `node scripts/check-versions.mjs` keeps every manifest and skill in line with it. Install commands never name a version or `@latest`.
+The version stands in `package.json`, and `node scripts/check-versions.mjs` keeps every manifest and skill in line with it. Install commands never name a version or `@latest`.
 
-The largest change in a release decides which part of `X.Y.Z` goes up:
+The largest change in a release decides which part of `X.Y.Z` to raise:
 
 | Part | When |
 | :--- | :--- |
