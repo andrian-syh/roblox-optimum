@@ -132,7 +132,7 @@ end
 
 ## Mesh segmentation and procedural prompts
 
-Assistant `/segment_mesh` replaces the mesh in place (`create.roblox.com/docs/assistant/guide`); MCP `segment_mesh` keeps the source and inserts a sibling `Model` (studio-mcp.md (see `studio-ops`)). Both target `MeshPart` (not `Model`), take <=5 names/call, and re-run on outputs.
+Assistant `/segment_mesh` replaces the mesh in place (`create.roblox.com/docs/assistant/guide`); MCP `segment_mesh` keeps the source and inserts a sibling `Model` (studio-mcp.md (see `studio-ops`)). The Assistant command needs a `MeshPart`; the MCP tool also takes a `Model`. Both take <=5 names/call, and re-run on outputs.
 
 | Type | Recommended part names |
 |---|---|

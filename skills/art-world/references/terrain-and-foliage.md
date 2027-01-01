@@ -17,7 +17,7 @@ All **[Roblox]** ([Terrain](https://create.roblox.com/docs/reference/engine/clas
 ## Materials
 
 - `Terrain:SetMaterialColor` and `MaterialColors` recolor a material everywhere in the place **[Roblox]**.
-- For a different look in one area, use a custom terrain material in its own slot instead of recoloring the shared one: slots `23` to `63` hold custom materials **[Roblox]** ([Custom terrain materials](https://create.roblox.com/docs/parts/custom-terrain-materials)). A `MaterialService` base material override changes the material across the whole place, Terrain included.
+- For a different look in one area, use a custom terrain material in its own slot instead of recoloring the shared one: slots `23` to `63` hold custom materials **[Roblox]** ([Custom terrain materials](https://create.roblox.com/docs/parts/custom-terrain-materials)). Create one with `Terrain:SetMaterialSlot` and paint it with `WriteVoxelChannels` and `SolidMaterialIndex`. `FillBlock`, `ReplaceMaterial`, and `WriteVoxels` cannot, and `ReadVoxels` reports every custom material as `Grass`, so never check your paint with it. A `MaterialService` base material override changes the material across the whole place, Terrain included.
 - Expanded Terrain (a `Workspace` setting, off by default, applied after reopening the place) improves storage, streaming, and load times, and the custom material editor needs it **[Roblox]**.
 - Voxel Buffers (`ReadBuffer`, `DrawBuffer`) are Early Access **[Beta]**; never ship them.
 
@@ -29,6 +29,7 @@ With a small streaming radius, terrain features thinner than `16` voxels can van
 
 Roblox documents no technique here; all **[Heuristic]**:
 
+- Grass blades from `Decoration` poke through thin paths. Paint the ground under a path with another material, or raise the path, before you turn `Decoration` off for the whole map.
 - Sink mesh rocks and cliffs a little into the terrain so no gap shows from any angle.
 - Cover the join with small rocks, grass clumps, or foliage.
 - Match the terrain material color to the mesh's dominant albedo, using a custom terrain material for that area if the shared material would change elsewhere.

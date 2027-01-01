@@ -20,9 +20,9 @@ Generated meshes rarely share a grid, a texel density, or a palette, so a map bu
 
 ## Roblox generators
 
-- `generate_mesh` makes a textured mesh from text. In Assistant the triangle cap is optional and defaults to `10,000`, a selected Part sets the size, and a request takes text or an image, not both **[Roblox]** ([Assistant](https://create.roblox.com/docs/assistant/guide)). Ask for far fewer triangles on small props.
+- `generate_mesh` makes a textured mesh from text. The MCP tool takes a text prompt, a hint image, and `maxTriangles` from `12` to `20000`; set the cap low for small props. In Assistant the cap defaults to `10,000`, a selected Part sets the size, and a request takes text or an image, not both **[Roblox]** ([Assistant](https://create.roblox.com/docs/assistant/guide)).
 - Procedural models are limited to `50` per rolling `24` hours **[Roblox]**.
-- `generate_texture` replaces the source mesh, so duplicate it first. Tool behavior and job handling are in `studio-ops` `references/studio-mcp.md`.
+- `generate_texture` replaces the source mesh, so duplicate it first. It makes no transparency, and the mesh must stay untouched while it runs **[Roblox]** ([Texture generator](https://create.roblox.com/docs/studio/texture-generator)). Tool behavior and job handling are in `studio-ops` `references/studio-mcp.md`.
 - Keep a mesh made with Roblox's generators inside Roblox, and read the current Roblox terms before the user exports it for another platform **[Heuristic]**.
 - **During play:** `GenerationService:GenerateModelAsync` generates models from player input. An experience that lets players trigger a generative model must disclose it in the Content Ratings Questionnaire and show a notice **[Roblox]** ([Generative AI](https://create.roblox.com/docs/generative-AI)). Write that code with `eng-luau`.
 

@@ -91,7 +91,7 @@ Assume a wide spread of hardware and design for the bottom of it. The demographi
 - Test with a full server at the maximum realistic entity and player count, not with two testers in an empty place.
 - **Studio's device emulator is not a memory test.** It runs the server and client in one process, which inflates the reading. Memory conclusions come from real hardware (verification.md (see `studio-ops`)).
 
-Before a low-end device, use the Studio Device Simulator's Performance panel: it applies the device's typical graphics quality level and memory budget in Edit and Play, though not its CPU or GPU speed, so frame time still needs a real device.
+Before a low-end device, use the Studio Device Simulator's Performance panel. It applies the device's typical graphics quality level in Edit and Play. Memory is off until you set its `Mode`, and works only in a playtest with streaming on. It never copies CPU or GPU speed, so frame time still needs a real device.
 
 ## Engine levers before script levers
 
@@ -116,7 +116,7 @@ Roblox ships settings that buy more headroom than most script optimization, and 
 
 **Asset and rendering choices that cost nothing at runtime:**
 
-- **GPU Texture Memory is Pixel-Bound, not Disk-Bound:** Roblox transcodes all images to internal GPU formats; disk compression and color profiles do **not** reduce GPU memory usage. A 1024x1024 texture consumes **4x the GPU memory** of a 512x512 texture. Budget `1024` per map for large surfaces and `512` or less for small props, and bundle 2D UI into *Sprite Sheets* (`ImageRectOffset` / `ImageRectSize`).
+- **GPU Texture Memory is Pixel-Bound, not Disk-Bound:** Roblox transcodes images to internal GPU formats, except `Pixelated` ones, which stay uncompressed and fully loaded; disk compression and color profiles do **not** reduce GPU memory usage. A 1024x1024 texture consumes **4x the GPU memory** of a 512x512 texture. Budget `1024` per map for large surfaces and `512` or less for small props, and bundle 2D UI into *Sprite Sheets* (`ImageRectOffset` / `ImageRectSize`).
 - **GPU Draw Call Instancing:** meshes with the same `MeshContent` batch into one draw call when their `SurfaceAppearance` objects are identical; without one, when their `TextureContent` is identical; and with neither, when their materials are identical. Importing an entire scene as one piece creates unique asset IDs and destroys instancing; upload each mesh once and duplicate it in Studio.
 - **Avoid Layered Transparency Overdraw:** placing multiple semi-transparent parts (glass, foliage alpha masks, layered particle emitters) in front of each other forces the GPU to redraw overlapping pixels repeatedly (hundreds of thousands of overdrawn pixels). Use transparency `0` or `1` where possible, and disable `BasePart.CastShadow` on decorative foliage.
 - **Reuse instead of re-uploading:** prefer built-in materials, reuse one mesh and texture at many sizes and rotations, tint variants with `SurfaceAppearance.Color` instead of uploading recolors, and keep `MeshPart.RenderFidelity` at `Automatic`. Where roblox-optimum is installed, the `art-world` skill's `references/building.md` holds the full authoring rules.

@@ -30,7 +30,7 @@ Every triangle and texture number in the style table below is a starting budget 
 
 ### Low-poly flat
 
-- **Blender:** block out the form, set Shade Flat, and paint with one shared palette image by scaling each UV island down to a point inside its color swatch, away from swatch edges. Apply transforms and export.
+- **Blender:** block out the form until its black silhouette says what it is, set Shade Flat, and paint with one shared palette image by scaling each UV island down to a point inside its color swatch, away from swatch edges. Apply transforms and export.
 - **Studio:** assemble Parts and wedges with `Color` per part and no textures. Union only small static groups, with `SmoothingAngle = 0`.
 - One palette image shared by every asset keeps texture memory flat however many assets the game has **[Heuristic]**.
 
@@ -43,7 +43,7 @@ Every triangle and texture number in the style table below is a starting budget 
 ### Studs and classic
 
 - **Parts:** stud surfaces still render on `Plastic` parts through `TopSurface` and the other surface properties. Roblox removed the Surface tool and deprecated the `*SurfaceInput` properties, not the stud surface **[Roblox]** ([Surface tool API](https://devforum.roblox.com/t/1222218)).
-- **Meshes:** a `MeshPart` has no surface types. Use a studs `MaterialVariant` on `Plastic`, a `Texture`, or studs baked into the color map. In Blender, model on a one-unit grid (one unit is one stud on import) and box-project UVs so one stud tile covers one stud **[Heuristic]**.
+- **Meshes:** a `MeshPart` has no surface types. Use a studs `MaterialVariant` on `Plastic`, a `Texture`, or studs baked into the color map. In Blender, model on a one-unit grid (one unit is one stud on import) and bake the studs into an atlas, because UVs that repeat a tile over a large face leave the `0` to `1` space Roblox asks for **[Heuristic]**.
 - **Modeled studs:** a cylinder per stud multiplies triangles across every copy. Model them only on hero assets seen up close **[Heuristic]**.
 
 ### Semi-realistic PBR

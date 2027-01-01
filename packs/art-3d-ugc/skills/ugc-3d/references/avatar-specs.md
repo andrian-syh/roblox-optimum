@@ -52,7 +52,7 @@ Roblox recommends authoring as many of the remaining base poses as possible, and
 
 ## Importing and fixing
 
-- In the 3D Importer, `Validate UGC Body` opens Avatar Setup, and `Rig Scale` picks Classic, Normal (Rthro), or Slender (Rthro Narrow) proportions **[Roblox]** ([3D Importer](https://create.roblox.com/docs/studio/importer)).
+- In the 3D Importer, `Validate UGC Body` opens Avatar Setup, and `Rig Scale` picks Classic (`Default`), Normal (`Rthro`), or Slender (`Rthro Narrow`) proportions **[Roblox]** ([3D Importer](https://create.roblox.com/docs/studio/importer)).
 - Avatar Setup can download its result as glTF, so cage or FACS problems can be fixed in the DCC and imported again **[Roblox]**.
 
 ## Marketplace state, privacy, and moderation

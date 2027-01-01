@@ -15,6 +15,21 @@ All **[Roblox]** ([Lighting](https://create.roblox.com/docs/reference/engine/cla
 - `EnvironmentDiffuseScale` defaults to `0`. When you raise it or `EnvironmentSpecularScale` for PBR and metal surfaces, lower `Ambient` and `OutdoorAmbient` so scenes do not wash out.
 - Shadow quality falls automatically with the graphics level, and shadows turn off below level `4`.
 
+## Order and starting points
+
+Set the global light first, then light that shows the way, then light that gameplay needs, and the mood last **[Standard]** ([Lighting](https://book.leveldesignbook.com/process/lighting)). Do it at the blockout, because light changes what the layout says.
+
+Three looks with the numbers Roblox publishes, all with `LightingStyle.Realistic` **[Roblox]**. Start from one, then compare in your place:
+
+| Look | Settings |
+| :--- | :--- |
+| Warm room ([indoor](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-indoor-environments)) | `ClockTime` `15.6`, `Ambient` `83, 70, 57`, `ExposureCompensation` `0.5`, `Atmosphere.Density` `0.5` |
+| Late afternoon outdoors ([outdoor](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments)) | `ClockTime` `17`, `Ambient` and `OutdoorAmbient` `156, 136, 176`, `Atmosphere.Density` `0.272`, `Haze` `1` |
+| Cold sea ([global lighting](https://create.roblox.com/docs/tutorials/curriculums/core/building/customize-global-lighting)) | `ClockTime` `9`, `Ambient` `16, 16, 16`, `OutdoorAmbient` `134, 158, 190`, `Atmosphere.Density` `0.375` |
+
+- Raise a dark scene with `ExposureCompensation` instead of `Brightness`, which makes shadows murky **[Roblox]** (indoor sample).
+- Give every strong colored light a source that players can see, such as a lamp, a fire, or a window **[Heuristic]**.
+
 ## Atmosphere, sky, and clouds
 
 - `Atmosphere` sets `Density`, `Offset`, `Color`, `Decay`, `Glare`, `Haze`, and `StartDistance` (how far fog waits before building) **[Roblox]** ([Atmosphere](https://create.roblox.com/docs/environment/atmosphere)). `Glare` needs `Haze` above `0`, and `Decay` needs both.

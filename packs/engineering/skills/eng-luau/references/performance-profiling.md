@@ -42,7 +42,7 @@ Rungs 1 to 3 are free and are where nearly all of the win is. Rung 4 is the one 
 - **Prefer replication you get for free:** Attributes, tags, and property replication reach clients without custom remotes and are automatically streamed. Use remotes for *actions*, attributes for *state*.
   - **But an attribute is a broadcast.** Attributes and properties replicate to **every** client, so this rule holds only for state that is genuinely public (a door's locked flag, a match timer, a player's visible level). Per-player state that others should not see (inventory contents, currency, cooldowns, anything an exploiter could read to plan around) goes to its owner through a targeted remote instead. Choosing an attribute for private state is a security decision disguised as a performance one.
   - Writing a property to the value it already holds does not replicate and fires no change signal, so a `if newValue ~= currentValue then` guard around a per-frame write costs almost nothing and removes the traffic entirely.
-- **StreamingEnabled awareness:** never assume workspace descendants exist on the client, and plan LoD around mesh streaming (default on modern engine versions). The full streaming pattern (`WaitForChild` timeouts, tag signals, `Model.ModelStreamingMode`, `RequestStreamAroundAsync`) lives in [patterns/network.md](patterns/network.md#streaming-streamingenabled).
+- **StreamingEnabled awareness:** never assume workspace descendants exist on the client, and plan LoD around mesh streaming (`Workspace.MeshStreamingAndImprovedLods`; its `Default` follows the rollout of the engine). The full streaming pattern (`WaitForChild` timeouts, tag signals, `Model.ModelStreamingMode`, `RequestStreamAroundAsync`) lives in [patterns/network.md](patterns/network.md#streaming-streamingenabled).
 - **Payload size:** numbers are cheap, strings and nested tables are not. For bulk data use `buffer` serialization.
 
 ## Instances & Rendering
@@ -90,7 +90,7 @@ Rendering cost is paid by the **client**; physics simulation of the same parts i
   - **Audio Memory**: memory per audio asset; it unloads when the referencing instances go.
   - **Triangle Composition**: triangles and draw calls split by pass (Shadows, Opaque, Transparent, Terrain, Grass, Particles, Sky, UI).
 
-  `SceneAnalysisService` exposes the same data to code: `GetInstanceCompositionAsync`, `GetScriptMemoryAsync`, `GetUnparentedInstancesAsync`, `GetTriangleCompositionAsync`, `GetAnimationMemoryAsync`, `GetAudioMemoryAsync`.
+  `SceneAnalysisService` exposes the same data to code: `GetInstanceCompositionAsync`, `GetScriptMemoryAsync`, `GetUnparentedInstancesAsync`, `GetTriangleCompositionAsync`, `GetAnimationMemoryAsync`, `GetAudioMemoryAsync`, `GetCollisionGeometryMemoryAsync`. A script can also read `Stats.SceneDrawcallCount`, `SceneTriangleCount`, `ShadowsDrawcallCount`, and `RenderGPUFrameTime`.
 - **Developer Console (`F9`) & Memory Tags:**
   - Monitor `LuaGarbageCollector` / `LuaHeap` (Luau allocations), `Signals` (active event listeners), `Instances`, and `PhysicsParts`; `PlaceMemory` labels attribute client memory to assets.
   - **Server heartbeat** is the server's frame rate: **Server Jobs > Heartbeat > Steps Per Sec**, capped at 60. Anything below means the server is not keeping up, and it surfaces to players as ping rather than as frame drops.
