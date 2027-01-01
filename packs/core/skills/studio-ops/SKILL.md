@@ -52,6 +52,7 @@ Read only the file matching the current task. Each reference is self-contained:
 | Studio MCP recipes, capabilities, variants, `multi_edit`, `execute_luau` | [studio-mcp.md](references/studio-mcp.md) |
 | Studio MCP preflight, DataModel routing, irreversible calls, token limits | [studio-mcp-safety.md](references/studio-mcp-safety.md) |
 | Non-script Instances in Studio (parts, meshes, welds, read-back) | `roblox-optimum://references/instances.md#build-and-read-back-recipe` (in `eng-luau`) |
+| Screens in Studio | `check_screen` after each change, and `ui-ux-systems` to build them |
 | Open Cloud calls (`open_cloud_invoke`), MCP Permissions, R/W/X tiers | [open-cloud.md](references/open-cloud.md) |
 | Live errors and player sessions, test servers without Studio, releases, localization, API keys | [open-cloud-workflows.md](references/open-cloud-workflows.md) |
 | Playtests, multi-client sessions, telemetry, testable architecture | [verification.md](references/verification.md) |

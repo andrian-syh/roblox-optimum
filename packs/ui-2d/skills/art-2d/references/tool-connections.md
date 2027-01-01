@@ -21,9 +21,10 @@ All **[Heuristic]**: Roblox publishes no usage figures. Use what the project alr
 
 | Tool | Server | Sign-in | Client support |
 | :--- | :--- | :--- | :--- |
-| Figma | `https://mcp.figma.com/mcp`, or the desktop app at `http://127.0.0.1:3845/mcp` | Figma account | Only clients in Figma's catalog, which includes Claude Code, Codex, Cursor, Gemini CLI, VS Code, and Xcode ([setup](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/)) |
+| Figma | `https://mcp.figma.com/mcp`, or the desktop app at `http://127.0.0.1:3845/mcp` | Figma account; the desktop server also needs a Dev or Full seat on a plan above Starter, and only reads ([desktop](https://developers.figma.com/docs/figma-mcp-server/local-server-installation/)) | Only clients in Figma's catalog, which includes Claude Code, Codex, Cursor, Gemini CLI, VS Code, and Xcode ([setup](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/)) |
 | Canva | `https://mcp.canva.com/mcp` | Canva account, per user | Listed for Claude ([listing](https://claude.com/marketplace/plugins/canva-connector)); another client needs its own app registration ([access](https://www.canva.dev/docs/apps/mcp/access/)) |
-| Adobe | `https://adobe-creativity.adobe.io/mcp` | Adobe account | Listed for Claude, and covers Photoshop, Illustrator, and Express ([listing](https://claude.com/marketplace/plugins/adobe-creativity)) |
+| Adobe | `https://adobe-creativity.adobe.io/mcp` | Adobe account; some tools work without one | Claude, ChatGPT, Slack, Gemini, Copilot, and Muse, for Photoshop, Illustrator, Express, Firefly, and more ([questions](https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/adobe-connectors/adobe-connectors-faq.html), [listing](https://claude.com/marketplace/plugins/adobe-creativity)) |
+| Illustrator (Beta) | Runs inside the desktop app | A key that the app creates | Desktop agents such as Claude Code, Codex, and Cursor ([setup](https://helpx.adobe.com/illustrator/desktop/connect-with-other-apps-and-tools/about-using-ai-tools-with-illustrator.html)) |
 | Affinity | Runs inside the desktop app, in beta | None stated | Claude Desktop only ([setup](https://www.affinity.studio/help/ai-connector-setup/)) |
 | Penpot | `https://design.penpot.app/mcp/stream`, or your own domain | Penpot sign-in, or a key | Any MCP client ([setup](https://help.penpot.app/mcp/)) |
 
@@ -35,25 +36,36 @@ All **[Vendor]**. When the host is not supported, do not look for a way around i
 
 1. `get_metadata` for the layer tree of a large file, then pick the frames you need.
 2. `get_variable_defs` for colors, spacing, and type. These become `StyleSheet` tokens.
-3. `get_design_context` on one frame at a time, and `get_screenshot` when you need to see it.
-4. `download_assets` for the art: up to `20` nodes in one call as PNG, JPG, SVG, or PDF at a scale from `0.01` to `4`. It is on the remote server only, and its links are temporary, so save the files at once.
+3. `get_design_context` on one frame at a time, because a large selection can fail or come back incomplete ([large frames](https://developers.figma.com/docs/figma-mcp-server/avoid-large-frames/)). It answers in React and Tailwind unless you ask for something else. Take `get_screenshot` when you need to see the frame.
+4. `download_assets` for the art: up to `20` nodes in one call as PNG, JPG, SVG, or PDF at a scale from `0.01` to `4`. The export settings of a node win over the format and scale you pass. It is on the remote server only, and its links are temporary, so save the files at once.
 
 All **[Vendor]** ([tools](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/)).
 
 - **Limits:** a Starter plan, and a View or Collab seat on any plan, gets `20` reads per month. A Dev seat gets `200` per day (`600` on Enterprise), and a Full seat `5,000` or more. Tools that write are exempt **[Vendor]** ([rate limits](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)). With `20` reads, ask the user to export the frames by hand instead.
 - **Writing:** `use_figma` creates and edits layers with code, and `html_to_figma` turns HTML into layers **[Vendor]**. Work in a new page or a copy, and call `save_file_version` before you change a file someone else made **[Heuristic]**.
-- **Without MCP:** the REST endpoint `GET /v1/images/:key` renders nodes as `png`, `jpg`, `svg`, or `pdf`, at a scale from `0.01` to `4` **[Vendor]** ([endpoint](https://developers.figma.com/docs/rest-api/file-endpoints/)). Its token needs only `file_content:read`.
+- **Tokens without MCP:** the user exports the variables as JSON in Figma; see `ui-ux-systems` `references/design-handoff.md`.
+- **Art without MCP:** the REST endpoint `GET /v1/images/:key` renders nodes as `png`, `jpg`, `svg`, or `pdf`, at a scale from `0.01` to `4` **[Vendor]** ([endpoint](https://developers.figma.com/docs/rest-api/file-endpoints/)). Its token needs only `file_content:read`.
 - **Community servers:** `figma-developer-mcp` (Framelink) before `0.6.3` let a crafted request run commands on the computer ([advisory](https://github.com/advisories/GHSA-gxw4-4fc5-9gr5)). Prefer the official server.
 
-### Figma to Roblox importers
+### Importers to Roblox
 
-Plugins such as [Figma Importer Assistant](https://devforum.roblox.com/t/2961561), [UILint](https://devforum.roblox.com/t/4765869), and [Framewisp](https://devforum.roblox.com/t/4759239) turn a frame into Roblox instances, as their authors describe on the DevForum **[Heuristic]**. Check three points before the user installs one:
+These plugins turn a frame into Roblox instances, as their authors describe on the DevForum **[Heuristic]**:
 
-- It makes `Frame`, `TextLabel`, and `UIListLayout` objects, not one flat picture.
-- It never asks for a `.ROBLOSECURITY` cookie. Uploading through Roblox's own sign-in page is the safe form.
+| Plugin | From | Uploads images with |
+| :--- | :--- | :--- |
+| [Figma Importer Assistant](https://devforum.roblox.com/t/2961561), open source | Figma | An Open Cloud key, from a program on the user's computer |
+| [Penpot Bridge](https://devforum.roblox.com/t/4972663), open source | Penpot | A key, only for new images |
+| [UILint](https://devforum.roblox.com/t/4765869) | Figma, Photoshop | The user's own Roblox account |
+| [Framewisp](https://devforum.roblox.com/t/4759239) | Figma | Roblox's own sign-in page |
+
+Read the newest posts of a topic first, because such tools also shut down. Check four points before the user installs one:
+
+- It makes `Frame`, `TextLabel`, and `UIListLayout` objects, not one flat picture. Some bake styled text, blurs, and inner shadows into images.
+- It never asks for a `.ROBLOSECURITY` cookie. Roblox's own sign-in page is the safe form.
+- When it wants an Open Cloud key, the user makes a new one for assets only, with an end date, and types it into the plugin themself. Never ask for the key in the chat.
 - It says which images it uploads. Each upload is permanent and counts as the user's own.
 
-A person runs the plugin. Treat its output as a draft: name the instances, move raw values into tokens, and run the device sweep.
+A person runs the plugin. Treat its output as a draft: name the instances, move raw values into tokens, and run `check_screen`.
 
 ## Canva
 
@@ -65,6 +77,7 @@ A person runs the plugin. Treat its output as a draft: name the instances, move 
 ## Adobe, Affinity, and Penpot
 
 - **Adobe connector:** the plan decides which tools and limits apply. List its tools first, and ask the user which plan they have.
+- **Illustrator (Beta)** changes the open document from your agent. Work on a copy **[Heuristic]**.
 - **Photoshop on the computer:** UXP plugins can run commands with `batchPlay` inside the open app **[Vendor]** ([batchPlay](https://developer.adobe.com/photoshop/uxp/)). Offer the user a script they can read and run.
 - **Community server `adb-mcp`** drives Photoshop, but calls itself a proof of concept that Adobe neither endorses nor supports **[Vendor]** ([repository](https://github.com/mikechambers/adb-mcp)). Use it only on copies, and close it afterwards.
 - **Affinity:** its MCP settings grant network access and script access separately **[Vendor]**. Leave both off unless the task needs them.

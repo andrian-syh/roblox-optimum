@@ -7,6 +7,7 @@
   { "query": "implement a React-Lua inventory grid with clean useEffect listener teardown", "should_trigger": true },
   { "query": "animate a typewriter dialogue box using MaxVisibleGraphemes and ReducedMotionEnabled", "should_trigger": true },
   { "query": "run check_ui_spec and a Device Simulator read-back script on StarterGui", "should_trigger": true },
+  { "query": "my shop buttons overlap on phones but look fine in Studio", "should_trigger": true },
   { "query": "kenapa StyleQuery saya tidak aktif dan CanvasGroup bikin teks buram di mobile?", "should_trigger": true },
   { "query": "my countUp animation ends on the wrong number when two rewards arrive quickly", "should_trigger": true },
   { "query": "100 coins picked up at once drops frame rate from all the fly-to-counter tweens", "should_trigger": true },

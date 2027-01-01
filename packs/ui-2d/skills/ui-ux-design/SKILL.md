@@ -18,14 +18,23 @@ Goal order: the player finishes the task on every input, readable and accessible
 
 | Check | Floor | Source |
 | :--- | :--- | :--- |
-| Touch target | `44x44` px, `48` preferred, about `8` px apart; `24` px WCAG hard floor | Apple HIG, Android, WCAG 2.5.8 |
+| Touch target | `44x44` px, `48` preferred, about `8` px apart; main actions at least as large as Roblox's jump button, `70` px on phones | Apple HIG, Android, Roblox |
 | Text contrast | `4.5:1`; `3:1` for large or inactive text | WCAG 1.4.3, XAG 102 |
 | Icon and control contrast | `3:1` | WCAG 1.4.11 |
 | Smallest text | Glyph height at 1080p `18` px on PC and `26` px on console; on mobile `18` px at 100 DPI | XAG 101 |
 | Interactive safe area | `ScreenInsets = CoreUISafeInsets` | Roblox |
 | Color | Never the only cue | WCAG 1.4.1 |
 
-`check_ui_spec` checks touch size and spacing, contrast (including inactive text), text size, `TextScaled` bounds, `AutoLocalize`, gamepad focus, `ScreenInsets`, `BillboardGui` `MaxDistance`, Reduce Motion, and UI image size from measured values.
+After you build or change a screen in Studio, call `check_screen`. It measures the real screens on a phone, a tablet, and a TV, and names what is cut off, covered, overlapping, too small, or hard to read. `check_ui_spec` checks values you pass it, which also works for a plan: touch size and spacing, contrast, text size, `AutoLocalize`, gamepad focus, `BillboardGui` `MaxDistance`, Reduce Motion, and UI image size.
+
+## Players and offers
+
+Most sessions are on phones, and many players are children:
+
+- Show before you tell: an arrow, a highlight, or an icon first, then a few words.
+- Make the main actions as large as the default jump button, `70` px on phones and `120` px on tablets, and keep the lower corners free for Roblox's own controls.
+- Write offers in neutral words such as "View item" or "See price". Never invent low stock, restart a countdown, or keep a discount forever.
+- Keep buy and confirm buttons away from buttons that players press all the time, and never demand a long hold or rapid taps.
 
 ## Reference routing
 
@@ -43,7 +52,7 @@ Read only the reference the task needs:
 2. **Assume every input** (touch, gamepad, keyboard and mouse) and every screen shape unless the project rules some out. Branch on `ViewportDisplaySize` and `PreferredInput`, never on `TouchEnabled`.
 3. **Plan the hierarchy:** one primary action per screen, the layer each screen lives on, and the five states it must show.
 4. **Plan the text:** the type scale, what wraps and what truncates, what is player-written and needs escaping and filtering, and what localizes.
-5. **Check the floors** above with `check_ui_spec` on measured values.
+5. **Check the plan** with `check_ui_spec`, and the built screen with `check_screen`.
 6. **Hand off** tokens, states, and focus order to `ui-ux-systems`, and icon and panel briefs to `art-2d`.
 
 ## Connected skills

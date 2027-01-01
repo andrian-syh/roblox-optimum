@@ -26,6 +26,7 @@ An API reference page existing does not mean a feature has shipped. Check maturi
 - `BlurRadius`, `Color`, `Transparency`, `Offset`, `Spread`, `Inset`, `ShowBehindParent`, and `Mode` (`Enum.ApplyShadowMode.Shape` or `Text`) **[Roblox]** ([UIShadow](https://create.roblox.com/docs/reference/engine/classes/UIShadow)).
 - `Spread`, `Inset`, and `ShowBehindParent` do nothing in `Text` mode, and `ShowBehindParent` does nothing when `Inset` is on. A shadow follows `UICorner` and `Rotation`, and a child `UIGradient` colors it; it does not follow `Path2D` **[Roblox]**.
 - Keep fewer than `100` shadows on screen **[Roblox]** ([staff guidance](https://devforum.roblox.com/t/4934553)).
+- Shadows or strokes that share one `ZIndex` draw in no fixed order, so number them when an object has several **[Roblox]** ([Appearance modifiers](https://create.roblox.com/docs/ui/appearance-modifiers)).
 
 ### UIGradient
 
@@ -47,7 +48,7 @@ An API reference page existing does not mean a feature has shipped. Check maturi
 | `ViewportFrame` | A 3D preview in UI | No shadows or post-processing; `Neon` and `Glass` at lowest quality; environment lighting off unless a `Sky` child is added **[Roblox]** ([ViewportFrame](https://create.roblox.com/docs/reference/engine/classes/ViewportFrame)). One preview pane, not one per grid cell |
 | `VideoFrame` | Cutscenes, trailers in a menu | At most `2` playing at once; no alpha channel; uploads up to `5` minutes **[Roblox]** ([Video frames](https://create.roblox.com/docs/ui/video-frames)). Clear `Video` when unused |
 | `EditableImage` | Runtime painting or generated images | At most `1024x1024`, not resizable; only one updates on screen per frame; client memory budget; published games need the mesh and image APIs enabled **[Roblox]** ([EditableImage](https://create.roblox.com/docs/reference/engine/classes/EditableImage)) |
-| `UIBlur` | Frosted backgrounds | **[Studio Beta]**: up to `10` active covering at most `1.5` screens, `ScreenGui` only; cannot be published ([UIBlur](https://devforum.roblox.com/t/5025072)). Ship a semi-transparent scrim instead |
+| `UIBlur` | Frosted backgrounds | **[Studio Beta]**: up to `10` active covering at most `1.5` screens, one for each object, `ScreenGui` only, not inside a `CanvasGroup`, and only behind a partly transparent background; cannot be published ([UIBlur](https://devforum.roblox.com/t/5025072)). Ship a semi-transparent scrim instead |
 | `AnimationPlayer` under an `ImageLabel` | Animated images | **[Studio Beta]**; cannot be published ([AnimatedImage](https://devforum.roblox.com/t/5012654)). Ship sprite-sheet stepping (see `ui-ux-systems` `references/motion.md`) |
 
 ## Loading
@@ -58,5 +59,5 @@ Preload only what the first screen needs with `ContentProvider:PreloadAsync`, ne
 
 1. Build one screen with engine chrome only and compare it with the image version at the smallest and largest device in Device Emulator.
 2. Count `UIStroke` and `UIShadow` instances on the busiest screen with a read-back; stay under `300` and `100`.
-3. Run the screen at graphics level `1` on a low-memory device profile and confirm no `CanvasGroup` renders blank.
+3. Open the screen at graphics level `1` and on a real low-end phone, and confirm no `CanvasGroup` renders blank. Studio's memory simulation only changes how much of the world streams in **[Roblox]** ([Performance Simulator](https://devforum.roblox.com/t/4979313)).
 4. Search shipping code for `UIBlur` and `AnimationPlayer`; neither may appear outside Studio-only tools.

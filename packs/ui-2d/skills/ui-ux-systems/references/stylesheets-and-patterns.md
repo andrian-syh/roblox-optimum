@@ -10,6 +10,7 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 2. **The component sheet** derives the active theme with `StyleDerive` and references tokens as `$Name`, for example `"$Accent"`. Never delete the `BaseStyleSheet` the Style Editor creates under `ReplicatedStorage.Design`.
 3. **Switch themes** with `componentSheet:SetDerives({ themeSheet })`; it creates the `StyleDerive` instances in the order given, so list every sheet to keep **[Roblox]** ([StyleSheet](https://create.roblox.com/docs/reference/engine/classes/StyleSheet), [Styling](https://create.roblox.com/docs/ui/styling)).
 4. Only one `StyleSheet` applies to a tree, through its `StyleLink` **[Roblox]**.
+5. **Read a styled value** with `label:GetStyled("TextColor3")`. Reading the property itself returns the value of the instance, not the one the rule gives it **[Roblox]** ([Instance](https://create.roblox.com/docs/reference/engine/classes/Instance)).
 
 ## Selectors and queries
 
@@ -59,6 +60,7 @@ Keep the project's UI stack and never mix hand-built `StarterGui` edits into a r
 
 ## Build and check
 
-1. Validate measured specs with `check_ui_spec`: sizes, gaps, colors, text size, `TextScaled` bounds, `AutoLocalize`, focus, `ScreenInsets`, world UI distance, motion, and image size.
-2. Build native screens with one table-driven `execute_luau` builder per screen, parented last, then run the read-back and device sweep from `eng-luau` `references/ui-design.md`.
-3. Work through the matrix in [edge-cases-and-qa.md](edge-cases-and-qa.md) before calling a screen done.
+1. Build native screens with one table-driven `execute_luau` builder per screen, parented last.
+2. Call `check_screen` and repair what it names, until only lines are left that you meant.
+3. Validate what it cannot measure with `check_ui_spec`: gaps, focus, `AutoLocalize`, world UI distance, motion, and image size.
+4. Work through the matrix in [edge-cases-and-qa.md](edge-cases-and-qa.md) before calling a screen done.

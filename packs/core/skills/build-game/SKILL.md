@@ -55,7 +55,7 @@ Open each skill when its step starts, not all at once. Skip a step the project a
 
 1. Write down in a few lines what the player does, what the server owns, what is saved, and what stays out.
 2. `eng-luau`: data and rules on the server, then the remote with its checks, then the client.
-3. `ui-ux-design` for the flow on a phone, then `ui-ux-systems` to build it. Skip both when nothing is shown.
+3. `ui-ux-design` for the flow on a phone, then `ui-ux-systems` to build it and prove it with `check_screen`. Skip both when nothing is shown.
 4. `economy-monetization` when it earns, spends, or sells, and `ugc-3d`, `art-world`, or `art-2d` when it needs assets.
 5. `eng-review` on every script that touches money, saved data, or a remote.
 6. Playtest it.

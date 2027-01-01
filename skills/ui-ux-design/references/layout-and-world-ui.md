@@ -18,8 +18,9 @@ All **[Roblox]** ([List and flex layouts](https://create.roblox.com/docs/ui/list
 ## Scale, offset, and breakpoints
 
 - Size and place containers in Scale, anchor them with `AnchorPoint`, and use Offset only for hairlines, padding, and touch sizes, which must stay physical **[Heuristic]**.
-- Branch layouts on `GuiService.ViewportDisplaySize` (`Small` for phones and handhelds, `Medium` for laptops and monitors, `Large` for TVs) and controls on `UserInputService.PreferredInput`, never on `TouchEnabled` **[Roblox]** ([GuiService](https://create.roblox.com/docs/reference/engine/classes/GuiService)).
+- Branch layouts on `GuiService.ViewportDisplaySize` (`Small` for phones, handhelds, and most tablets, `Medium` for laptops and monitors, `Large` for TVs) and controls on `UserInputService.PreferredInput`, never on `TouchEnabled` **[Roblox]** ([GuiService](https://create.roblox.com/docs/reference/engine/classes/GuiService)).
 - `StyleQuery` conditions are `MinSize`, `MaxSize`, `AspectRatioRange`, `PreferredInput`, `PreferredTextSize`, `ReducedMotionEnabled`, and `ViewportDisplaySize` **[Roblox]** ([StyleQuery](https://create.roblox.com/docs/reference/engine/classes/StyleQuery)). A misspelled condition or a value of the wrong type fails silently, so check `IsActive` while testing, and never change the size a `MinSize`, `MaxSize`, or `AspectRatioRange` query measures, which makes it flicker **[Roblox]** ([StyleQuery release](https://devforum.roblox.com/t/4566519)).
+- Read `StarterGui.ScreenOrientation` before you plan for phones. A new Baseplate starts with `Sensor`, which lets a phone turn upright (probed in Studio), while `LandscapeSensor` never does **[Roblox]** ([ScreenOrientation](https://create.roblox.com/docs/reference/engine/enums/ScreenOrientation)). With `Sensor` or `Portrait`, build an upright layout too, or propose to the user to lock the game to landscape.
 - React to size changes instead of reading them once: listen to the root's `AbsoluteSize` or `Camera.ViewportSize`, because windows resize, phones rotate, and foldables unfold mid-session **[Heuristic]**. `Camera.ViewportSize` is the device safe area in UI units and updates each frame on the current camera **[Roblox]** ([Camera](https://create.roblox.com/docs/reference/engine/classes/Camera)).
 
 ## Safe areas and screen shapes
@@ -31,11 +32,11 @@ All **[Roblox]** ([List and flex layouts](https://create.roblox.com/docs/ui/list
 | `TopbarSafeInsets` | The free strip beside the top bar buttons | Compact status pills there |
 | `None` | The whole screen, cutouts included | Non-interactive backgrounds only |
 
-All **[Roblox]** ([ScreenInsets](https://create.roblox.com/docs/reference/engine/enums/ScreenInsets)). Read the free top bar area from `GuiService.TopbarInset` and listen for changes; never hardcode a top bar height **[Roblox]**. Keep `ClipToDeviceSafeArea` on, and avoid the legacy `IgnoreGuiInset` on interactive UI.
+All **[Roblox]** ([ScreenInsets](https://create.roblox.com/docs/reference/engine/enums/ScreenInsets)). Read the free top bar area from `GuiService.TopbarInset` and listen for changes; never hardcode a top bar height **[Roblox]**. The Edit view shows no top bar, so a screen looks `58` px taller there than in the game, and Roblox's own buttons on its left end, `164` px wide, appear only in a playtest (probed in Studio). `check_screen` takes both into account. Keep `ClipToDeviceSafeArea` on, and avoid the legacy `IgnoreGuiInset` on interactive UI.
 
 | Screen | What breaks | Answer |
 | :--- | :--- | :--- |
-| Portrait phone (Studio's smallest gives `374x666`) | Landscape layouts overflow | A `Small` layout that stacks vertically |
+| Portrait phone (Studio's smallest gives `374x666`), when the game allows it | Landscape layouts overflow | A `Small` layout that stacks vertically |
 | Ultrawide `21:9` and `32:9` | Scale stretches panels to the far edges | `UISizeConstraint` maximums and an aspect ratio on panels |
 | TV at 1080p and 4K | Phone-sized text and edge content the TV crops | The `Large` layout, larger text, content kept away from the edges **[Roblox]** ([Console guidelines](https://create.roblox.com/docs/production/publishing/console-guidelines)) |
 | VR | The virtual cursor is always on, and many `SurfaceGui`s cost render time **[Roblox]** ([VR guidelines](https://create.roblox.com/docs/production/publishing/vr-guidelines)) | Test in a headset; no layout rules are published |
@@ -53,6 +54,6 @@ Roblox publishes no numeric TV-safe margin or foldable guidance, so check both s
 
 ## Proof
 
-1. Sweep the screens with `StudioDeviceSimulatorService` across a portrait phone, a landscape phone, a tablet, a 1080p console, and a custom `32:9` device made with `CreateDeviceAsync`, running the read-back in `eng-luau` `references/ui-design.md` on each.
+1. Run `check_screen`, which measures the screens on a phone, a tablet, and a TV in every orientation the game allows. For `32:9`, make a device with `CreateDeviceAsync`, select it, and call `check_screen` with `devices` set to `false`. Delete the device with `RemoveDeviceAsync` afterwards, because it stays in the user's Device Simulator **[Roblox]** ([StudioDeviceSimulatorService](https://create.roblox.com/docs/reference/engine/classes/StudioDeviceSimulatorService)).
 2. Resize the Studio window and rotate the phone profile during Play; nothing may stay at a stale size or position.
 3. Walk through a crowded area and count visible billboards; each must disappear at its `MaxDistance`.

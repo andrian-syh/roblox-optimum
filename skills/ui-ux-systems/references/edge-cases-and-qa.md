@@ -12,11 +12,12 @@ Rows are **[Heuristic]** unless a cell names a source.
 
 | Scenario | Cause | Answer | Proof |
 | :--- | :--- | :--- | :--- |
-| Portrait phone overflows | Offset sizes, landscape-only design | Scale plus `UISizeConstraint`, a `Small` layout | Device sweep with read-back |
+| Phone overflows, upright where `ScreenOrientation` allows it | Offset sizes, one design for all screens | Scale plus `UISizeConstraint`, a `Small` layout | `check_screen` |
+| Buttons or texts on top of each other | Hand-placed positions, a wrong `ZIndex` | A layout for every row and list | `check_screen` |
 | Window resize or rotation mid-tween | Goal computed from an old `AbsolutePosition` | Scale goals; recompute on `Camera.ViewportSize` change | Rotate during Play |
-| Ultrawide `32:9` | Pure Scale stretches panels | Size maximums and aspect ratios | Custom device via `CreateDeviceAsync` |
+| Ultrawide `32:9` | Pure Scale stretches panels | Size maximums and aspect ratios | A custom device, deleted afterwards |
 | 4K TV | Phone-tuned text | `Large` layout, larger text | Console device profile |
-| Notch or top bar covers buttons | `ScreenInsets = None` | `CoreUISafeInsets` **[Roblox]** | Notched phone profile |
+| Notch or top bar covers buttons | `ScreenInsets = None` | `CoreUISafeInsets` **[Roblox]** | `check_screen` |
 
 ### Input races
 
@@ -47,7 +48,7 @@ Rows are **[Heuristic]** unless a cell names a source.
 | `PreferredTransparency` ignored or compounding | Hardcoded or multiplied from the current value | Base value times the setting **[Roblox]** | Set it to `0` |
 | Colorblind player misses rarity | Hue only | Icon, shape, or label | Grayscale view |
 | Image missing in live | Asset still in moderation | Text or color fallback behind every image **[Roblox]** | Check after publishing |
-| Group panel renders blank | `CanvasGroup` over its memory cap | Small, static, fade-only use **[Roblox]** | Graphics level `1` on a low-memory profile |
+| Group panel renders blank | `CanvasGroup` over its memory cap | Small, static, fade-only use **[Roblox]** | Graphics level `1`, then a real low-end phone |
 
 ### Motion bursts
 
@@ -83,12 +84,13 @@ The server is the authority; UI only displays **[Heuristic]**, following the `en
 
 Cheapest first; stop and fix at the first failure:
 
-1. **`check_ui_spec`** on measured values for every interactive element.
-2. **Read-back** in Studio for zero sizes, clipping, text overflow, and the touch floor, using the script in `eng-luau` `references/ui-design.md`.
-3. **Device sweep** with `StudioDeviceSimulatorService`: `GetDeviceListAsync`, `SetDeviceAsync`, `SetOrientationAsync`, and `CreateDeviceAsync` for custom shapes such as `32:9`; it is plugin-level and every call yields **[Roblox]** ([StudioDeviceSimulatorService](https://create.roblox.com/docs/reference/engine/classes/StudioDeviceSimulatorService)).
-4. **Play read-back** of `Players.LocalPlayer.PlayerGui` from the Client DataModel.
-5. **MicroProfiler** during the busiest moment: `UpdateUILayouts` for layout, `fillGuiVertices` for draw count, and the `TweenService` label for tweens **[Roblox]** ([MicroProfiler tags](https://create.roblox.com/docs/performance-optimization/microprofiler/tag-table)).
-6. **By hand:** a real phone keyboard; thumb reach; a gamepad-only run there and back; `PreferredTextSize = Largest`; Reduce Motion; `PreferredTransparency = 0`; grayscale; a respawn with each modal open; a reset mid-purchase; a slow data load; a hundred-event burst; the lowest graphics level.
+1. **`check_screen`** in Studio. One call measures every screen on a phone, a tablet, and a TV and names what is cut off, covered, overlapping, too small, or hard to read. In Edit it sees the screens in `StarterGui`, closed ones and hidden panels too. Call it again during Play for UI that scripts build, with the panels open that a script creates only then. Without the tool, run the read-back in `eng-luau` `references/ui-design.md` on each device.
+2. **`check_ui_spec`** on what a screen cannot show: gaps between targets, gamepad focus, Reduce Motion, and the distance limit of world UI.
+3. **Shapes the sweep leaves out,** such as `32:9`: make a device with `CreateDeviceAsync`, select it, call `check_screen` with `devices` set to `false`, and delete the device with `RemoveDeviceAsync` **[Roblox]** ([StudioDeviceSimulatorService](https://create.roblox.com/docs/reference/engine/classes/StudioDeviceSimulatorService)).
+4. **MicroProfiler** during the busiest moment: `UpdateUILayouts` for layout, `fillGuiVertices` for draw count, and the `TweenService` label for tweens **[Roblox]** ([MicroProfiler tags](https://create.roblox.com/docs/performance-optimization/microprofiler/tag-table)).
+5. **By hand:** a real phone keyboard; thumb reach; a gamepad-only run there and back; `PreferredTextSize = Largest`; Reduce Motion; `PreferredTransparency = 0`; grayscale; a respawn with each modal open; a reset mid-purchase; a slow data load; a hundred-event burst; the lowest graphics level.
+
+After each repair, look at the whole screen again and keep the best version, not the last one. Agents that built websites gained most of their quality in the first six rounds, and repairs of what a tester found sometimes made the page look worse **[Heuristic]** ([study](https://arxiv.org/abs/2509.22644)).
 
 ## Proof
 

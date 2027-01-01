@@ -1,6 +1,6 @@
 # Screen recipes
 
-Most Roblox games reuse the same screens. Each recipe gives the skeleton, the states the screen must handle, and the rules that keep it honest and usable on every input. Build the instances with the token sheet, and verify them with the recipes in `eng-luau` `references/ui-design.md` and `ui-ux-systems` `references/edge-cases-and-qa.md`.
+Most Roblox games reuse the same screens. Each recipe gives the skeleton, the states the screen must handle, and the rules that keep it honest and usable on every input. Build the instances with the token sheet, check them with `check_screen`, and work through `ui-ux-systems` `references/edge-cases-and-qa.md`.
 
 Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Standard]** an external standard or platform guideline (WCAG, Xbox Accessibility Guidelines, Apple HIG, Material), **[Heuristic]** design practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
 
@@ -44,7 +44,11 @@ Skeleton: header with title, balance, and close; a category tab row; a grid of o
 
 - **Offer card:** icon, name, price with its currency icon, and one state: buyable, too expensive, owned, or locked, each with more than a color change **[Standard]** ([Use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
 - **Robux purchases** go through `MarketplaceService` prompts, which show Roblox's own confirmation. Never draw an imitation of a Roblox purchase prompt **[Heuristic]**.
+- **Room around a purchase:** keep every buy and confirm button away from buttons that players press all the time, and away from the spot of the tap that opened the panel. After unwanted purchases in Fortnite, a settlement with the FTC makes its publisher get a clear yes before every charge **[Standard]** ([refunds](https://www.ftc.gov/enforcement/refunds/fortnite-refunds)), and children of 7 to 10 tap where the last button was about seven times as often as adults **[Heuristic]** ([touch study](https://lisa-anthony.com/wp-content/uploads/2013/04/anthony-et-al-jpuc2013.pdf)).
 - **In-game currency:** one confirmation for costly or irreversible purchases, then the result **[Heuristic]**. The server checks price, balance, and ownership; the client only displays them.
+- **Offers in neutral words:** write "View item", "See price", or "Open shop". Roblox asks you to avoid lines such as "GET IT NOW" and "LAST CHANCE, ACT NOW" with minors **[Roblox]** ([Presenting products](https://create.roblox.com/docs/production/monetization)).
+- **True offers only:** a discount has to end, low stock has to be real, and a countdown has to be right and may never restart for the same item **[Roblox]**. Show the real end of a season as a plain date.
+- **The right moment:** leave enough time to buy Robux during play, or do not offer there. Never put a starter pack on the loading screen of a player's first visit **[Roblox]** ([Contextual purchases](https://create.roblox.com/docs/production/game-design/contextual-purchases)).
 - **Pending:** disable the buy button from the tap until the server answers, so a double tap never buys twice; the server is idempotent too **[Heuristic]**.
 
 ## Gacha and paid random items
@@ -101,7 +105,8 @@ All **[Heuristic]**:
 
 All **[Heuristic]** unless labeled:
 
-- **Onboarding:** coachmarks that point at the real control and dim the rest without blocking it; one step at a time, skippable, and never repeated after it is done.
+- **Onboarding:** show before you tell. An arrow, a spotlight on the real button, or a trail in the world needs no translation and helps players who are still learning to read **[Roblox]** ([Onboarding techniques](https://create.roblox.com/docs/production/game-design/onboarding-techniques)). One step at a time, skippable, and never repeated after it is done.
+- **Hints and later features:** let a timed hint appear only after most playtesters would have finished the step, and explain a feature when the player first needs it **[Roblox]**.
 - **Notifications and toasts:** a queue with a cap and duplicate merging, so ten pickups become one toast with a count; badge counts stop at `99+`.
 - **Settings:** music and effects volume, controls, and the game's own accessibility options **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)). Rebinding uses the Input Action System, and `Esc`, `ButtonStart`, `F9`, `F11`, `F12`, and `PrintScreen` stay reserved **[Roblox]** ([Input Action System](https://create.roblox.com/docs/input/input-action-system)).
 - **Loading:** `ReplicatedFirst:RemoveDefaultLoadingScreen()` removes Roblox's screen at once, so call it only when yours is ready; assets your loading screen uses also live in `ReplicatedFirst` **[Roblox]** ([ReplicatedFirst](https://create.roblox.com/docs/reference/engine/classes/ReplicatedFirst)). Show honest progress, give a skip or timeout, and never wait forever on `PreloadAsync`.
@@ -123,7 +128,7 @@ Label buttons with the action and its object ("Buy sword", "Equip"), not "OK" or
 
 ## Proof
 
-1. Run the read-back and the device sweep from the `eng-luau` verify recipe on each screen, including a portrait phone and a console-sized viewport.
+1. Run `check_screen` on each screen and repair every `FIX`.
 2. Complete each screen's main task with a gamepad only.
 3. Force each state (empty list, failed request, slow request) and confirm the screen shows the row above.
 4. Tap buy twenty times quickly and confirm exactly one purchase; edit a trade offer after acceptance and confirm both acceptances clear.

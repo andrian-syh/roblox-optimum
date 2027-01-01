@@ -39,7 +39,7 @@ Each tell below is a cluster signal, not proof. Two or three together read as ge
 | Tell | Do instead |
 |---|---|
 | A gradient, stroke, or shadow on every element | One depth cue per surface. Game UI may use all three, as one tokenised recipe for one role |
-| Emoji or mixed icon sets as icons | One icon family at one stroke weight, uploaded as images |
+| Emoji or mixed icon sets as icons | One icon family at one stroke weight, uploaded as images. A newer emoji, the coin U+1FA99, showed as an empty box (probed in 751) |
 | Every card the same rounded box with the same padding | Radius and padding by role; hierarchy from size and weight, not from boxes |
 | Boxes nested inside boxes | Group with spacing first; add a surface only where grouping by space fails |
 | More than one filled primary button in a view | Exactly one primary; the rest secondary or text buttons |
@@ -90,8 +90,10 @@ Roblox's docs give no numbers of their own [Roblox]. Measure contrast with `Colo
 
 Cheapest first. Stop at the first step that fails and fix before going on.
 
-1. **Read-back for violations.** One call that walks the screen and returns only problems: an `AbsoluteSize` of zero, a box outside its `ScreenGui`, `TextBounds` larger than its box, an interactive element under the touch floor. A list of nothing is the pass. The script does not measure contrast: check each token pair once with `check_ui_spec`.
-2. **Device sweep.** In Edit, read `GetDeviceListAsync`, pick devices by `GetDeviceInfoAsync(id).Name` or `DeviceForm` (ids are internal strings), call `SetDeviceAsync` and `SetOrientationAsync` inside `pcall`, wait about 0.2 seconds after each setter, rerun step 1 per device, and finish with `StopSimulationAsync`. Probed in 748: the smallest phone gave a 666 by 374 viewport and 374 by 666 in portrait. During Play, setters work from the Client DataModel and error from the Server one ("cannot change device in current game state"), probed in 748. The scaling mode is never reset, so leave it alone. Four or five devices, including a portrait phone and a console, cover most failures. Studio UI that is built at runtime shows nothing in Edit; sweep it in Play instead.
+**With the roblox-optimum MCP server, call `check_screen` instead of steps 1 and 2.** It measures the screens on a phone, a tablet, and a TV in one call, also finds overlaps, covered buttons, and low contrast, and gives Studio back the view it had. Call it in Edit for screens in `StarterGui`, and during Play for UI that scripts build.
+
+1. **Read-back for violations.** One call that walks the screen and returns only problems: an `AbsoluteSize` of zero, a box outside its `ScreenGui`, text that does not fit its box, an interactive element under the touch floor. A list of nothing is the pass. The script does not measure contrast: check each token pair once with `Color3:GetContrastRatio`.
+2. **Device sweep.** In Edit, keep what `GetDeviceAsync` and `GetOrientationAsync` return. Read `GetDeviceListAsync`, pick devices by `GetDeviceInfoAsync(id).Name` or `DeviceForm` (ids are internal strings), call `SetDeviceAsync` and `SetOrientationAsync` inside `pcall`, wait about 0.2 seconds after each setter, rerun step 1 per device, and finish by setting the device and orientation you kept; `"default"` is a valid device and ends the simulation. Probed in 748: the smallest phone gave a 666 by 374 viewport and 374 by 666 in portrait. During Play, setters work from the Client DataModel and error from the Server one ("cannot change device in current game state"), probed in 748. The scaling mode is never reset, so leave it alone. Three or four devices, including a phone and a console, cover most failures. Check portrait when `StarterGui.ScreenOrientation` is `Sensor`, which a new Baseplate has, or `Portrait`. The Edit view has no top bar, so a screen is 58 px taller there than in the game: subtract that, or sweep in Play (probed in 751). Studio UI that is built at runtime shows nothing in Edit; sweep it in Play instead.
 3. **Play.** `execute_luau` with the Client DataModel reads `Players.LocalPlayer.PlayerGui` and its `AbsoluteSize` values during a playtest (probed in 748). A `ScreenGui` with `IgnoreGuiInset` reports a taller size than one without; check both. Read the console for errors.
 4. **Look last.** A screenshot judges appearance only, never whether something exists. `screen_capture` captures the viewport in Edit and Play and can also record video during a playtest, but check the live tool list: some builds offer video only through `video_capture` (Client DataModel, returns file paths). With no still capture, steps 1 and 3 are the proof; record video only for motion or timing (studio-mcp.md (see `studio-ops`)).
 5. **Click through.** `user_mouse_input` can target a UI instance; drive the primary action and read the state it changed, not pixels.
@@ -155,7 +157,7 @@ local function findProblems(root: ScreenGui): { string }
 		end
 
 		if object:IsA("TextLabel") or object:IsA("TextButton") or object:IsA("TextBox") then
-			if object.TextBounds.X > size.X or object.TextBounds.Y > size.Y then
+			if not object.TextFits and object.TextTruncate == Enum.TextTruncate.None then
 				table.insert(problems, object:GetFullName() .. " overflows its text")
 			end
 		end

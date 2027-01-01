@@ -12,14 +12,16 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 ## Input type and glyphs
 
-- `UserInputService.PreferredInput` is `KeyboardAndMouse`, `Gamepad`, `Touch`, or `MicroGamepad` (a gamepad without thumbsticks, such as a TV remote) **[Roblox]** ([PreferredInput](https://create.roblox.com/docs/reference/engine/enums/PreferredInput)). The release notes still list `MicroGamepad` as pending. Code that handles three values must also handle it, at least like `Gamepad` with fewer buttons **[Heuristic]**.
+- `UserInputService.PreferredInput` is `KeyboardAndMouse`, `Gamepad`, `Touch`, or `MicroGamepad` (a gamepad without thumbsticks, such as a TV remote) **[Roblox]** ([PreferredInput](https://create.roblox.com/docs/reference/engine/enums/PreferredInput)). The engine does not report `MicroGamepad` for TV remotes yet. Until it does, a remote is a `Gamepad1` for which `GamepadSupports` returns `false` for both `Thumbstick1` and `Thumbstick2` **[Roblox]** ([Micro gamepad](https://create.roblox.com/docs/input/micro-gamepad)).
+- A TV remote has arrows, a center button that arrives as `ButtonA`, and a back button that arrives as `ButtonB`. Make every control reachable with the arrows, show the focus clearly, and never need a second stick or a shoulder button **[Roblox]**. To try it, select Android TV in the Device Simulator and **TV Remote** in the Controller Emulator.
 - Swap button glyphs and hints when it changes, through a `StyleQuery` on `PreferredInput` or its property-changed signal. `GetLastInputType` flickers on stray input and is the older approach.
 - With the Input Action System, show bindings from `InputBinding.DisplayName` and `DisplayImage` or `UserInputService:GetStringForKeyCode` and `GetImageForKeyCode`. `InputActionLabel` is **[Beta]** **[Roblox]** ([Input Action System](https://create.roblox.com/docs/input/input-action-system)).
 
 ## Touch
 
 - Keep frequent actions inside the thumbs' reach at the screen's lower sides, and leave the lower-left joystick and lower-right jump corners empty **[Roblox]**.
-- Phones held in two hands reach the lower corners; tablets move the comfortable zone up the sides **[Heuristic]**.
+- Phones held in two hands reach the lower corners; tablets move the comfortable zone up the sides **[Roblox]** ([Position and size](https://create.roblox.com/docs/ui/position-and-size)).
+- Never require a long hold, rapid taps, or two presses at once without an easier way to the same result **[Standard]** ([XAG 107](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-107-input)). Act on release, as `Activated` does, so that a player can slide off a wrong button.
 - A swipe that starts on a `ScrollingFrame` still reaches gameplay gestures, because touch gesture events report `gameProcessedEvent` false unless an `Active` `GuiObject` under the touch handles them **[Roblox]** ([UserInputService](https://create.roblox.com/docs/reference/engine/classes/UserInputService)). Check `gameProcessedEvent` in gameplay touch handlers and give scroll areas a sinking background.
 
 ## Gamepad focus

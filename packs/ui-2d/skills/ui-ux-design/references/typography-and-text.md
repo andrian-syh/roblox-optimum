@@ -14,14 +14,14 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 ## Sizing text that scales
 
 - Prefer fixed `TextSize` tokens with `AutomaticSize` and `TextWrapped`. They follow the player's `GuiService.PreferredTextSize`, while `TextScaled` text ignores it **[Roblox]** ([Accessibility](https://create.roblox.com/docs/production/publishing/accessibility)).
-- Keep `TextScaled` for short display text, bounded by a `UITextSizeConstraint` whose `MinTextSize` is at least `9` **[Roblox]** ([UITextSizeConstraint](https://create.roblox.com/docs/reference/engine/classes/UITextSizeConstraint)). A `MaxTextSize` also stops the player's larger text setting from growing that label.
+- Keep `TextScaled` for short display text, bounded by a `UITextSizeConstraint` whose `MinTextSize` is at least `9` **[Roblox]** ([UITextSizeConstraint](https://create.roblox.com/docs/reference/engine/classes/UITextSizeConstraint)). A `MaxTextSize` also stops the player's larger text setting from growing that label. Turning `TextScaled` on also turns `TextWrapped` on, and turning `TextWrapped` off afterwards turns `TextScaled` off, which leaves the text at its `TextSize` (probed in Studio).
 - XAG 101 targets a glyph height of `18` px on PC and `26` px on console at 1080p, and `18` px at 100 DPI on mobile **[Standard]**; `TextSize` is larger than glyph height, so a `TextSize` below those numbers is certainly too small, and one above them still needs a look on screen. `check_ui_spec` reports it as `text-size-too-small` (Advisory).
 
 ## Fitting and truncating
 
 - `TextTruncate` is `None`, `AtEnd` (at a word boundary when it can), or `SplitWord` **[Roblox]** (probed in Studio). Truncate names and item titles, never prices, counts, or warnings.
 - Measure text with `TextService:GetTextBoundsAsync`, which supports every font and yields while the font loads; `GetTextSize` works only with the old `Enum.Font` values **[Roblox]** ([TextService](https://create.roblox.com/docs/reference/engine/classes/TextService)). Preload fonts the first screen uses so measuring does not yield there.
-- A single unbroken word (a long username, a URL, a compound word) cannot wrap. Bound the box with `UISizeConstraint` and truncate, or check `TextFits` in a read-back **[Heuristic]**.
+- A single unbroken word (a long username, a URL, a compound word) cannot wrap. Bound the box with `UISizeConstraint` and truncate it. `TextFits` is `false` when wrapping, truncation, or scaling still leaves text out **[Roblox]**, and `check_screen` reports it.
 
 ## Rich text
 
@@ -63,6 +63,7 @@ Supported tags **[Roblox]** ([Rich text](https://create.roblox.com/docs/ui/rich-
 
 - `AutoLocalize` captures and translates UI text. Turn it off for player names, numbers, and filtered player text **[Roblox]** ([GuiBase2d](https://create.roblox.com/docs/reference/engine/classes/GuiBase2d)). Automatic capture takes only `PlaceholderText` from a `TextBox`, so register strings that scripts set at runtime yourself **[Roblox]**.
 - In scripts, `Translator:FormatByKey(key, args)` takes an array for numbered parameters and a table for named ones, and throws on a missing key or argument, so wrap it in `pcall` **[Roblox]** ([Translator](https://create.roblox.com/docs/reference/engine/classes/Translator)).
+- Keep words out of images. Roblox can translate text inside in-game images, but only in a beta for seven languages that is off by default, and never in icons or thumbnails **[Beta]** **[Roblox]** ([Image translations](https://create.roblox.com/docs/production/localization/image-translations)).
 - For plural and gender forms, use one key per form and choose it in code **[Heuristic]**.
 - Leave about `30` to `40` percent extra room for translated text **[Heuristic]**, and test with a pseudo-localized string about `140` percent of the English length.
 - Right-to-left text is on by default (`StarterGui.RtlTextSupport`), and `TextDirection` sets `Auto`, `LeftToRight`, or `RightToLeft` per label; Arabic is a supported language **[Roblox]** ([RTL text](https://devforum.roblox.com/t/2502404)). Text direction does not reorder a layout, so check right-to-left screens by hand **[Heuristic]**.

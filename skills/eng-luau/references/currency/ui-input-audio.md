@@ -1,6 +1,6 @@
 # API currency: UI, input, and audio
 
-Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 and 748. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs. All rows were reviewed on 25 December 2026 against the same versions and the docs of 24 December 2026; a row that no source covers keeps its earlier date; probe results stand as dated.
+Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 and 748. Rows changed on 22 December 2026 were rechecked against engine 751, Luau 0.751 (18 December 2026), and the docs. All rows were reviewed on 25 December 2026 against the same versions and the docs of 24 December 2026; a row that no source covers keeps its earlier date; probe results stand as dated. The rows on `MicroGamepad`, `UIBlur`, Web Play, image translation, and JSON paste were checked on 2 January 2027 against the docs of 1 January 2027 and the staff posts they link.
 
 ## Settled [GA] UI, input, and audio features
 
@@ -20,12 +20,15 @@ Snapshot: 10 December 2026. Engine and API dump 750; Studio probes on build 745 
 | `UIGradient.Type` (`Linear`, `Radial`, `Conical`, `Elliptical`), `Scale`, `TileMode` | **[GA]** 29 October 2026 | Fully released; probed in v751 ([DevForum](https://devforum.roblox.com/t/4846594)). Roblox advises at most 1,000 gradients at a time. |
 | `UICorner.TopLeftRadius`, `TopRightRadius`, `BottomRightRadius`, `BottomLeftRadius` | **[GA]** 23 June 2026 | Per-corner radii; the class page still says beta ([DevForum](https://devforum.roblox.com/t/4636263)). |
 | `HapticEffect` | **[GA]** | Supersedes `HapticService`; phones with haptics, PlayStation, Xbox, and Quest controllers. Creatable in v751. |
-| `Enum.PreferredInput.MicroGamepad` | **[Verify]** | Release notes list it as pending. Fourth `PreferredInput` value, a gamepad without thumbsticks such as a TV remote; probed in v751. |
+| `Enum.PreferredInput.MicroGamepad` | In the enum, not reported yet | Fourth `PreferredInput` value, for a gamepad without thumbsticks such as a TV remote. Until the engine reports it, ask `GamepadSupports` for both thumbsticks of `Gamepad1`: two times `false` is a remote ([docs](https://create.roblox.com/docs/input/micro-gamepad)). |
+| Web Play (Roblox in the browser) | **[Beta]** since 1 December 2026, rolling out over a few months | UI can look blurry or come out in the wrong size, the top bar can be missing, and there are no haptics or video playback ([DevForum](https://devforum.roblox.com/t/5011667), [known limits](https://devforum.roblox.com/t/4964592)). |
+| Automatic translation of text in images | **[Beta]** 9 November 2026 | In-game images only, off by default, for French, German, Indonesian, Italian, Korean, Portuguese, and Spanish ([DevForum](https://devforum.roblox.com/t/4984692)). |
+| Paste instances as JSON in Studio | Released 18 November 2026 | One object or a list, with properties, `$` before an attribute, and `.` before a tag, but no children. A person pastes it. To learn the format of a value, use **Copy as JSON** on a real instance ([DevForum](https://devforum.roblox.com/t/4996012)). |
 | `UIStroke.BorderStrokePosition`, `StrokeSizingMode`, `BorderOffset` | **[GA]** | Documented; v748 probe defaults `Outer`, `FixedSize`, `0`. |
 | `StarterGui.ClipsDescendantsSupportsRotation` | On by default, being removed | Rotated descendants clip. Still in dump 751, though the docs planned its removal for November 2026: never set it. |
 | `GuiService:SetUIScaleMultiplier()`, `GetAutoUIScaleHundredths`, `GetEffectiveUIScaleHundredths` | **[Undocumented]**, `RobloxScriptSecurity` | Shipped code cannot call them; read `GuiService.PreferredTextSize` instead. |
 | `AudioStreamReader`/`AudioStreamWriter` | **[GA]** | Reference pages now exist; `None` security. |
-| `UIBlur` | **[Studio Beta]** | Blurs behind its parent `GuiObject` under a `ScreenGui` only; published games cannot use it; at most 10 active blurs ([DevForum](https://devforum.roblox.com/t/5025072)). |
+| `UIBlur` | **[Studio Beta]** | Blurs behind its parent `GuiObject` under a `ScreenGui` only, through a partly transparent background; published games cannot use it; at most 10 active blurs over 1.5 screens, one for each object ([DevForum](https://devforum.roblox.com/t/5025072)). |
 | Acoustic Simulation (`SoundService.AcousticSimulationEnabled`) | **[GA]** for the Audio API | Occlusion and reverb. For `Sound` instances it needs Sounds Use Wiring, a **[Studio Beta]** since 24 November 2026 ([DevForum](https://devforum.roblox.com/t/5003368)). |
 | `ViewportCamera` | **[Verify]** | Has a reference page; probe it in the target place first. |
 | `AudioWindSynthesizer` | Unconfirmed | In the dump without a reference page. Do not ship it. |
