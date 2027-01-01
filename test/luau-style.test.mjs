@@ -198,6 +198,38 @@ for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
   });
 }
 
+const BUILD = 'local part = Instance.new("Part")\npart.Parent = workspace';
+const call = (adapter, name, args) =>
+  adapter === antigravityAdapter
+    ? { hookEventName: "PostToolUse", toolCall: { name: "call_mcp_tool", args: { ServerName: "any", ToolName: name, Arguments: args } } }
+    : { tool_name: `mcp__any__${name}`, tool_input: args };
+
+for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
+  test(`${adapter.name}: a build in Studio is noted once and reminded of until check_build ran`, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ro-build-"));
+    const run = async (id, mode, payload) =>
+      (await runHook({ mode, adapter, sessionsDir: join(dir, "sessions"), stdinText: JSON.stringify({ session_id: id, conversationId: id, cwd: dir, ...payload }) })).stdout;
+    const stop = (id) => run(id, adapter === antigravityAdapter ? "post-tool-use" : "stop", { hookEventName: "Stop", hook_event_name: "Stop", terminationReason: "model_stop" });
+    const tool = async (id, name, args) => {
+      const reply = await run(id, "post-tool-use", call(adapter, name, args));
+      return adapter === antigravityAdapter ? run(id, "post-tool-use", { hookEventName: "PreInvocation" }) : reply;
+    };
+    try {
+      assert.doesNotMatch(await tool("a", "execute_luau", { code: "return #workspace:GetChildren()" }), /check_build/, "reading is not building");
+      assert.match(await tool("a", "execute_luau", { code: BUILD }), /call check_build/);
+      assert.doesNotMatch(await tool("a", "execute_luau", { code: BUILD }), /check_build/, "the note comes once");
+      assert.match(await stop("a"), /Nobody checked the parts/);
+      assert.doesNotMatch(await stop("a"), /Nobody checked/, "the reminder comes once");
+
+      await tool("b", "execute_luau", { code: BUILD });
+      await tool("b", "check_build", { container: "House" });
+      assert.doesNotMatch(await stop("b"), /Nobody checked/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
 test("the scripts that agents copy pass every check and note", () => {
   const pages = readdirSync(PACKS, { recursive: true }).filter((page) => page.endsWith(".md") && !page.endsWith("section-layout.md"));
   assert.ok(pages.length > 50);

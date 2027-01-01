@@ -14,6 +14,10 @@
   { "query": "my interior lets sunlight leak through the walls under Realistic lighting", "should_trigger": true },
   { "query": "bagaimana menyusun layout map tycoon dan simulator hub supaya streaming hemat", "should_trigger": true },
   { "query": "should I use GeometryService unions or Blender meshes for my modular walls", "should_trigger": true },
+  { "query": "build a small house with parts in studio", "should_trigger": true },
+  { "query": "buatin toko kecil dari part di studio dong", "should_trigger": true },
+  { "query": "some parts of my map float and flicker, fix it", "should_trigger": true },
+  { "query": "make a pizza tycoon plot with a dropper and a conveyor", "should_trigger": true },
 
   { "query": "export my layered jacket from Blender with InnerCage and OuterCage", "should_trigger": false },
   { "query": "check triangle count and PBR texture budget for my UGC hat", "should_trigger": false },

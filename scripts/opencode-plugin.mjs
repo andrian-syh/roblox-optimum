@@ -8,6 +8,8 @@ import { applyOpenCodeResult, openCodeAgent } from "./lib/adapters/opencode.mjs"
 import { loadOverlayOnce } from "./lib/core/overlay.mjs";
 import { triggerBackgroundSyncIfStale } from "./lib/core/currency-sync.mjs";
 import {
+  BUILD_NOTE,
+  buildStep,
   COMPACT_POINTER,
   evaluateWritePayload,
   openCloudInputFromPayload,
@@ -110,6 +112,7 @@ export function createOpenCodePlugin() {
       }
 
       const isRoblox = isRobloxProject(root);
+      const toldToCheck = new Set();
       try {
         if (isRoblox) triggerBackgroundSyncIfStale(CLI_SCRIPT, undefined, root);
       } catch {}
@@ -182,8 +185,10 @@ export function createOpenCodePlugin() {
             session_id: event.sessionID,
           };
           const { reports } = evaluateWritePayload(payload);
-          if (reports.length === 0) return;
-          event.result = applyOpenCodeResult(event.result, formatReport(reports), reports.length);
+          const built = buildStep(payload) === "open" && !toldToCheck.has(event.sessionID);
+          if (built) toldToCheck.add(event.sessionID);
+          const notes = [...(reports.length > 0 ? [formatReport(reports)] : []), ...(built ? [BUILD_NOTE] : [])];
+          if (notes.length > 0) event.result = applyOpenCodeResult(event.result, notes.join("\n"), reports.length);
         } catch {}
       });
 

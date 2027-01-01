@@ -18,6 +18,7 @@ import { SHORT_SCRIPT } from "../validators/luau-style.mjs";
 import { decide } from "../validators/open-cloud.mjs";
 
 const PATCH_TARGET = /^\*\*\* (?:Add File|Update File|Move to):\s*(.+?)\s*$/gm;
+const PART_CLASS = /["'](?:Part|WedgePart|CornerWedgePart|TrussPart|SpawnLocation)["']/;
 const PATH_KEYS = ["file_path", "filePath", "path", "Path", "TargetFile", "target_file"];
 const SAMPLED_FOLDERS = 200;
 const SAMPLED_SCRIPTS = 20;
@@ -31,12 +32,20 @@ export const SKILL_GUIDE =
   "- UI layout: ui-ux-design. UI build: ui-ux-systems. Icons, thumbnails: art-2d.\n" +
   "- Studio, sync, Open Cloud, playtest: studio-ops.\n" +
   "- Game loop, progression: design-systems. Prices, passes: economy-monetization.\n" +
-  "- 3D assets: ugc-3d. Maps, lighting, VFX: art-world.\n" +
+  "- 3D models outside Studio: ugc-3d. Building with parts in Studio, maps, lighting, VFX: art-world.\n" +
   "- Store page: growth-publishing. Metrics: data-analytics. Release: pm-production.";
 
 export const COMPACT_POINTER =
   "Roblox Optimum active: re-read loaded skill invariants (server authority, cleanup, layout) before editing.\n" +
   "Run check_luau or `npx roblox-optimum --check <files>` before reporting Luau work done.";
+
+export const BUILD_NOTE =
+  "You built parts in Studio. When the build is done, call check_build of roblox-optimum with its container. It finds " +
+  "parts that hang in the air, faces that flicker, and parts that fall, which a screenshot hides. Fix what it names, then check again.";
+
+export const BUILD_REMINDER =
+  "Nobody checked the parts you built in Studio. Call check_build of roblox-optimum with their container now, fix what it " +
+  "names, and tell the user what is left. This reminder comes once.";
 
 function fromToolArgs(args) {
   let read = args;
@@ -286,9 +295,10 @@ function readSessionState(file) {
       seenHashes: Array.isArray(parsed.seenHashes) ? parsed.seenHashes : [],
       stopped: Array.isArray(parsed.stopped) ? parsed.stopped : [],
       created: Array.isArray(parsed.created) ? parsed.created : [],
+      build: typeof parsed.build === "string" ? parsed.build : "",
     };
   } catch {
-    return { pending: [], touched: [], seenHashes: [], stopped: [], created: [] };
+    return { pending: [], touched: [], seenHashes: [], stopped: [], created: [], build: "" };
   }
 }
 
@@ -300,7 +310,7 @@ function writeSessionState(file, state) {
 /**
  * Appends deduplicated findings and touched paths to the session queue file.
  */
-export function queueSessionReports(payload, checkedPaths, reports, sessionsDir = pluginDataDir("sessions")) {
+export function queueSessionReports(payload, checkedPaths, reports, sessionsDir = pluginDataDir("sessions"), advice = "") {
   cleanupStaleSessions(sessionsDir);
   const file = sessionQueuePath(payload, sessionsDir);
   const state = readSessionState(file);
@@ -324,7 +334,8 @@ export function queueSessionReports(payload, checkedPaths, reports, sessionsDir 
     added++;
   }
 
-  if (checkedPaths.length > 0 || added > 0) writeSessionState(file, state);
+  if (advice !== "") state.pending.push(advice);
+  if (checkedPaths.length > 0 || added > 0 || advice !== "") writeSessionState(file, state);
   return { added, file };
 }
 
@@ -355,7 +366,7 @@ export function checkUnstoppedTouched(payload, sessionsDir = pluginDataDir("sess
   const reports = remaining.map(checkFile).filter((r) => r.status === "problems");
 
   if (reports.length === 0) {
-    rmSync(file, { force: true });
+    if (state.build === "") rmSync(file, { force: true });
     return [];
   }
 
@@ -379,7 +390,7 @@ export function rememberSerious(payload, checkedPaths, reports, sessionsDir = pl
   const state = readSessionState(file);
   const clean = new Set(checkedPaths.map(normalizePath).filter((path) => !open.has(path)));
   const touched = [...new Set([...state.touched, ...open])].filter((path) => !clean.has(path));
-  if (touched.length === 0 && state.created.length === 0) rmSync(file, { force: true });
+  if (touched.length === 0 && state.created.length === 0 && state.build === "") rmSync(file, { force: true });
   else writeSessionState(file, { ...state, touched, stopped: state.stopped.filter((path) => !clean.has(path)) });
 }
 
@@ -393,6 +404,37 @@ export function rememberCreated(payload, reports, sessionsDir = pluginDataDir("s
   const file = sessionQueuePath(payload, sessionsDir);
   const state = readSessionState(file);
   writeSessionState(file, { ...state, created: [...new Set([...state.created, ...created])] });
+}
+
+/** Tells whether a tool call built parts in Studio, or checked what was built. */
+export function buildStep(payload) {
+  if (/(?:^|_)check_build$/.test(unwrapToolCall(payload).name)) return "checked";
+  const studio = studioSourceFromPayload(payload);
+  const builds = studio?.kind === "execute_luau" && studio.source.includes("Instance.new(") && PART_CLASS.test(studio.source);
+  return builds && resolveLintMode(payloadRoot(payload)) === "standard" ? "open" : "";
+}
+
+/**
+ * Keeps whether the parts an agent built are checked, and returns the note for the first build
+ * of a session.
+ */
+export function rememberBuild(payload, sessionsDir = pluginDataDir("sessions")) {
+  const step = buildStep(payload);
+  if (step === "") return "";
+  const file = sessionQueuePath(payload, sessionsDir);
+  const state = readSessionState(file);
+  writeSessionState(file, { ...state, build: step });
+  return step === "open" && state.build === "" ? BUILD_NOTE : "";
+}
+
+/** Returns the reminder for parts that were built and never checked, once per build. */
+export function takeOpenBuild(payload, sessionsDir = pluginDataDir("sessions")) {
+  const file = sessionQueuePath(payload, sessionsDir);
+  if (!existsSync(file)) return "";
+  const state = readSessionState(file);
+  if (state.build !== "open") return "";
+  writeSessionState(file, { ...state, build: "reminded" });
+  return BUILD_REMINDER;
 }
 
 /**
@@ -532,7 +574,9 @@ export async function runHook({ mode = "post-tool-use", adapter = null, stdinTex
         return result;
       },
       takeOpenNotes: () => takeOpenNotes(payload, sessionsDir),
-      queueSessionReports: (checkedPaths, reports) => queueSessionReports(payload, checkedPaths, reports, sessionsDir),
+      rememberBuild: () => rememberBuild(payload, sessionsDir),
+      takeOpenBuild: () => takeOpenBuild(payload, sessionsDir),
+      queueSessionReports: (checkedPaths, reports, advice) => queueSessionReports(payload, checkedPaths, reports, sessionsDir, advice),
       drainSessionPending: () => drainSessionPending(payload, sessionsDir),
       rememberSerious: (checkedPaths, reports) => rememberSerious(payload, checkedPaths, reports, sessionsDir),
       takeOpenSerious: () => takeOpenSerious(payload, sessionsDir),

@@ -11,7 +11,7 @@ import { parseFrontmatter } from "../core/pack-loader.mjs";
 import { HOME_PAGE, VERSION } from "../core/project.mjs";
 
 const ANTIGRAVITY_WRITES =
-  "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau)";
+  "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|call_mcp_tool|mcp_.+_(?:multi_edit|execute_luau|check_build)";
 
 /**
  * Antigravity's `ask` honors a standing "Always Allow" grant, so an Open Cloud write would run
@@ -206,14 +206,16 @@ function handleHook(event, payload, helpers) {
     ) {
       return { exitCode: 0, stdout: "{}" };
     }
+    const build = helpers.takeOpenBuild();
     const notes = helpers.takeOpenNotes();
     const reports = [...helpers.checkUnstoppedTouched(), ...notes];
-    if (reports.length === 0) return { exitCode: 0, stdout: "{}" };
-    const reminder = notes.length > 0 ? `${STYLE_REMINDER}\n\n` : "";
-    return {
-      exitCode: 0,
-      stdout: JSON.stringify({ decision: "continue", reason: `${reminder}${helpers.formatReport(reports)}` }),
-    };
+    const reason = [
+      ...(build === "" ? [] : [build]),
+      ...(notes.length > 0 ? [STYLE_REMINDER] : []),
+      ...(reports.length > 0 ? [helpers.formatReport(reports)] : []),
+    ];
+    if (reason.length === 0) return { exitCode: 0, stdout: "{}" };
+    return { exitCode: 0, stdout: JSON.stringify({ decision: "continue", reason: reason.join("\n\n") }) };
   }
 
   if (payload?.hookEventName === "PreInvocation" || (payload?.toolCall === undefined && payload?.hookEventName !== "PostToolUse")) {
@@ -232,7 +234,7 @@ function handleHook(event, payload, helpers) {
   }
 
   const { checkedPaths, reports } = helpers.evaluateWritePayload();
-  helpers.queueSessionReports(checkedPaths, reports);
+  helpers.queueSessionReports(checkedPaths, reports, helpers.rememberBuild());
   return { exitCode: 0, stdout: "{}" };
 }
 

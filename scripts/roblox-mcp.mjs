@@ -22,6 +22,7 @@ import {
   renderInspectorHtml,
 } from "./lib/mcp/inspector-app.mjs";
 import { notesText } from "./lib/core/report.mjs";
+import { checkBuild } from "./lib/mcp/studio-build.mjs";
 import { getSkill, listSkillResources, listSkills, readSkillResource } from "./lib/mcp/skills-extension.mjs";
 import { inspect, inspectStyle } from "./lib/validators/luau.mjs";
 import { classify, decide } from "./lib/validators/open-cloud.mjs";
@@ -39,7 +40,8 @@ const INSTRUCTIONS =
   "Roblox or Luau work: open the roblox-optimum skill that fits (eng-luau, eng-review, eng-debug, " +
   "studio-ops). Call get_standards once before writing Luau, check_luau after every edit, and " +
   "classify_open_cloud_call before an Open Cloud write. This holds whether or not the user names " +
-  "this server, and for source read out of Studio. Findings are one line each; explain_finding " +
+  "this server, and for source read out of Studio. Building with parts in Studio: open art-world, and call " +
+  "check_build after you build or move parts. Findings are one line each; explain_finding " +
   "expands one into the rule behind it. When Roblox Studio MCP tools are connected, read the " +
   "Studio MCP guide (resource roblox-optimum://references/studio-mcp.md) before the first Studio " +
   "write, and read every write back. Read roblox-optimum://references/open-cloud.md before any " +
@@ -226,6 +228,20 @@ export const TOOLS = [
     },
   },
   {
+    name: "check_build",
+    title: "Check a build of parts in the open Studio",
+    description:
+      "Looks in the open Roblox Studio for the faults in a build of parts that a screenshot hides: parts that hang in the air with the size of the gap, faces that flicker because two parts share one plane, parts that are not anchored, parts in one place twice, and parts left below the map. Call it after you build or move parts with execute_luau, fix what it names, and call it again. It only reads the place.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        container: { type: "string", description: "Path of the Model or Folder under Workspace, such as House or Map.Shops; defaults to all of Workspace." },
+        studio_id: { type: "string", description: "Id from list_roblox_studios. Needed only when several places are open." },
+      },
+    },
+  },
+  {
     name: "check_ui_spec",
     title: "Validate 2D UI and accessibility specification",
     description:
@@ -382,9 +398,6 @@ function fail(body) {
 }
 
 /**
- * Executes one MCP tool call and returns `{ content, structuredContent?, isError }`.
- */
-/**
  * The project whose `.roblox-optimum.json` lists dev universes. Claude Code passes it to stdio
  * servers as `CLAUDE_PROJECT_DIR`. Codex starts the server in the plugin folder and names no
  * project, so there the caller passes it.
@@ -393,6 +406,10 @@ function projectRoot(given) {
   return [given, process.env.CLAUDE_PROJECT_DIR].find((dir) => typeof dir === "string" && dir.trim() !== "") ?? process.cwd();
 }
 
+/**
+ * Executes one MCP tool call and returns `{ content, structuredContent?, isError }`, or a
+ * promise of it from a tool that has to ask Studio.
+ */
 export function runTool(name, args) {
   const given = args ?? {};
 
@@ -482,6 +499,12 @@ export function runTool(name, args) {
       : `Asset specification has ${result.count} finding(s):\n` +
         result.findings.map((f) => `  - [${f.severity}] ${f.field}: ${f.message} Fix: ${f.fix}`).join("\n");
     return { ...text(summary), structuredContent: result };
+  }
+
+  if (name === "check_build") {
+    const container = typeof given.container === "string" && given.container.trim() !== "" ? given.container.trim() : undefined;
+    const studioId = typeof given.studio_id === "string" && given.studio_id !== "" ? given.studio_id : undefined;
+    return checkBuild({ container, studioId }).then(text, (problem) => fail(`The build was not checked: ${problem.message}.`));
   }
 
   if (name === "check_ui_spec") {
@@ -577,6 +600,7 @@ export function handle(message) {
 
   if (method === "tools/call") {
     const result = runTool(params?.name, params?.arguments);
+    if (result instanceof Promise) return result.then((late) => reply(id, late));
     return result === null
       ? error(id, -32602, `Unknown tool: ${params?.name}`)
       : reply(id, result);
@@ -616,8 +640,9 @@ export function answer(message) {
   if (!Array.isArray(message)) return handle(message);
   if (message.length === 0) return error(null, -32600, "Invalid Request");
 
+  const given = (answers) => (answers.length === 0 ? null : answers);
   const answers = message.map((one) => handle(one)).filter((one) => one !== null);
-  return answers.length === 0 ? null : answers;
+  return answers.some((one) => one instanceof Promise) ? Promise.all(answers).then(given) : given(answers);
 }
 
 function send(message) {
@@ -646,7 +671,8 @@ function serve() {
       written = error(message?.id, -32603, `Internal error: ${e.message}`);
     }
 
-    if (written !== null) send(written);
+    if (written instanceof Promise) written.then(send);
+    else if (written !== null) send(written);
   });
 }
 

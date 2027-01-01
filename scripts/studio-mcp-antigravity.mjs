@@ -7,51 +7,15 @@
 
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { readdirSync, statSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
 
 import { guardStdoutPipe, ranAsScript } from "./lib/core/project.mjs";
+import { findStudioMcp, versionsRoot } from "./lib/mcp/studio-build.mjs";
 import { decide } from "./lib/validators/open-cloud.mjs";
+
+export { findStudioMcp, versionsRoot };
 
 /** The method Antigravity probes with, which no MCP server implements. */
 const PROBE = "server/discover";
-
-/**
- * Where Studio keeps one directory per installed version, each with its own copy of the server.
- * An empty variable counts as unset, since it would make the path relative to wherever this runs.
- */
-export function versionsRoot() {
-  const local = process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local");
-  return join(local, "Roblox", "Versions");
-}
-
-/**
- * The most recently installed copy of StudioMCP.exe, or null when Studio is not installed. Studio
- * leaves older versions in place after an update, so the newest directory is the live one and a
- * hardcoded path goes stale on the next update.
- */
-export function findStudioMcp(root = versionsRoot()) {
-  if (process.platform === "darwin" && root === versionsRoot()) {
-    const macBinary = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP";
-    if (existsSync(macBinary)) return macBinary;
-  }
-  if (!existsSync(root)) return null;
-
-  const found = readdirSync(root)
-    .map((name) => join(root, name, "StudioMCP.exe"))
-    .map((path) => {
-      try {
-        return { path, at: statSync(path).mtimeMs };
-      } catch {
-        return null;
-      }
-    })
-    .filter((copy) => copy !== null)
-    .sort((a, b) => b.at - a.at);
-
-  return found[0]?.path ?? null;
-}
 
 /**
  * The reply to send for a message, or null to forward it. The probe gets a legacy server's

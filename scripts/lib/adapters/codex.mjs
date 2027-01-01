@@ -112,7 +112,7 @@ function compileArtifacts(catalog) {
       ],
       PostToolUse: [
         {
-          matcher: "^(apply_patch|Edit|Write|mcp__.*__(multi_edit|execute_luau))$",
+          matcher: "^(apply_patch|Edit|Write|mcp__.*__(multi_edit|execute_luau|check_build))$",
           hooks: [
             commandEntry("--hook codex", {
               timeout: 15,

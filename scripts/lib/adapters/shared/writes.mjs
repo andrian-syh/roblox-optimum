@@ -17,24 +17,31 @@ export const STYLE_REMINDER =
 export function writeReply(helpers) {
   const { checkedPaths, reports } = helpers.evaluateWritePayload();
   helpers.rememberSerious(checkedPaths, reports);
-  if (reports.length === 0) return { exitCode: 0, stdout: "" };
+  const advice = helpers.rememberBuild();
+  const context = [...(reports.length > 0 ? [helpers.formatReport(reports)] : []), ...(advice === "" ? [] : [advice])].join("\n");
+  if (context === "") return { exitCode: 0, stdout: "" };
   return {
     exitCode: 0,
-    stdout: JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: helpers.formatReport(reports) },
-    }),
+    stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } }),
   };
 }
 
 /**
- * Lets the agent go on once when a serious finding is open, or a style note in a script it
- * created, and never twice in a row.
+ * Lets the agent go on once when a serious finding is open, a style note in a script it created,
+ * or a build in Studio that nobody checked, and never twice in a row.
  */
 export function stopReply(payload, helpers) {
   if (payload?.stop_hook_active === true) return { exitCode: 0, stdout: "" };
   const serious = helpers.takeOpenSerious();
   const notes = helpers.takeOpenNotes();
-  if (serious.length + notes.length === 0) return { exitCode: 0, stdout: "" };
-  const reason = [...(serious.length > 0 ? [REMINDER] : []), ...(notes.length > 0 ? [STYLE_REMINDER] : []), helpers.formatReport([...serious, ...notes])];
+  const build = helpers.takeOpenBuild();
+  const reports = [...serious, ...notes];
+  const reason = [
+    ...(build === "" ? [] : [build]),
+    ...(serious.length > 0 ? [REMINDER] : []),
+    ...(notes.length > 0 ? [STYLE_REMINDER] : []),
+    ...(reports.length > 0 ? [helpers.formatReport(reports)] : []),
+  ];
+  if (reason.length === 0) return { exitCode: 0, stdout: "" };
   return { exitCode: 0, stdout: JSON.stringify({ decision: "block", reason: reason.join("\n\n") }) };
 }
