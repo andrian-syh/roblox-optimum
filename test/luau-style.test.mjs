@@ -4,7 +4,7 @@
  */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,7 +17,7 @@ import { formatReport } from "../scripts/lib/core/report.mjs";
 import { inspect, inspectStyle } from "../scripts/lib/validators/luau.mjs";
 import { codeShape, invariantCard, runTool } from "../scripts/roblox-mcp.mjs";
 
-const REFERENCES = new URL("../packs/engineering/skills/eng-luau/", import.meta.url);
+const PACKS = new URL("../packs/", import.meta.url);
 
 const script = (functions, variables = "local a = 1") => `-- // VARIABLES // --
 ${variables}
@@ -113,6 +113,11 @@ test("a new script follows a project that shows a style of its own", () => {
     assert.equal(evaluateWritePayload(payload).reports.length, 1, "short and vendored scripts prove no style");
     writeFileSync(join(dir, "Shop", "Items.luau"), long);
     assert.equal(evaluateWritePayload(payload).reports.length, 0);
+    const game = join(dir, "game");
+    mkdirSync(join(game, ".git"), { recursive: true });
+    writeFileSync(join(game, "New.luau"), source);
+    const inRepository = { ...payload, tool_input: { ...payload.tool_input, file_path: join(game, "New.luau") } };
+    assert.equal(evaluateWritePayload(inRepository).reports.length, 1, "scripts outside the repository prove no style");
     writeFileSync(join(dir, "Pets", "Main.luau"), script("print(1)"));
     assert.equal(evaluateWritePayload(payload).reports.length, 1);
   } finally {
@@ -194,9 +199,10 @@ for (const adapter of [claudeAdapter, codexAdapter, antigravityAdapter]) {
 }
 
 test("the scripts that agents copy pass every check and note", () => {
-  for (const page of ["SKILL.md", "references/templates.md", "references/module-design.md"]) {
-    const blocks = [...readFileSync(new URL(page, REFERENCES), "utf8").replace(/\r\n/g, "\n").matchAll(/```lua\n([\s\S]*?)```/g)].map(([, code]) => code);
-    assert.ok(blocks.length > 0, page);
+  const pages = readdirSync(PACKS, { recursive: true }).filter((page) => page.endsWith(".md") && !page.endsWith("section-layout.md"));
+  assert.ok(pages.length > 50);
+  for (const page of pages) {
+    const blocks = [...readFileSync(new URL(page.replaceAll("\\", "/"), PACKS), "utf8").replace(/\r\n/g, "\n").matchAll(/```lua\n([\s\S]*?)```/g)].map(([, code]) => code);
     for (const block of blocks) assert.deepEqual([...inspect(block), ...inspectStyle(block)], [], `${page}: ${block.slice(0, 80)}`);
   }
 });

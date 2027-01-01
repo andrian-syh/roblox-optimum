@@ -54,7 +54,7 @@ ROBLOX LUAU SKILL - INVARIANT CARD
 4  Clean up everything created. Every connection has an owner and a teardown path.
 5  No avoidable per-frame garbage. Never poll what has a signal.
    Cold paths are exempt, and periodic work on a timer is scheduling.
-6  UpdateAsync + backoff. Save on PlayerRemoving. BindToClose waits until every
+6  UpdateAsync that checks what is stored + backoff. Save on PlayerRemoving. BindToClose waits until every
    save has finished, also one that PlayerRemoving already started.
    A purchase and its PurchaseId are saved in the same write.
 7  Re-validate after every yield: player gone? instance dead? session changed?

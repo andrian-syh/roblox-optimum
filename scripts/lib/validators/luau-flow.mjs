@@ -14,7 +14,11 @@ const PLAYER_SIGNAL = /\b(?:PlayerAdded|CharacterAdded|OnServerEvent)\s*:\s*Conn
 const RUNS_BARE = /(?:[:.]\s*(?:Connect|Once|ConnectParallel)|\bBindToClose|\btask\s*\.\s*(?:spawn|defer|delay))$/;
 /** A stored flag or fixed value, which has no newer progress to overwrite. */
 const CONSTANT_VALUE = /,\s*(?:true|false|[\d.]+)?\s*$/;
-const OVERWRITES = "DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync()";
+const OVERWRITES = "DataStore:SetAsync() on player data overwrites whatever another server saved. Use UpdateAsync() and read the stored value in its callback";
+const PLAYER_KEY = /\.\s*UserId\b|\buser_?id\b/i;
+const HAS_LOCK = /\b[Ll]ock|[a-z_]Lock|\bLOCK|_LOCK|MemoryStore/;
+const IGNORES_STORED =
+  "UpdateAsync ignores the stored data: this overwrites whatever another server saved, like SetAsync(). Check in the callback that this server still owns the key, or change the value it receives";
 const PROTECTED = /(?:^|[^\w.:])x?pcall$/;
 
 function parameters(text) {
@@ -175,31 +179,52 @@ function shutdownFindings(code, functions) {
   return found;
 }
 
+/**
+ * Tells whether the callback written in place for a player key returns data without using any of
+ * its parameters, or only looks at their type. A lock kept elsewhere in the file can make that right.
+ */
+function ignoresStored(code, functions, open, args) {
+  if (HAS_LOCK.test(code)) return false;
+  const callback = functions.find((fn) => fn.start > open && fn.start < open + args.length);
+  if (!callback || !PLAYER_KEY.test(code.slice(open, callback.start))) return false;
+  const body = bodyOf(code, callback);
+  const returns = [...withoutClosures(body).matchAll(/\breturn\b([^\n;]*)/g)].map(([, value]) => value.trim());
+  const isData = returns.some((value) => value !== "" && !/^(?:nil|true|false|[\d.]+)\b/.test(value));
+  return isData && !callback.parameters.some((name) => {
+    const kindOnly = new RegExp(`\\btype(?:of)?\\s*\\(\\s*${name}\\s*\\)|${word(name)}\\s*[~=]=\\s*nil\\b`, "g");
+    return new RegExp(word(name)).test(body.replace(kindOnly, ""));
+  });
+}
+
+/**
+ * Lists the requests to a data store, called directly or handed to pcall as `store.SetAsync, store`.
+ */
+function storeCalls(code, stores) {
+  const store = `(?<![\\w.:])(${stores.join("|")})`;
+  const method = "(GetAsync|SetAsync|UpdateAsync|RemoveAsync|IncrementAsync)";
+  const direct = [...code.matchAll(new RegExp(`${store}\\s*:\\s*${method}\\s*\\(`, "g"))].map((call) => ({ call, open: call.index + call[0].length - 1, isPassed: false }));
+  const passed = [...code.matchAll(new RegExp(`${store}\\.${method}\\s*,\\s*\\1\\s*,`, "g"))].map((call) => ({ call, open: code.lastIndexOf("(", call.index), isPassed: true }));
+  return [...direct, ...passed].map(({ call, open, isPassed }) => ({ index: call.index, method: call[2], open, isPassed, args: code.slice(open, matching(code, open)) }));
+}
+
 function dataFindings(code, functions) {
   const stores = storeNames(code);
   if (stores.length === 0) return [];
   const found = [];
-  const calls = [...code.matchAll(new RegExp(`(?<![\\w.:])(${stores.join("|")})\\s*:\\s*(GetAsync|SetAsync|UpdateAsync|RemoveAsync|IncrementAsync)\\s*\\(`, "g"))];
+  const calls = storeCalls(code, stores);
 
-  for (const call of calls) {
-    const args = code.slice(call.index + call[0].length - 1, matching(code, call.index + call[0].length - 1));
-    if (call[2] === "SetAsync" && /\.\s*UserId\b/.test(args) && !CONSTANT_VALUE.test(args)) {
-      found.push([call.index, OVERWRITES]);
+  for (const { index, method, open, args, isPassed } of calls) {
+    if (method === "SetAsync" && PLAYER_KEY.test(args) && !CONSTANT_VALUE.test(args)) found.push([index, OVERWRITES]);
+    if (method === "UpdateAsync" && ignoresStored(code, functions, open, args)) found.push([index, IGNORES_STORED]);
+    if (!isPassed && runsUnguarded(code, functions, index)) {
+      found.push([index, `DataStore call without pcall: ${method}() can fail, and the error stops this function. Wrap it in pcall and retry`]);
     }
-    if (runsUnguarded(code, functions, call.index)) {
-      found.push([call.index, `DataStore call without pcall: ${call[2]}() can fail, and the error stops this function. Wrap it in pcall and retry`]);
-    }
-  }
-
-  const passed = new RegExp(`(?<![\\w.:])(${stores.join("|")})\\.SetAsync\\s*,\\s*\\1\\s*,([^\\n]*)\\)`, "g");
-  for (const call of code.matchAll(passed)) {
-    if (/\.\s*UserId\b/.test(call[2]) && !CONSTANT_VALUE.test(call[2])) found.push([call.index, OVERWRITES]);
   }
 
   const isModule = new RegExp(`(?:^|\\n)return\\b[^\\n]*\\s*$`).test(code.trimEnd());
   if (!isModule && !/\bBindToClose\b/.test(code)) {
     const saving = handlersOf(code, functions, /\bPlayerRemoving\s*:\s*Connect$/).find((fn) =>
-      calls.some((call) => call.index >= fn.from && call.index < fn.to && /^(?:Set|Update)Async$/.test(call[2])),
+      calls.some((call) => call.index >= fn.from && call.index < fn.to && /^(?:Set|Update)Async$/.test(call.method)),
     );
     if (saving) found.push([saving.start, "PlayerRemoving save without BindToClose: a shutdown can end the server before the save finishes. Add game:BindToClose() and wait for every save"]);
   }

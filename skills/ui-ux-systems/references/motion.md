@@ -59,20 +59,23 @@ A client `ModuleScript`. Every move honors Reduce Motion, cancels the previous m
 
 ```lua
 -- // VARIABLES // --
+-- | Services | --
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 
-local Motion = {}
-
+-- | Configuration | --
 local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local OPEN = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local CLOSE = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local INSTANT = TweenInfo.new(0)
 local MAX_FLIGHTS = 10
 
+-- | State Management | --
 local playing: { [Instance]: Tween } = setmetatable({}, { __mode = "k" }) :: any
 local counting: { [TextLabel]: NumberValue } = setmetatable({}, { __mode = "k" }) :: any
 local flights = 0
+
+local Motion = {}
 
 
 -- // FUNCTIONS // --

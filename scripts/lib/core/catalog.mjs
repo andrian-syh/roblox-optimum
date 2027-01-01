@@ -700,6 +700,16 @@ export const EXPLANATIONS = {
     instead: "UpdateAsync, which reads and writes in one step, or a session-locking library such as ProfileStore.",
     read: "patterns/data.md",
   },
+  "UpdateAsync ignores the stored data": {
+    serious: true,
+    why:
+      "UpdateAsync protects a save only when the callback looks at what is stored. When a player changes servers, " +
+      "the old server can otherwise write its copy over newer progress or a purchase.",
+    instead:
+      "A callback that returns nil when another session owns the key, with the lock in the key metadata, or one that " +
+      "changes the value it receives. ProfileStore does this for you.",
+    read: "templates.md",
+  },
   "DataStore call without pcall": {
     serious: true,
     why:

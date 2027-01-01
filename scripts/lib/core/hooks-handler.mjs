@@ -9,7 +9,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 
 import { isSerious } from "./catalog.mjs";
 import { triggerBackgroundSyncIfStale, writeAtomic } from "./currency-sync.mjs";
-import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, readProjectConfig, readStdin, VENDOR } from "./project.mjs";
+import { CLI_SCRIPT, guardStdoutPipe, isRobloxProject, normalizePath, pluginDataDir, projectDirs, readProjectConfig, readStdin, VENDOR } from "./project.mjs";
 
 export { guardStdoutPipe };
 import { formatReport } from "./report.mjs";
@@ -105,22 +105,25 @@ export function writtenLines(payload) {
 
 /**
  * Tells whether a project shows a house style without the three sections: at least three scripts
- * long enough to need headers, and none that has them.
+ * long enough to need headers, and none that has them. Looks no further than the repository.
  */
 function hasOwnLayout(path, root) {
-  const folders = new Set([dirname(path), root].map((folder) => resolve(folder)));
+  const top = projectDirs(dirname(path)).at(-1);
+  const folders = new Set([dirname(path), existsSync(join(top, ".git")) ? top : resolve(root)]);
   let sampled = 0;
   let longScripts = 0;
   for (const folder of folders) {
     if (sampled++ >= SAMPLED_FOLDERS || longScripts >= SAMPLED_SCRIPTS) break;
-    for (const entry of readdirSync(folder, { withFileTypes: true })) {
-      const full = join(folder, entry.name);
-      if (entry.isDirectory() && !entry.name.startsWith(".") && !VENDOR.includes(entry.name)) folders.add(full);
-      if (!entry.isFile() || !/\.luau?$/i.test(entry.name) || normalizePath(full) === normalizePath(path)) continue;
-      const text = readFileSync(full, "utf8");
-      if (/^-- (?:\/\/|\|) /m.test(text)) return false;
-      if (text.split("\n").length > SHORT_SCRIPT) longScripts++;
-    }
+    try {
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const full = join(folder, entry.name);
+        if (entry.isDirectory() && !entry.name.startsWith(".") && !VENDOR.includes(entry.name)) folders.add(full);
+        if (!entry.isFile() || !/\.luau?$/i.test(entry.name) || normalizePath(full) === normalizePath(path)) continue;
+        const text = readFileSync(full, "utf8");
+        if (/^-- (?:\/\/|\|) /m.test(text)) return false;
+        if (text.split("\n").length > SHORT_SCRIPT) longScripts++;
+      }
+    } catch {}
   }
   return longScripts >= 3;
 }

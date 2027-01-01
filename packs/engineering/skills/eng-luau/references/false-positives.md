@@ -21,7 +21,7 @@ Severity follows the *context*, not the pattern. These pairs decide most mis-sev
 | Shape | This context | That context |
 |---|---|---|
 | Attribute holding player state | Public display state (nameplate, round timer, a balance already on the leaderboard): not a finding | State the design keeps hidden (an enemy's cooldowns, a damage multiplier, an unrevealed roll): **Correctness**: every client can read it. Never Blocker, since a client cannot write it back |
-| `SetAsync` on a key | Hot key with concurrent server writers: **Blocker/Correctness** (lost updates) | Per-player key written from one code path: Advisory at most (prefer `UpdateAsync` going forward) |
+| `SetAsync` on a key | Hot key with concurrent server writers: **Blocker/Correctness** (lost updates) | Per-player key under a session lock, or a flag that never changes: Advisory at most. Without a lock the server a player left can save last, so it is **Correctness** there too, also as an `UpdateAsync` that ignores the stored value |
 | Connection created per spawn/event | Cleared in `CharacterRemoving`/`PlayerRemoving`/a bag: fine | Owner outlives the object with no teardown anywhere: **Blocker** if unbounded per join |
 | Deprecated API in touched code | On the path this task modifies: **Correctness**, propose replacement | Untouched legacy far from the change: Advisory mention at most; never refactor unasked |
 | Missing validation | Client-reachable remote or teleport data: **Blocker** | Server-to-server bindable or module call: not a finding |

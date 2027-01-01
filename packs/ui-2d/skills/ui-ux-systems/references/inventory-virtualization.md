@@ -33,19 +33,22 @@ The module below is a client `ModuleScript`. It reads the frame's size and scrol
 
 ```lua
 -- // VARIABLES // --
+-- | Services | --
 local GuiService = game:GetService("GuiService")
 
-local ROUNDING = 0.5
-
-local VirtualGrid = {}
-VirtualGrid.__index = VirtualGrid
-
+-- | Configuration | --
 export type Options = {
 	cellSize: Vector2,
 	gap: number,
 	createCell: () -> GuiObject,
 	bindCell: (cell: GuiObject, item: any?, index: number) -> (),
 }
+
+local ROUNDING = 0.5
+
+-- | State Management | --
+local VirtualGrid = {}
+VirtualGrid.__index = VirtualGrid
 
 type Grid = typeof(setmetatable({} :: {
 	frame: ScrollingFrame,

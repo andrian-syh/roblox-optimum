@@ -110,18 +110,23 @@ game:BindToClose(onClose)
 -- // VARIABLES // --
 -- | Services | --
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 
 -- | Configuration | --
 export type SaveData = { coins: number, level: number }
 
+type Session = { data: SaveData, lockId: string }
+
 local STORE_NAME = "PlayerData"
-local MAX_ATTEMPTS = 3
+local MAX_ATTEMPTS = 5
 local RETRY_BASE_DELAY = 1
+local AUTOSAVE_INTERVAL = 180
+local LOCK_EXPIRY = 600
 local DEFAULT_DATA: SaveData = { coins = 0, level = 1 }
 
 -- | State Management | --
 local store = DataStoreService:GetDataStore(STORE_NAME)
-local sessions: { [Player]: { data: SaveData, saveable: boolean } } = {}
+local sessions: { [Player]: Session } = {}
 local runningSaves = 0
 
 local PlayerData = {}
@@ -159,33 +164,100 @@ local function withRetry<T>(operation: () -> T): (boolean, T?)
 	return false, nil
 end
 
-
--- | Public | --
 --[[
-	Makes the player's persistent data available for this session. A session whose stored
-	data could not be read is kept but never saved, so it cannot overwrite that data.
-
-	@return boolean -- False when the stored data was unreadable or the player has left
+	Tells whether another session still owns the stored data. Ownership ends when its server
+	has stopped refreshing it, so a crash cannot lock a player out for good.
 ]]
-function PlayerData.Load(player: Player): boolean
-	local ok, stored = withRetry(function()
-		return store:GetAsync(`player_{player.UserId}`)
-	end)
-
-	if not player.Parent then
+local function isOwnedByOther(keyInfo: DataStoreKeyInfo?, lockId: string): boolean
+	if not keyInfo then
 		return false
 	end
 
-	sessions[player] = {
-		data = if ok and stored ~= nil then stored else table.clone(DEFAULT_DATA),
-		saveable = ok,
-	}
+	local owner = keyInfo:GetMetadata().lockId
+	local age = os.time() - keyInfo.UpdatedTime // 1000
 
-	return ok
+	return owner ~= nil and owner ~= lockId and age < LOCK_EXPIRY
 end
 
 --[[
-	Persists the player's session data and releases it.
+	Persists a session unless another one has taken over the stored data.
+
+	@param lock { [string]: string } -- The ownership to leave behind; empty gives it up
+	@return boolean -- Whether the data reached the store
+]]
+local function write(player: Player, session: Session, lock: { [string]: string }): boolean
+	runningSaves += 1
+
+	local ok, saved = withRetry(function()
+		return store:UpdateAsync(`player_{player.UserId}`, function(_, keyInfo: DataStoreKeyInfo?)
+			if not keyInfo or keyInfo:GetMetadata().lockId ~= session.lockId then
+				return nil
+			end
+
+			return session.data, { player.UserId }, lock
+		end)
+	end)
+
+	runningSaves -= 1
+
+	return ok and saved ~= nil
+end
+
+--[[
+	Persists every active session at intervals, which also keeps its ownership alive.
+]]
+local function autosave()
+	while true do
+		task.wait(AUTOSAVE_INTERVAL)
+
+		for player, session in sessions do
+			task.spawn(write, player, session, { lockId = session.lockId })
+		end
+	end
+end
+
+
+-- | Public | --
+--[[
+	Makes the player's persistent data available for this session, waiting while the previous
+	server still writes it.
+
+	@return boolean -- False when the data could not be claimed or the player has left
+]]
+function PlayerData.Load(player: Player): boolean
+	local lockId = HttpService:GenerateGUID(false)
+
+	local ok, data = withRetry(function(): SaveData
+		local claimed = store:UpdateAsync(`player_{player.UserId}`, function(stored: SaveData?, keyInfo: DataStoreKeyInfo?)
+			if isOwnedByOther(keyInfo, lockId) then
+				return nil
+			end
+
+			return stored or table.clone(DEFAULT_DATA), { player.UserId }, { lockId = lockId }
+		end)
+
+		return assert(claimed, "another server still owns this data")
+	end)
+
+	if not ok or not data then
+		return false
+	end
+
+	local session: Session = { data = data, lockId = lockId }
+
+	if not player.Parent then
+		write(player, session, {})
+
+		return false
+	end
+
+	sessions[player] = session
+
+	return true
+end
+
+--[[
+	Persists the player's session data and ends the session.
 
 	@return boolean -- Whether the data reached the store
 ]]
@@ -198,26 +270,12 @@ function PlayerData.Save(player: Player): boolean
 
 	sessions[player] = nil
 
-	if not session.saveable then
-		return false
-	end
-
-	runningSaves += 1
-
-	local ok = withRetry(function()
-		return store:UpdateAsync(`player_{player.UserId}`, function()
-			return session.data
-		end)
-	end)
-
-	runningSaves -= 1
-
-	return ok
+	return write(player, session, {})
 end
 
 --[[
-	Persists the data of every active player, returning only once no save is left running,
-	including those that began before this call.
+	Ends every active session, returning only once no save is left running, including those
+	that began before this call.
 ]]
 function PlayerData.SaveAll()
 	for player in sessions do
@@ -231,6 +289,8 @@ end
 
 
 -- // INITIALIZATION // --
+task.spawn(autosave)
+
 return PlayerData
 ```
 
@@ -288,4 +348,8 @@ updateCoinDisplay()
   - **Moonwave tag syntax.** `@param <name> <type> -- <description>` and `@return <type> -- <description>`, present only where they say something the signature does not. The blocks with no tags are correct: their signatures already speak for themselves.
 - **No in-body comments.** The templates carry zero prose comments inside any body: the "players already present" case lives in `onPlayerAdded`'s description and the loop's own shape (`GetPlayers` sweep through the same join path), not in a note beside it. That is the standard everywhere: when a statement seems to need a note, rename or restructure until it does not, and put contract-level reasoning in the block above ([section-layout.md](section-layout.md#in-body-comments-banned-self-documenting-code-instead)).
 - The templates carry no strictness header on purpose. `--!strict` is opt-in per SKILL.md: match the project's strictness and never add it unbidden.
-- The ModuleScript's load fails loud ([patterns/data.md](patterns/data.md#failure-policy-what-happens-after-the-last-retry)): a session whose stored data could not be read is never saved, `Load` reports it, and the Server Script tells the player. A save releases the session before it yields, so `PlayerRemoving` and `BindToClose` racing for the same player write once, and `SaveAll` waits for the count of running saves, not only for the ones it starts. A guard such as `if saving[player] then return end` without that wait lets the server close in the middle of the save that `PlayerRemoving` began. For the same reason, never connect `SaveAll` to `game.ServerRestartScheduled`: players are still in the game, and a released session saves nothing after it. Flush there with a save that keeps the session open.
+- **One server owns a player's data at a time.** `Load` writes a lock into the metadata of the key, in the same `UpdateAsync` that reads the data, and every save checks it first. Without the lock, a server the player just left can overwrite what the next one saved, which loses progress and duplicates items ([Roblox](https://create.roblox.com/docs/cloud-services/data-stores/player-data-purchasing#session-locking)) [Roblox]. Metadata stands beside the value, so existing saves keep their shape. Another script that writes the same key must use this module, because a write without metadata removes the lock. ProfileStore does the same with more care ([community-libraries.md](community-libraries.md#data-profilestore--profileservice)).
+- `UpdateAsync` alone protects nothing. A callback that ignores the stored value and its key info overwrites it like `SetAsync`.
+- **Loading fails loud** ([patterns/data.md](patterns/data.md#failure-policy-what-happens-after-the-last-retry)): without a claim there is no session, so nothing is ever saved over the stored data, and the Server Script tells the player.
+- **Shutdown waits for every save.** `Save` ends the session before it yields, so `PlayerRemoving` and `BindToClose` racing for the same player write once, and `SaveAll` waits for the count of running saves, also those it did not start. A guard such as `if saving[player] then return end` without that wait lets the server close in the middle of the save that `PlayerRemoving` began. Never connect `SaveAll` to `game.ServerRestartScheduled`, because players are still in the game and an ended session saves nothing after it. Save there as `autosave` does.
+- Keep `LOCK_EXPIRY` well above `AUTOSAVE_INTERVAL`, or a server that is still running loses its claim.

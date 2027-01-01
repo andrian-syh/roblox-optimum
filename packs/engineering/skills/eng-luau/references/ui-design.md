@@ -100,8 +100,10 @@ The read-back in step 1, as one call:
 
 ```lua
 -- // VARIABLES // --
+-- | Services | --
 local Players = game:GetService("Players")
 
+-- | Configuration | --
 local TOUCH_FLOOR = 44
 
 
