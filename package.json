@@ -1,6 +1,6 @@
 {
   "name": "roblox-optimum",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
   "keywords": [
     "roblox",

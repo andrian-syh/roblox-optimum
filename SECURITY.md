@@ -20,7 +20,7 @@ We aim to confirm your report within 3 business days, give a first assessment wi
 
 | Version | Security fixes |
 | :--- | :--- |
-| 2.2.x | Yes |
+| 2.3.x | Yes |
 | Older | No. Update to the latest release. |
 
 ## What each part reads and sends

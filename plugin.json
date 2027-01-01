@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "roblox-optimum",
   "displayName": "Roblox Optimum",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Roblox and Luau skills for AI coding agents, with checks that run on every script they write.",
   "author": {
     "name": "andrian-syh",

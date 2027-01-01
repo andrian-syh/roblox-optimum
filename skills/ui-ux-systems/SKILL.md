@@ -4,7 +4,7 @@ description: "Builds and repairs Roblox screens (HUDs, shops, menus, inventories
 license: MIT
 compatibility: "Roblox Studio 750+, StyleSheet/StyleEditor, Fusion, React-Lua, Vide"
 metadata:
-  version: "2.2.2"
+  version: "2.3.0"
   pack: "ui-2d"
 ---
 

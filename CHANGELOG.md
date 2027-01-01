@@ -4,6 +4,42 @@ All notable changes to this project are documented in this file. Changes that af
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2027-01-02
+
+Agents now check what they build. In Studio and in Blender, a check names the faults that a screenshot hides, with their place and size: parts in the air, models with holes, and screens that only fit the window you look at.
+
+After the update, Codex users trust the hooks again in `/hooks`.
+
+### Added
+
+- Added the tool `check_build`, which finds parts in the open Studio that hang in the air, flicker, or fall.
+- Added the tool `check_screen`, which measures the UI in Studio on phones, a tablet, and a TV and names its faults.
+- Added a note after an agent builds parts or screens in Studio, and one reminder when it never ran the check.
+- Added a mesh check for Blender that finds floating pieces, flicker, inward faces, holes, and a wrong FBX scale.
+- Added a picture from four sides to the mesh check, next to a figure of 5 studs.
+- Added a guide to building in Studio with code, with a tested `ProceduralModel` and a function that closes gaps.
+- Added floating pieces, flicker, inward faces, and UVs outside the texture to `check_asset_spec`.
+- Added three lighting setups with the numbers that Roblox publishes, and the order in which to light a place.
+- Added the steps to build and check a screen in Studio to the UI skills, with rules for young players and for offers.
+- Added the size and place of Roblox's touch controls, and the top bar that the Edit view leaves out.
+- Added design tokens from a JSON file, and a table that turns them into `StyleSheet` attributes.
+- Added version 2 of Google Stitch and its command line, the server in Illustrator (Beta), and the Penpot importer.
+
+### Changed
+
+- Changed the skill guide to send requests for builds made of parts to `art-world`.
+- Changed the texture guidance to tell plain color maps from `SurfaceAppearance` maps, which may be far denser.
+- Changed the baking guidance to cover cages, triangulation, and the image node that Blender needs.
+- Changed the checking order for UI to start with `check_screen`, and `check_ui_spec` to cover what it cannot measure.
+
+### Fixed
+
+- Fixed the mesh script, which reported closed shells that only touch as holes.
+- Fixed the scale note for Roblox's import skill, which could make a correct model 3.57 times too large.
+- Fixed outdated facts about CSG on meshes, `RenderFidelity`, mesh streaming, and the Device Simulator.
+- Fixed the advice on Styling Transitions, which belong on the base rule to play in both directions.
+- Fixed outdated facts about TV remotes, phone orientation, `UIBlur`, and the Figma and Adobe servers.
+
 ## [2.2.2] - 2027-01-01
 
 Agents now save player data more safely and write new scripts in one shape. A server that a player just left could overwrite what the next one had saved. The new save template prevents that, and a new check finds saves that ignore the stored data. New code also gets style notes, which never change the exit code of `--check`. To turn them off, set `lintMode` to `hazards-only`.
@@ -1172,6 +1208,7 @@ Upgrading: run `npx roblox-optimum install --global --force` to replace plugin c
 - Added the `ask`, `bal`, and `go` supervision levels.
 - Added `npx roblox-optimum install` for Claude Code, Cursor, Antigravity, GitHub Copilot, Codex, Windsurf, Cline, Kiro, Qoder, and Qwen Code.
 
+[2.3.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.2...v2.3.0
 [2.2.2]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/andrian-syh/roblox-optimum/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/andrian-syh/roblox-optimum/compare/v2.1.6...v2.2.0

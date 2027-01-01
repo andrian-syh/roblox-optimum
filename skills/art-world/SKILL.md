@@ -4,7 +4,7 @@ description: "Builds Roblox worlds and everything made of parts in Studio (house
 license: MIT
 compatibility: "Roblox Studio 750+, StreamingEnabled, SLIM, Expanded Terrain, Avatar Joint Upgrade, Audio API"
 metadata:
-  version: "2.2.2"
+  version: "2.3.0"
   pack: "art-3d-ugc"
 ---
 

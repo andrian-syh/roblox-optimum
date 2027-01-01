@@ -4,7 +4,7 @@ description: "Roblox and Luau coding standards for writing or refactoring gamepl
 license: MIT
 compatibility: "Roblox Studio, Rojo, Argon, Azul, Wally, ProfileStore, Trove, Knit, Fusion"
 metadata:
-  version: "2.2.2"
+  version: "2.3.0"
   pack: "engineering"
 argument-hint: "[ask|bal|go] [task]"
 ---
