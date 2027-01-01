@@ -151,3 +151,10 @@ test("open geometry is reported from a measured edge count", () => {
   assert.match(first(16).message, /16 edges/);
   for (const bad of ["0", -1, 1.5, Number.NaN]) assert.equal(first(bad).code, "invalid-value", String(bad));
 });
+
+test("faults in the shape are reported from the counts of roblox_mesh.py", () => {
+  const clean = { kind: "prop", uvOverflow: 0, floatingShells: 0, insideOutShells: 0, flickeringFaces: 0 };
+  assert.equal(checkAssetSpec(clean).clean, true);
+  const codes = checkAssetSpec({ kind: "prop", uvOverflow: 0.5, floatingShells: 2, insideOutShells: 1, flickeringFaces: 3 }).findings.map(({ code }) => code);
+  assert.deepEqual(codes, ["uvs-outside-texture", "floating-shells", "inside-out-shells", "flickering-faces"]);
+});

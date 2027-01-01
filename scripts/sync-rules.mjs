@@ -24,7 +24,7 @@ const RULE_FRONTMATTER = [
 
 function collectTree(dir, out = new Map(), base = dir) {
   if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir).sort()) {
+  for (const name of readdirSync(dir).filter((entry) => entry !== "__pycache__").sort()) {
     const full = join(dir, name);
     const rel = relative(base, full).split("\\").join("/");
     if (statSync(full).isDirectory()) collectTree(full, out, base);

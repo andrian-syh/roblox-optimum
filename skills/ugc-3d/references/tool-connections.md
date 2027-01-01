@@ -43,7 +43,7 @@ Work on a copy of the `.blend`, and save before every scripted change. Safe mode
 ### Headless Blender
 
 ```bash
-blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python roblox_mesh.py -- model.glb report.json
+blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python <skill folder>/scripts/roblox_mesh.py -- model.glb report.json model.png
 ```
 
 Blender reads arguments in order, so keep the safety flags before `--python`; everything after `--` goes to the script **[Vendor]** ([Command line arguments](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html)). `--python-exit-code 1` makes a failed script fail the command.

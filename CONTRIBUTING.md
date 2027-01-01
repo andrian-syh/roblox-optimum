@@ -66,7 +66,7 @@ node scripts/build-packs.mjs
 - Tests run offline with an empty cache.
 - Run a new test against the old code first and watch it fail.
 - Use the real input shape of the agent in fixtures, and neutral names instead of code from a private game.
-- Users run the scripts printed in a reference page, so a test extracts each script from the page and runs it.
+- Users run the scripts that a skill contains or prints on a reference page, so a test runs each one.
 - Agents copy the Luau examples in the packs, so a test checks them with the same rules as any other script.
 - When only Codex can show a behavior, add a scenario to `evals/codex-e2e.mjs`.
 

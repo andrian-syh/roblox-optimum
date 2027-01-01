@@ -39,12 +39,12 @@ export const CODEX_OPENAI_EXTENSION = {
 
 /**
  * Lists a skill or pack directory's text files with paths relative to it, in sorted order,
- * leaving out evals, which never ship to a host.
+ * leaving out evals and Python caches, which never ship to a host.
  */
 export function collectSkillFiles(dir, out = [], base = dir) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir).sort()) {
-    if (name === "evals") continue;
+    if (name === "evals" || name === "__pycache__") continue;
     const full = join(dir, name);
     if (statSync(full).isDirectory()) collectSkillFiles(full, out, base);
     else out.push({ rel: relative(base, full), content: readFileSync(full, "utf8") });

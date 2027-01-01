@@ -1,6 +1,6 @@
 # Blender to Roblox workflow
 
-Set Blender up once, check every asset before export, and export with settings Roblox documents. Run the functions below through a connected Blender server or headless Blender; [tool-connections.md](tool-connections.md) covers both and their safety settings. The scripts need Blender 4.5 or later and were tested on 5.2 LTS.
+Set Blender up once, check every asset before export, and export with settings Roblox documents. Run the functions below through a connected Blender server or headless Blender; [tool-connections.md](tool-connections.md) covers both and their safety settings. The scripts need Blender 4.5 or later. The mesh check was tested on 4.5 LTS.
 
 Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Studio probe, **[Standard]** an external standard or established reference (Blender manual and exporter source, glTF specification) or a headless Blender test of it, **[Heuristic]** production practice or community report with no single authority. Never present a [Heuristic] as a rule the engine or a standard enforces, and never report one above `Advisory`.
 
@@ -14,16 +14,16 @@ Labels: **[Roblox]** official Roblox docs, a Roblox staff announcement, or a Stu
 
 Run on every asset before export.
 
-1. **Apply transforms:** Object > Apply > Rotation and Scale, so exported scale is `1` **[Standard]** ([Apply](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/apply.html)).
+1. **Apply transforms:** Object > Apply > Rotation and Scale, so exported scale is `1`. From Blender 5.1, applying a mirrored scale also turns the normals, so do not turn them again **[Standard]** ([Apply](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/apply.html)).
 2. **Normals:** in Edit Mode, Mesh > Normals > Recalculate Outside, then check face orientation for red faces **[Standard]** ([Normals](https://docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/normals.html)).
 3. **Watertight:** Select > Select All by Trait > Non Manifold must select nothing, and no loose vertices or zero-area faces may remain **[Heuristic]**; Roblox requires watertight geometry **[Roblox]**.
 4. **N-gons:** triangulate faces with more than four sides, or add a Triangulate modifier; Blender skips tangents for a mesh that has one, and a normal map then does nothing **[Standard]**.
-5. **Counts:** read triangles in the Statistics overlay; one material slot; one UV map **[Roblox]**.
+5. **Counts:** read triangles in the Statistics overlay; one material slot; one UV map with every UV inside 0 to 1 **[Roblox]**.
 6. **Skinning:** Weights > Limit Total set to `4`, then Normalize All **[Roblox]** limit.
 7. **Textures:** save generated and packed images to disk first; the FBX exporter embeds only images that have a file **[Standard]**.
 8. **Pivot:** origin at the point the asset is placed or held from: bottom center for props, the grip for tools, the agreed corner for modular pieces **[Heuristic]**.
 
-The [measuring script](#measure-a-mesh) reports the numbers for steps 1, 3, 5, and 6.
+The [measuring script](#measure-a-mesh) checks steps 1, 2, 3, 5, and 6.
 
 ## Export
 
@@ -71,103 +71,32 @@ glTF converts quads and n-gons to triangles on export, and every UV seam and fla
 
 ## Measure a mesh
 
-Save this as `roblox_mesh.py` and run it headless on a `.blend`, `.glb`, `.gltf`, `.fbx`, or `.obj` file with the command in [tool-connections.md](tool-connections.md#headless-blender). It writes one `check_asset_spec` input per mesh. In a live session, call `measure_object` and return the result instead.
+[`scripts/roblox_mesh.py`](../scripts/roblox_mesh.py) in this skill measures a `.blend`, `.glb`, `.gltf`, `.fbx`, or `.obj` file. A prop takes about two seconds, and a dense mesh of 100,000 triangles up to half a minute. Run it on the exported file, not on your scene, so that it sees what Roblox gets:
 
-```python
-import json
-import os
-import sys
-
-import bmesh
-import bpy
-
-WELD_DISTANCE = 0.0001
-
-def load_source(path: str) -> None:
-    extension = os.path.splitext(path)[1].lower()
-    if extension == ".blend":
-        bpy.ops.wm.open_mainfile(filepath=path, use_scripts=False)
-        return
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    if extension in {".glb", ".gltf"}:
-        bpy.ops.import_scene.gltf(filepath=path)
-    elif extension == ".fbx":
-        bpy.ops.wm.fbx_import(filepath=path)
-    elif extension == ".obj":
-        bpy.ops.wm.obj_import(filepath=path)
-    else:
-        raise ValueError(f"unsupported source: {path}")
-
-def count_open_edges(mesh: bpy.types.Mesh) -> int:
-    welded = bmesh.new()
-    try:
-        welded.from_mesh(mesh)
-        bmesh.ops.remove_doubles(welded, verts=welded.verts, dist=WELD_DISTANCE)
-        return sum(not edge.is_manifold for edge in welded.edges)
-    finally:
-        welded.free()
-
-def count_influences(source: bpy.types.Object, mesh: bpy.types.Mesh) -> int | None:
-    rig = source.find_armature()
-    if rig is None:
-        return None
-    deforming = {bone.name for bone in rig.data.bones if bone.use_deform}
-    bone_groups = {group.index for group in source.vertex_groups if group.name in deforming}
-    return max(
-        (sum(g.weight > 0 and g.group in bone_groups for g in vertex.groups) for vertex in mesh.vertices),
-        default=0,
-    )
-
-def largest_texture(mesh: bpy.types.Mesh) -> int | None:
-    trees = [material.node_tree for material in mesh.materials if material and material.node_tree]
-    images = [node.image for tree in trees for node in tree.nodes if node.type == "TEX_IMAGE" and node.image]
-    return max((max(image.size) for image in images), default=0) or None
-
-def measure_object(source: bpy.types.Object) -> dict:
-    evaluated = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    mesh = evaluated.to_mesh()
-    try:
-        mesh.calc_loop_triangles()
-        spec = {
-            "triangles": len(mesh.loop_triangles),
-            "scale": max(source.matrix_world.to_scale(), key=lambda axis: abs(axis - 1)),
-            "materialCount": len({polygon.material_index for polygon in mesh.polygons}),
-            "uvSetCount": len(mesh.uv_layers),
-            "bonesPerVertex": count_influences(source, mesh),
-            "textureSize": largest_texture(mesh),
-        }
-        if not source.name.endswith("_OuterCage"):
-            spec["nonManifoldEdges"] = count_open_edges(mesh)
-        return {field: value for field, value in spec.items() if value is not None}
-    finally:
-        evaluated.to_mesh_clear()
-
-def main(source_path: str, report_path: str) -> None:
-    load_source(source_path)
-    report = {item.name: measure_object(item) for item in bpy.context.scene.objects if item.type == "MESH"}
-    if not report:
-        raise ValueError(f"no mesh in {source_path}")
-    with open(report_path, "w", encoding="utf-8") as output:
-        json.dump(report, output, indent=2)
-
-if __name__ == "__main__":
-    main(*sys.argv[sys.argv.index("--") + 1 :])
+```bash
+blender --background --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 --python <skill folder>/scripts/roblox_mesh.py -- model.fbx report.json model.png
 ```
 
-- It measures the mesh with modifiers applied, and welds a copy first, so UV seams split by glTF do not count as holes.
-- It counts only deforming bones as influences, and skips the open edge count for an `_OuterCage`, which does not need to be watertight **[Roblox]** ([Character bodies](https://create.roblox.com/docs/avatar/character-bodies/specifications)).
-- Add what it cannot know before you call the tool: `kind`, `bodyPart`, `marketplace`, `normalMapConvention`, and `collisionFidelity`.
+1. Read what it prints. Each `FIX` line names a fault with its place: a piece that hangs in the air and its gap, faces that flicker, faces turned inward, open edges, UVs outside 0 to 1, or an FBX that arrives 100 times too large. Each `LOOK` line is a question for you.
+2. Repair every `FIX` in the script or file that made the model, export, and run it again. After three rounds without progress, rebuild that piece instead.
+3. Look at the picture once the list is empty. It shows four sides next to a figure of 5 studs, for what numbers cannot judge: proportions, silhouette, and whether it looks like what was asked for.
+4. Pass each entry of `report.json` to `check_asset_spec`, and add what the script cannot know: `kind`, `bodyPart`, `marketplace`, `normalMapConvention`, and `collisionFidelity`.
+
+- An edge is open when an odd number of faces meets there, which happens at the rim of a hole and around a wall inside the mesh. UV seams split by glTF and closed shells that touch do not count, so never move a part only to lower this number.
+- The ground and the largest piece hold the rest. The gap between two meshes of a model counts when it is under half a stud, so pieces of a kit that stand apart are fine.
+- Only deforming bones count as influences. An `_OuterCage` is not checked for holes, because it does not need to be watertight **[Roblox]** ([Character bodies](https://create.roblox.com/docs/avatar/character-bodies/specifications)).
+- It opens another file and adds a camera. With a live Blender session, save a copy and run it on the copy.
 
 ## Intake for every mesh
 
 Use the same steps whether the mesh came from Blender, another tool, a library, or a generator:
 
 1. **Rights:** the licence allows this use. Generated meshes go through the licence gate in [generative-3d.md](generative-3d.md#licence-gate).
-2. **Measure** with the script above.
+2. **Measure** with the script above, and repair each `FIX` it prints.
 3. **Repair:** close holes, merge materials into one, and keep one UV map. To cut triangles, add a Decimate modifier with a ratio of target over current count, then measure again; it keeps UVs and bone weights **[Standard]**. A remesh or retopology creates a new surface, so unwrap it and bake the textures again.
 4. **Check** every mesh with `check_asset_spec`, and fix or accept each finding by name.
 5. **Preview** in the 3D Importer with `Upload to Roblox` off, and look at size, facing, pivot, and shading.
-6. **Import** after the user agrees. Roblox's `rbx-import-asset` skill uploads a `.glb` or `.fbx` from an approved folder, waits for moderation, and fixes scale, rotation, and missing textures. The upload is permanent, and Open Cloud cannot delete it **[Roblox]** ([Import a 3D model](https://create.roblox.com/docs/studio/mcp-open-cloud)).
+6. **Import** after the user agrees. Roblox's `rbx-import-asset` skill uploads a `.glb` or `.fbx` from an approved folder, waits for moderation, and fixes scale, rotation, and missing textures. That skill takes source units for metres and scales to metres divided by `0.28`. This workflow models one unit as one stud, so name the height in studs that you measured as the expected size, or a correct asset can end up `3.57` times too large. The upload is permanent, and Open Cloud cannot delete it **[Roblox]** ([Import a 3D model](https://create.roblox.com/docs/studio/mcp-open-cloud)).
 7. **Compare** the imported asset with the source, then reuse that one asset for every copy.
 
 ## Studio 3D Importer
@@ -182,7 +111,9 @@ All **[Roblox]** ([3D Importer](https://create.roblox.com/docs/studio/importer))
 
 - `Ignore Vertex Colors` is off by default; turn it on when vertex colors are only working data.
 - When a glTF node and its mesh share a name, the Importer appends `_Node`.
-- The Importer does not de-duplicate repeated geometry. Export each modular piece once and duplicate it in Studio so copies share `MeshContent` and batch.
+- Export each modular piece once and duplicate it in Studio, so copies surely share `MeshContent` and batch. When a file holds copies of one piece, compare their `MeshContent` after the import.
+- **Reimport** finds a mesh by its path and name, so keep object names unique and stable: a renamed object arrives as a second `MeshPart`. Name texture files with their map, such as `crate_normal.png`, because a file without a known suffix becomes the color map. Keep automatic reimport off while you export in a loop: each change uploads a new asset **[Roblox]** ([Reimport](https://create.roblox.com/docs/art/modeling/reimport)).
+- The Importer anchors nothing, sets the pivot to the scene origin, and has `Upload to Roblox` on by default.
 - Turn on `Import as Package` only when the asset is ready to share across places.
 
 ## Open Cloud uploads

@@ -107,3 +107,29 @@ jobs:
             echo "::error::These files ship to users, so the version must be raised above $old."
             exit 1
           fi
+
+  blender:
+    # The mesh check of ugc-3d runs in the Blender of the user, so it is tested in every release
+    # line that is still supported. Mesa draws the picture, because a runner has no graphics card.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ["4.5lts/stable", "5.2lts/stable", "latest/stable"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libegl1 libgl1-mesa-dri
+          sudo snap install blender --classic --channel=${{ matrix.channel }}
+
+      - name: The mesh check finds planted faults and leaves correct models alone
+        run: node --import ./test/setup.mjs --test test/blender-script.test.mjs

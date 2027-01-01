@@ -37,10 +37,17 @@ const REQUIRED_FACS_POSES = [
 const FIELDS = {
   measured: [
     "triangles", "triangleCount", "scaleUnit", "scale", "textureSize", "pbrMaxSize", "materialCount", "uvSetCount",
-    "bonesPerVertex", "nonManifoldEdges", "normalMapConvention", "alphaMode", "innerCage", "hasInnerCage", "outerCage", "hasOuterCage",
+    "uvOverflow", "bonesPerVertex", "nonManifoldEdges", "floatingShells", "insideOutShells", "flickeringFaces", "normalMapConvention", "alphaMode", "innerCage", "hasInnerCage", "outerCage", "hasOuterCage",
     "collisionFidelity", "facsPoses", "assetIds",
   ],
   context: ["kind", "bodyPart", "marketplace", "dynamic"],
+};
+
+/** What roblox_mesh.py counts in the shape: the code of the finding, what is wrong, and the repair. */
+const SHAPE_FAULTS = {
+  floatingShells: ["floating-shells", "hang in the air, held by nothing", "Move each piece until it touches the model; roblox_mesh.py names the place and the gap."],
+  insideOutShells: ["inside-out-shells", "have faces turned inward, which Roblox does not draw", "Recalculate the normals outside (Mesh > Normals > Recalculate Outside), then measure again."],
+  flickeringFaces: ["flickering-faces", "share a plane with a face of another color and flicker", "Move one of the two faces by 0.02, or delete the hidden one."],
 };
 
 function finding(code, severity, field, message, fix) {
@@ -135,6 +142,16 @@ function checkMeshData(spec, findings) {
   const uvSets = readNumber(spec, ["uvSetCount"], findings, { min: 0 });
   if (uvSets !== undefined && uvSets > 1) {
     findings.push(finding("multiple-uv-sets", "Correctness", "uvSetCount", `The mesh has ${uvSets} UV sets; Studio reads only one.`, "Delete the extra UV maps and keep one set inside the 0 to 1 range."));
+  }
+
+  const overflow = readNumber(spec, ["uvOverflow"], findings, { min: 0 });
+  if (overflow !== undefined && overflow > 0.001) {
+    findings.push(finding("uvs-outside-texture", "Correctness", "uvOverflow", `UVs leave the 0 to 1 space by ${overflow}; Roblox asks for every UV inside it.`, "Scale or move the islands into 0 to 1, or split the surface into pieces that fit."));
+  }
+
+  for (const [field, [code, problem, fix]] of Object.entries(SHAPE_FAULTS)) {
+    const count = readNumber(spec, [field], findings, { min: 0 });
+    if (count !== undefined && count > 0) findings.push(finding(code, "Correctness", field, `${count} ${problem}.`, fix));
   }
 
   const bones = readNumber(spec, ["bonesPerVertex"], findings, { min: 0 });
