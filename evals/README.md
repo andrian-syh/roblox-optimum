@@ -8,7 +8,10 @@ The tests prove that the code does what it says. The evaluations show what an ag
 | [Codex end to end](#codex-end-to-end) | Does Codex run the hooks and tools as intended? | None, scripted model |
 | [Short requests](#short-requests) | Does an agent open the right skill? | Your subscription |
 | [Finished work](#finished-work-with-and-without-the-plugin) | Is the result better with the plugin? | Your subscription |
+| [3D work](#3d-work) | Which faults do models and builds keep? | Your subscription |
 | [Skill cases and triggers](#skill-cases-and-triggers) | How does one skill do on its own subject? | Model usage |
+
+Until 2027-01-01, the runners for short requests and finished work started Claude Code without the plugin's MCP server. Their results on this page are all from before that. They show what the skills and hooks do, without tools such as `check_luau`. All runners now load the server, and a run that starts without it does not count.
 
 ## Fast checks
 
@@ -16,7 +19,7 @@ The tests prove that the code does what it says. The evaluations show what an ag
 npm run eval:fast
 ```
 
-CI runs these checks, and so should you before every commit. They confirm that the MCP server serves all 6 packs and 15 skills, that every link between skills resolves, that the four validators accept good input and reject bad input, and that the case files and trigger queries are well formed.
+CI runs these checks, and so should you before every commit. They confirm that the MCP server serves all 6 packs and 15 skills, that every link between skills resolves, that the validators accept good input and reject bad input, and that the case files and trigger queries are well formed.
 
 ## Codex end to end
 
@@ -89,6 +92,27 @@ On 2026-12-30 we ran `design-tasks.json` with the same agent and models. Release
 | All checks | 32 of 52 | 57 of 88 |
 
 With the notes, more scripts have the same shape, and a new quest usually needs only data. The rest of a feature did not get better. The total stayed at about 6 in 10, agents still leave functions and fields that nothing uses, and a task takes 10 to 30 seconds longer. Before the notes, we tried written design rules alone, and they helped in none of five quest runs.
+
+## 3D work
+
+```bash
+node evals/3d/run.mjs --out <folder> --side none --side new=<plugin folder>
+node evals/3d/run.mjs --out <folder> --tool studio --side new=<plugin folder>
+node evals/3d/run.mjs --out <folder> --side new=<plugin folder> --rescore
+```
+
+An agent makes the models of `evals/3d/tasks.json` in Blender, or builds in Studio, and a script counts the faults in the result. `score.py` and `build.py` share no code with the checks that the plugin ships, so one mistake cannot hide in both. `judge.mjs` lets a model compare pictures of two sides. You need Blender. The tasks for Studio also need one new local Baseplate and no other open place, because every run clears it.
+
+On 2027-01-01, Claude Code 2.1.346 with Sonnet 5.5 did the practice tasks with release 2.2.2 and without the plugin:
+
+| | Release 2.2.2 | Without the plugin |
+| :--- | :--- | :--- |
+| Five models in Blender | 8 faults in 255 checks, 15 runs | 15 in 85, 5 runs |
+| House, obby, and lobby in Studio | 9 faults in 84 checks, 9 runs | 2 in 28, 3 runs |
+
+In Blender, the written rules for export removed wrong scale, pivots, and facing. In Studio, 2.2.2 showed no advantage. Every fault there was a part in the air, a flickering face, or a part left far below the map. The agents looked at screenshots, and none of the five sessions we read had checked for these. No agent opened a reference page in Studio.
+
+`check_build` and `roblox_mesh.py` come from these results. Run on the same models and builds, they name the faults of these kinds that the scorer found, and some that it had missed. To see what the checks change in the work of an agent, run both sides again, and then the tasks that were kept aside with `--set held-out`.
 
 ## Skill cases and triggers
 

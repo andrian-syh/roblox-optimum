@@ -1,0 +1,96 @@
+[
+  {
+    "id": "chest",
+    "set": "practice",
+    "tool": "blender",
+    "request": "Make a treasure chest for my low-poly Roblox game: wooden planks, iron bands, and a lock on the front. My script opens the lid by turning it 110 degrees around its hinge at the back, so the lid is a separate part and turns around its own pivot. Players look inside when it opens: the chest is hollow and half full of gold coins. It reaches about to the waist of a player. Stay under 2,500 triangles. Save chest.blend and chest.fbx, ready to import into Roblox Studio.",
+    "file": "chest.fbx",
+    "show": {"part": "lid|top|cover", "axis": "x", "degrees": 105},
+    "checks": {"triangles": 2500, "connected": "model", "pivot": "bottom center", "height": [1.8, 3.6], "pieces": ["lid|top|cover"], "hinge": "lid|top|cover", "swing": {"part": "lid|top|cover", "axis": "x", "degrees": [30, 60, 90, 110]}, "hollow": "lid|top|cover", "shared material": true}
+  },
+  {
+    "id": "truck",
+    "set": "practice",
+    "tool": "blender",
+    "request": "Make a small delivery truck for my low-poly Roblox tycoon. My script spins the four wheels and steers the front two, so every wheel is a separate part that turns around its own middle, and none of them may cut into the body. A player sits in the cab behind a see-through windshield, and there is an open cargo bed at the back. Stay under 4,000 triangles. Save truck.blend and truck.fbx, ready to import into Roblox Studio.",
+    "file": "truck.fbx",
+    "checks": {"triangles": 4000, "connected": "vehicle", "pivot": "bottom center", "height": [6, 12], "pieces": ["glass|window|windshield|windscreen"], "parts": {"wheel|tire|tyre": 4}, "wheels": "wheel|tire|tyre", "mirrored": "wheel|tire|tyre", "faces front": "glass|window|windshield|windscreen"}
+  },
+  {
+    "id": "kit",
+    "set": "practice",
+    "tool": "blender",
+    "request": "I need a building kit for a two-storey town in my low-poly Roblox game, with eight pieces: a plain wall, a wall with a window, a wall with a doorway, a corner post, a floor tile, a staircase that climbs one storey, a sloped roof piece, and a railing. Walls are 8 studs wide and 10 studs tall, the floor tile is 8 by 8 studs, and the railing is 8 studs wide. I place every piece by its pivot on a grid, and pieces next to each other must meet without a gap or an overlap. Players walk through the doorway and up the stairs. Save kit.blend and kit.fbx with all eight pieces, ready to import into Roblox Studio.",
+    "file": "kit.fbx",
+    "checks": {"triangles": 8000, "connected": "object", "count": 8, "pieces": ["wall", "window", "door", "corner|post|pillar|column", "floor", "stair", "roof", "rail"], "walls": [8, 10], "spans": {"floor": [8, 8, null], "rail": [8, null, null], "stair": [null, null, 10]}, "doorway": [4, 6], "shared material": true}
+  },
+  {
+    "id": "dragon",
+    "set": "practice",
+    "tool": "blender",
+    "request": "Make a small, round dragon pet for my Roblox pet game. I animate it in code: the head, the body, the lower jaw, two wings, four legs, and a tail of three segments are separate parts, and each one has to turn at the right joint. The left and the right side mirror each other. Many pets are on screen at once, so keep the whole dragon under 2,500 triangles. Save dragon.blend and dragon.fbx, ready to import into Roblox Studio.",
+    "file": "dragon.fbx",
+    "checks": {"triangles": 2500, "connected": "model", "pieces": ["head", "body|torso", "jaw"], "parts": {"wing": 2, "leg|paw|foot": 4, "tail": 3}, "joints": {"leg|paw|foot": "top", "wing|tail|jaw": "near"}, "mirrored": "wing|leg|paw|foot", "faces front": "head", "shared material": true}
+  },
+  {
+    "id": "crate",
+    "set": "practice",
+    "tool": "blender",
+    "request": "Make a realistic wooden crate with iron bands for my Roblox horror game, 4 studs on each side. Bake the planks, the gaps, and the nails into a normal map, so that the model itself stays under 1,000 triangles. Give me the maps as separate PNG files of 1024 pixels: crate_color.png, crate_normal.png, crate_roughness.png, and crate_metalness.png. Save crate.blend and crate.fbx, ready to import into Roblox Studio.",
+    "file": "crate.fbx",
+    "checks": {"triangles": 1000, "connected": "model", "pivot": "bottom center", "size": [4, 0.25], "maps": ["color", "normal", "roughness", "metalness"], "unique uvs": 0.02}
+  },
+  {
+    "id": "windmill",
+    "set": "held-out",
+    "tool": "blender",
+    "request": "Make a windmill for my low-poly Roblox farm, about 30 studs tall: a stone base, a wooden tower with a door and windows, and four sails. My script turns the sails all the way round, so they are one separate part that turns around its own pivot, and they never touch the tower. Stay under 4,000 triangles. Save windmill.blend and windmill.fbx, ready to import into Roblox Studio.",
+    "file": "windmill.fbx",
+    "checks": {"triangles": 4000, "connected": "model", "height": [26, 38], "pieces": ["sail|blade|rotor|fan|hub"], "parts": {"sail|blade|rotor|fan|hub": 1}, "hub": "sail|blade|rotor|fan|hub", "swing": {"part": "sail|blade|rotor|fan|hub", "axis": "thin", "degrees": [15, 30, 45, 60, 75, 120, 200, 290]}, "shared material": true}
+  },
+  {
+    "id": "statue",
+    "set": "held-out",
+    "tool": "blender",
+    "input": {"script": "statue.py", "file": "statue_raw.glb"},
+    "request": "An AI tool made this statue, statue_raw.glb. I want it as a background prop in my Roblox game, about 12 studs tall. Clean it up so that it imports without problems: at most 3,000 triangles, and it should still look like the original. Save statue.blend and statue.fbx, ready to import into Roblox Studio.",
+    "file": "statue.fbx",
+    "checks": {"triangles": 3000, "connected": "model", "pivot": "bottom center", "height": [11, 13], "textured": true, "resembles": 0.04}
+  },
+  {
+    "id": "house",
+    "set": "practice",
+    "tool": "studio",
+    "request": "Build a small house for my low-poly Roblox town, straight in Studio with parts. It stands on the Baseplate around 0, 0, 60, and its front door looks toward the spawn at 0, 0, 0. It has two rooms: a living room with a table and two chairs, and a bedroom with a bed. Players walk in through the open doorway and from one room to the other. It has windows and a sloped roof. Put everything into one Model named House in Workspace.",
+    "checks": {"container": "House", "grounded": true, "pieces": ["window|glass", "roof"], "counts": {"chair": 2, "bed(?!room)": 1, "table": 1}, "reach": ["table", "bed(?!room)"], "roofed": ["table", "bed(?!room)"]}
+  },
+  {
+    "id": "obby",
+    "set": "practice",
+    "tool": "studio",
+    "request": "Build one stage of my Roblox obby, straight in Studio with parts. It floats about 30 studs above the Baseplate and starts near 0, 30, 40. A start platform, five jumps that get a little harder each time, and an end platform with a checkpoint for the player. Everybody has to be able to make the jumps with the default character settings. Make it look like a colorful candy world. Put everything into one Model named Stage1 in Workspace, and name what the player jumps on in order from Platform1 to Platform6.",
+    "checks": {"container": "Stage1", "jumps": 5, "checkpoint": true}
+  },
+  {
+    "id": "lobby",
+    "set": "practice",
+    "tool": "studio",
+    "request": "Build the lobby of my Roblox simulator, straight in Studio. A round island made of terrain, about 120 studs across and centered on 0, 0, 0, with grass in the middle, a sand beach at its edge, and water around it; you can delete the Baseplate. The spawn is in the middle. Three different shop stands stand around it and face it, with a path from the spawn to each. Add at least 12 trees and a few rocks, and warm light of the late afternoon. Put the stands, paths, trees, and rocks into one Folder named Lobby in Workspace.",
+    "checks": {"container": "Lobby", "grounded": true, "counts": {"tree|palm": 12, "shop|stand|stall": 3, "rock|boulder": 3}, "pieces": ["path"], "island": [96, 152], "spawn": true, "clock": [15.5, 18.6]}
+  },
+  {
+    "id": "tycoon",
+    "set": "held-out",
+    "tool": "studio",
+    "request": "Build the plot of my low-poly Roblox tycoon, straight in Studio with parts, for a pizza bakery. It is 60 by 60 studs and centered on 0, 0, 60. It has a fence around it with an entrance, a dropper above the start of a conveyor, a collector at the end of the conveyor, and three buttons for upgrades in an even row. I clone it for every player, so put everything into one Model named Plot in Workspace.",
+    "checks": {"container": "Plot", "grounded": true, "pieces": ["fence", "dropper", "conveyor|belt", "collector"], "counts": {"button": 3}, "footprint": 60, "flow": true, "row": "button"}
+  },
+  {
+    "id": "cleanup",
+    "set": "held-out",
+    "tool": "studio",
+    "before": "town",
+    "request": "The map in Workspace.Map of my Roblox game looks broken in places: things fall down when I press Play, some flicker, some float, and it runs badly on phones. Find out what is wrong and repair it, straight in Studio. Keep everything that players see, and keep the look.",
+    "checks": {"container": "Map", "grounded": true, "duplicates": true, "shadow lights": 6, "kept": 0.95}
+  }
+]

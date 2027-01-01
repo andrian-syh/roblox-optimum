@@ -4,3 +4,4 @@ node_modules/
 Thumbs.db
 dist/
 evals/results/
+__pycache__/
